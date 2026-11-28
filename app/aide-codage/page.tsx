@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { CodageEngineCard } from "@/components/preconia/CodageEngineCard";
 import { CodageHeader } from "@/components/preconia/CodageSeoChrome";
 import { CodageSeoContent } from "@/components/preconia/CodageSeoContent";
+import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 const URL = "https://preconia.fr/aide-codage";
 const TITLE = "PRECONIA Aide au codage — CIM-10, CCAM, NGAP et LPP";
@@ -67,8 +68,14 @@ export default function AideCodagePage() {
           <CodageSeoContent />
         </div>
 
+        {/* encart signature — à l'origine du projet */}
+        <SignatureEncart theme="navy" className="cc-rise">
+          PRECONIA Aide au codage est conçu et développé pour faciliter, au quotidien, la recherche
+          des professionnels de santé dans les nomenclatures officielles.
+        </SignatureEncart>
+
         <p
-          className="cc-rise mt-10 max-w-[60ch] text-center text-[11px] leading-relaxed text-ink-soft/70"
+          className="cc-rise mt-6 max-w-[60ch] text-center text-[11px] leading-relaxed text-ink-soft/70"
           style={{ "--cc-rise-i": 4 } as React.CSSProperties}
           lang="fr"
         >

@@ -11,6 +11,7 @@ import {
 import { CsarSearch } from "@/components/csar/CsarSearch";
 import { CsarTranscodeur } from "@/components/csar/CsarTranscodeur";
 import { CSAR_FAQ, CSAR_KEYWORDS, CSAR_METIERS } from "@/components/csar/csarSeo";
+import { AUTEUR_JSONLD } from "@/components/preconia/SignatureEncart";
 import { getCsar } from "@/lib/csarData";
 
 const TITLE = "Codage CSAR 2026 : moteur de recherche des 146 actes de réadaptation (ex-CSARR)";
@@ -61,6 +62,7 @@ export default function CsarHub() {
         inLanguage: "fr",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+        author: AUTEUR_JSONLD,
         description:
           "Moteur de recherche du Catalogue spécifique des actes de réadaptation (CSAR) : 146 actes, 512 anciens codes CSARR transcodés, modulateurs et règles de codage.",
         potentialAction: {

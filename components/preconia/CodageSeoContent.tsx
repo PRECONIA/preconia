@@ -3,6 +3,7 @@
    JSON-LD (WebApplication + FAQPage synchronisée — garder FAQ et balisage alignés). */
 
 import Link from "next/link";
+import { AUTEUR_JSONLD } from "@/components/preconia/SignatureEncart";
 
 const GUIDES = [
   {
@@ -116,6 +117,7 @@ export function CodageSeoContent() {
                   "Moteur de recherche des nomenclatures médicales françaises : diagnostics CIM-10, actes CCAM, NGAP et dispositifs LPP, avec thésaurus de termes courants.",
                 offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
                 audience: { "@type": "MedicalAudience", audienceType: "Professionnels de santé" },
+                author: AUTEUR_JSONLD,
               },
               {
                 "@type": "FAQPage",
