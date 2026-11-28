@@ -56,6 +56,7 @@ import {
 } from "@/lib/rules";
 import { eur } from "@/lib/format";
 import { RechercheLpp } from "@/components/preconia/RechercheLpp";
+import { FichesARemplir } from "@/components/preconia/FichesARemplir";
 import { ModuleCumul } from "@/components/preconia/ModuleCumul";
 import { RechercheVph } from "@/components/preconia/RechercheVph";
 import { SpecificitesPrescription } from "@/components/preconia/SpecificitesPrescription";
@@ -112,7 +113,20 @@ const ico = {
   strokeLinejoin: "round" as const,
   fill: "none",
 };
-const TOOLS: { id: "lppr" | "cumul" | "vph" | "spec"; label: string; title: string; icon: React.ReactNode }[] = [
+const TOOLS: { id: "lppr" | "cumul" | "vph" | "spec" | "fiches"; label: string; title: string; icon: React.ReactNode }[] = [
+  {
+    id: "fiches",
+    label: "Fiches",
+    title: "Fiches d'évaluation des besoins et de préconisation à remplir",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M7 3h7l4 4v14H7z" {...ico} />
+        <path d="M14 3v4h4" {...ico} />
+        <path d="M9.5 12.5l1.5 1.5 3-3" {...ico} />
+        <path d="M9.5 17.5h5" {...ico} />
+      </svg>
+    ),
+  },
   {
     id: "lppr",
     label: "LPPR",
@@ -310,7 +324,7 @@ export function WalkerShell() {
   // Boîte à outils : un module (recherche LPPR, cumul…) ouvert en superposition
   // floutée par-dessus le parcours ; fermeture par Échap ou clic sur le fond, on
   // revient exactement là où on en était (le walker n'est jamais démonté).
-  const [activeTool, setActiveTool] = useState<null | "lppr" | "cumul" | "vph" | "spec">(null);
+  const [activeTool, setActiveTool] = useState<null | "lppr" | "cumul" | "vph" | "spec" | "fiches">(null);
   useEffect(() => {
     if (!activeTool) return;
     const onKey = (e: KeyboardEvent) => {
@@ -856,16 +870,7 @@ export function WalkerShell() {
               <button className={`${primary} pc-btn-sweep w-full justify-center`} onClick={startWalk}>
                 Débuter le parcours guidé
               </button>
-              <div className="mt-4 rounded-xl border border-line bg-paper/40 p-3.5 text-[11.5px] leading-relaxed text-ink-soft">
-                <b className="text-ink">Période transitoire (arrêté du 06/02/2025).</b> Les VPH
-                conformes à l&apos;ancien Titre IV et prescrits avant le 01/12/2025 restent
-                vendables ou louables jusqu&apos;au <b>01/12/2026</b> (art. 2) ; les anciens codes
-                de location ≥ 52 semaines (1255682, 1232988, 1240976) restent facturables
-                jusqu&apos;au <b>30/11/2027</b> ; les spécifications techniques des fauteuils à la
-                location s&apos;appliquent au 01/12/2026 (art. 3). La prise en charge des VPH remis
-                en bon état d&apos;usage (RBEU) est en vigueur depuis le <b>01/09/2026</b> (arrêté du
-                16/07/2026) : codes et tarifs dans la recherche LPPR, bouton « Remis en état RBEU ».
-              </div>
+              <FichesARemplir className="mt-4" />
             </>
           )}
 
@@ -1886,10 +1891,23 @@ export function WalkerShell() {
                   )}
                   <button
                     onClick={copyCodes}
-                    className={`mt-3 w-full justify-center ${primary} py-3`}
+                    className="pc-btn-primary pc-btn-sweep mt-4 flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-4 text-[16px] font-bold text-white shadow-[0_16px_34px_-14px_rgba(7,63,60,0.7)] ring-2 ring-petrol/25 ring-offset-2 ring-offset-white"
                   >
-                    {copied ? "✓ Codes LPP copiés" : `Copier les ${lpprCodes.length} codes LPP`}
+                    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      {copied ? (
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      ) : (
+                        <>
+                          <rect x="8" y="8" width="12" height="13" rx="2" />
+                          <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
+                        </>
+                      )}
+                    </svg>
+                    {copied ? "Tous les codes LPP sont copiés" : `Copier tous les codes LPP (${lpprCodes.length})`}
                   </button>
+                  <p className="mt-1.5 text-center text-[11.5px] text-ink-soft">
+                    Code et libellé, un par ligne — prêts à coller.
+                  </p>
 
                   {/* Prestations associées : MAD (code auto : niveau + MAD1/MAD2) et forfait de
                       livraison — options cochables, encart bleu, copie dédiée. */}
@@ -1931,7 +1949,7 @@ export function WalkerShell() {
                             </span>
                             <button
                               onClick={copyMad}
-                              className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                              className="shrink-0 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100"
                             >
                               {copiedMad ? "✓ Copié" : "Copier le code MAD"}
                             </button>
@@ -1978,7 +1996,7 @@ export function WalkerShell() {
                           </span>
                           <button
                             onClick={copyMad}
-                            className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                            className="shrink-0 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100"
                           >
                             {copiedMad ? "✓ Copié" : "Copier le code MAD"}
                           </button>
@@ -2030,7 +2048,7 @@ export function WalkerShell() {
                           </span>
                           <button
                             onClick={copyOption}
-                            className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                            className="shrink-0 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100"
                           >
                             {copiedOption ? "✓ Copié" : "Copier le code option d'achat"}
                           </button>
@@ -2063,7 +2081,7 @@ export function WalkerShell() {
                       </span>
                       <button
                         onClick={copyLivraison}
-                        className="shrink-0 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                        className="shrink-0 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100"
                       >
                         {copiedLiv ? "✓ Copié" : "Copier le code livraison"}
                       </button>
@@ -2089,26 +2107,35 @@ export function WalkerShell() {
                 </div>
               )}
 
-              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <div className="mt-6">
                 <button
-                  className={`${primary} w-full justify-center py-2.5 sm:flex-1`}
-                  onClick={() => go("adj")}
-                >
-                  Modifier les adjonctions
-                </button>
-                <button
-                  className="inline-flex w-full items-center justify-center rounded-lg border border-line bg-card px-4 py-2.5 font-semibold hover:border-petrol hover:text-petrol-deep sm:flex-1"
-                  onClick={() => dispatch({ type: "RESET" })}
-                >
-                  Nouvelle évaluation
-                </button>
-                <button
-                  className={`${finish} w-full justify-center py-2.5 disabled:cursor-wait disabled:opacity-70 sm:flex-1`}
+                  className={`${finish} flex w-full justify-center gap-3 rounded-2xl py-4 text-[16px] font-bold shadow-[0_16px_34px_-14px_rgba(234,88,12,0.7)] ring-2 ring-orange-300/40 ring-offset-2 ring-offset-white disabled:cursor-wait disabled:opacity-70`}
                   onClick={exportPdf}
                   disabled={pdfBusy}
                 >
-                  {pdfBusy ? "Génération…" : "Fiche récapitulative (PDF) ↗"}
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M7 3h7l4 4v14H7z" />
+                    <path d="M14 3v4h4" />
+                    <path d="M12 11v6M9.5 14.5L12 17l2.5-2.5" />
+                  </svg>
+                  {pdfBusy ? "Génération…" : "Exporter la fiche récapitulative (PDF)"}
                 </button>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px]">
+                  <a
+                    href="/docs/Fiche-de-preconisation-VPH.pdf"
+                    target="_blank"
+                    rel="noopener"
+                    className="font-medium text-ink-soft underline-offset-2 hover:text-petrol-deep hover:underline"
+                  >
+                    Fiche de préconisation à remplir ↗
+                  </a>
+                  <button className="font-medium text-ink-soft underline-offset-2 hover:text-petrol-deep hover:underline" onClick={() => go("adj")}>
+                    Modifier les adjonctions
+                  </button>
+                  <button className="font-medium text-ink-soft underline-offset-2 hover:text-petrol-deep hover:underline" onClick={() => dispatch({ type: "RESET" })}>
+                    Nouvelle évaluation
+                  </button>
+                </div>
               </div>
             </>
           )}
@@ -2137,15 +2164,15 @@ export function WalkerShell() {
                 title: "Site officiel FEDEPSAD et UNPDM",
               },
               /* documents officiels hébergés localement (liens externes morts) —
-                 target _blank : le PDF s'ouvre dans un onglet, pas de
-                 téléchargement forcé. */
+                 target _blank : le PDF s'ouvre dans un onglet ; les deux fiches sont
+                 remplissables dans le navigateur (dernières versions officielles). */
               {
                 href: "/docs/Fiche-evaluation-des-besoins-VPH.pdf",
-                title: "Fiche d'évaluation des besoins",
+                title: "Fiche d'évaluation des besoins (à remplir)",
               },
               {
                 href: "/docs/Fiche-de-preconisation-VPH.pdf",
-                title: "Fiche de préconisation",
+                title: "Fiche de préconisation (à remplir)",
               },
               {
                 href: "/docs/Certificat-essai-conditions-reelles-VPH.pdf",
@@ -2265,6 +2292,12 @@ export function WalkerShell() {
               </kbd>
             </button>
           </div>
+          {activeTool === "fiches" && (
+            <section className="pc-panel p-5">
+              <h2 className="mb-3 text-base font-semibold text-ink">Fiches officielles VPH</h2>
+              <FichesARemplir />
+            </section>
+          )}
           {activeTool === "lppr" && <RechercheLpp />}
           {activeTool === "cumul" && <ModuleCumul />}
           {activeTool === "vph" && <RechercheVph />}

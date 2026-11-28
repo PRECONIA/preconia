@@ -17,7 +17,8 @@ export function SiteFooter() {
         <div className="flex items-center gap-2.5">
           <Logo className="h-9 w-9" />
           <span className="text-[17px] font-bold tracking-tight">
-            PRECON<span className="text-petrol">IA</span>
+            PRECON<span className="text-petrol">IA</span>{" "}
+            <span className="text-orange-500">VPH</span>
           </span>
         </div>
         <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">
@@ -43,12 +44,12 @@ export function SiteFooter() {
               label: "Site officiel FEDEPSAD / UNPDM",
             },
             {
-              href: "https://nomenclature-fauteuil-roulant.fr/Fiche-evaluation-des-besoins-VPH.pdf",
-              label: "Fiche d'évaluation des besoins",
+              href: "/docs/Fiche-evaluation-des-besoins-VPH.pdf",
+              label: "Fiche d'évaluation des besoins (à remplir)",
             },
             {
-              href: "https://nomenclature-fauteuil-roulant.fr/Fiche-de-preconisation-VPH.pdf",
-              label: "Fiche de préconisation",
+              href: "/docs/Fiche-de-preconisation-VPH.pdf",
+              label: "Fiche de préconisation (à remplir)",
             },
             {
               href: "https://mobile.cerahtec.fr/doc/lppr_nn.pdf",
