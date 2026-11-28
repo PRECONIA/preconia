@@ -126,21 +126,21 @@ export function RechercheVph() {
         </span>
       </div>
       <div className="px-6 pb-5 pt-4">
-        <p className="mb-4 mt-1 text-[14px] leading-relaxed text-ink">
+        <p className="mb-3 mt-1 text-xs text-ink-soft">
           Tous les modèles inscrits à la nomenclature. La vignette renvoie vers le bon de commande
           / la fiche tarif du constructeur lorsqu&apos;elle est disponible.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="vph-brand" className="mb-1.5 block text-[15px] font-semibold text-petrol-deep">
+            <label htmlFor="vph-brand" className="mb-1.5 block text-sm font-semibold text-petrol-deep">
               Fabricant
             </label>
             <select
               id="vph-brand"
               value={brand ?? ""}
               onChange={(e) => setBrand(e.target.value || null)}
-              className="w-full rounded-xl border-2 border-orange-300 bg-white px-4 py-3 text-left text-[15px] font-medium [text-align-last:left] text-ink shadow-[0_4px_14px_-8px_rgba(7,63,60,0.25)] outline-none transition-all hover:border-orange-400 focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
+              className="w-full rounded-xl border border-orange-300/90 bg-white/75 px-3.5 py-2.5 text-sm shadow-[inset_0_1px_2px_rgba(7,63,60,0.05)] outline-none backdrop-blur transition-all focus:border-orange-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
             >
               <option value="">— Tous les fabricants —</option>
               {ALL_BRANDS.map((b) => (
@@ -151,14 +151,14 @@ export function RechercheVph() {
             </select>
           </div>
           <div>
-            <label htmlFor="vph-base" className="mb-1.5 block text-[15px] font-semibold text-petrol-deep">
+            <label htmlFor="vph-base" className="mb-1.5 block text-sm font-semibold text-petrol-deep">
               Catégorie de VPH
             </label>
             <select
               id="vph-base"
               value={base ?? ""}
               onChange={(e) => setBase(e.target.value || null)}
-              className="w-full rounded-xl border-2 border-orange-300 bg-white px-4 py-3 text-left text-[15px] font-medium [text-align-last:left] text-ink shadow-[0_4px_14px_-8px_rgba(7,63,60,0.25)] outline-none transition-all hover:border-orange-400 focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
+              className="w-full rounded-xl border border-orange-300/90 bg-white/75 px-3.5 py-2.5 text-sm shadow-[inset_0_1px_2px_rgba(7,63,60,0.05)] outline-none backdrop-blur transition-all focus:border-orange-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
             >
               <option value="">— Toutes les catégories —</option>
               {ALL_BASES.map((b) => (
@@ -171,7 +171,7 @@ export function RechercheVph() {
         </div>
 
         {!brand && !base ? (
-          <p className="mt-4 rounded-xl border border-dashed border-petrol/30 bg-petrol-tint/25 px-3 py-3.5 text-center text-[14px] text-ink-soft">
+          <p className="mt-4 rounded-xl border border-dashed border-petrol/30 bg-petrol-tint/25 px-3 py-3 text-center text-sm text-ink-soft">
             Choisissez un fabricant et/ou une catégorie pour afficher les modèles.
           </p>
         ) : (
@@ -179,7 +179,7 @@ export function RechercheVph() {
             {/* charte des couleurs (types présents dans les résultats) */}
             {visibleBases.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[12px] font-semibold uppercase tracking-wide text-ink-soft">
+                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
                   Charte
                 </span>
                 {visibleBases.map((b) => (
@@ -194,7 +194,7 @@ export function RechercheVph() {
               </div>
             )}
 
-            <div className="mb-2 mt-3 text-[13px] font-medium text-ink-soft">
+            <div className="mb-2 mt-3 text-[11px] text-ink-soft">
               {cards.length} modèle{cards.length > 1 ? "s" : ""}
               {brand ? ` · ${brand}` : ""}
               {base ? ` · ${baseLabel(base)}` : ""}
