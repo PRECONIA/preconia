@@ -1,7 +1,9 @@
 /* Accès aux fiches officielles VPH (évaluation des besoins, préconisation) en PDF remplissables :
    le document officiel, inchangé, avec des champs de formulaire ajoutés
    (scripts/fiches-remplissables.py). Il s'ouvre dans un nouvel onglet et se complète
-   directement dans le navigateur, en parallèle du parcours guidé, puis s'enregistre ou s'imprime. */
+   directement dans le navigateur, en parallèle du parcours guidé, puis s'enregistre ou s'imprime.
+   L'identité du patient et du prescripteur n'est pas remplissable : elle se complète à la main
+   après impression (avertissement affiché sur les boutons). */
 
 const FICHES = [
   {
@@ -22,7 +24,15 @@ export function FichesARemplir({ className = "" }: { className?: string }) {
       <p className="text-[12.5px] leading-relaxed text-ink">
         <b>Fiches officielles à remplir.</b>{" "}Elles s&apos;ouvrent dans un nouvel onglet et se remplissent
         directement dans votre navigateur, en parallèle du parcours guidé : cochez les cases, complétez les
-        champs, puis enregistrez ou imprimez le document.
+        champs cliniques, puis imprimez le document.
+      </p>
+      <p className="mt-2 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-snug text-amber-900">
+        <span aria-hidden className="font-bold">⚠</span>
+        <span>
+          <b>Aucune donnée d&apos;identification à l&apos;écran.</b>{" "}L&apos;identité du patient et du
+          prescripteur, la date et la signature ne sont pas remplissables : complétez-les à la main, après
+          impression.
+        </span>
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {FICHES.map((f, i) => (
@@ -45,6 +55,9 @@ export function FichesARemplir({ className = "" }: { className?: string }) {
                   <path d="M4 20h4L19 9l-4-4L4 16z" />
                 </svg>
                 PDF à remplir
+              </span>
+              <span className="mt-1.5 block text-[11px] font-medium leading-snug text-amber-100">
+                ⚠ Identité patient et prescripteur : à la main, après impression
               </span>
             </span>
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>

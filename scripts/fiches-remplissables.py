@@ -9,11 +9,13 @@ Edge, Firefox, Safari) ou dans un lecteur PDF, puis enregistrer ou imprimer.
 source.pdf = le modèle Word officiel exporté tel quel en PDF par Word (Fichier > Enregistrer
 sous > PDF) : la mise en page est celle du document officiel, à l'identique.
 
+Aucun champ sur l'identité du patient (bénéficiaire, assuré) ni du prescripteur (« Je soussigné(e) »,
+date, nom et signature) : ces parties se complètent à la main après impression.
+
 Champs ajoutés (détection automatique, contrôlée visuellement avec l'aperçu) :
   - case à cocher sur chaque case du document : glyphe Wingdings « ¨ », ☐, ◻, ou petite image
     carrée (cases émoji exportées en image) ;
-  - ligne de texte sur chaque pointillé « ……… », « ____ », « ------ » et sur le « |__|__| » du
-    téléphone ;
+  - ligne de texte sur chaque pointillé « ……… », « ____ », « ------ » (hors identité) ;
   - ligne de texte à droite des libellés qui attendent une réponse (« Âge du patient : »,
     « Poids », « Code : »…), jusqu'au bord de la cellule ;
   - zone multiligne dans chaque cellule de tableau vide (« Situation de santé », « Synthèse de
@@ -45,6 +47,9 @@ SANS_CHAMP = re.compile(
     r"Dispostif|Adjonctions|Caractéristiques|Catégorie du VPH)",
 )
 LIBELLES_SEULS = {"Poids", "Taille", "Main dominante (avant handicap)"}
+# Identité du patient (bénéficiaire, assuré) et du prescripteur (attestation, date, signature) :
+# jamais remplissable dans le navigateur, à compléter à la main après impression.
+IDENTITE = re.compile(r"^(Nom|Prénom|Adresse|Code postal|Mail|Tel|Tél|Je soussigné|Date|ligne à compléter)", re.I)
 
 
 def nom(prefixe, texte, i):
@@ -73,6 +78,9 @@ def ajoute_case(page, r, libelle):
 def ajoute_texte(page, r, libelle, multiligne=False):
     if r.width < 12 or r.height < 6:
         return
+    if IDENTITE.match(libelle):
+        compteur["identite"] = compteur.get("identite", 0) + 1
+        return
     w = fitz.Widget()
     w.field_type = fitz.PDF_WIDGET_TYPE_TEXT
     compteur["t"] += 1
@@ -85,9 +93,6 @@ def ajoute_texte(page, r, libelle, multiligne=False):
     w.fill_color = None
     if multiligne:
         w.field_flags |= fitz.PDF_TX_FIELD_IS_MULTILINE
-    if libelle.startswith("Tel"):  # |__|__| ×5 : un chiffre par case
-        w.text_maxlen = 10
-        w.field_flags |= fitz.PDF_TX_FIELD_IS_COMB
     page.add_widget(w)
     apercus.append((page.number, r, "m" if multiligne else "t"))
 
@@ -208,7 +213,11 @@ for page in doc:
 
 doc.need_appearances(True)
 doc.save(OUT, garbage=3, deflate=True)
-print(f"{OUT} : {compteur['c']} cases, {compteur['t']} champs texte", file=sys.stderr)
+print(
+    f"{OUT} : {compteur['c']} cases, {compteur['t']} champs texte, "
+    f"{compteur.get('identite', 0)} champs d'identité laissés à remplir à la main",
+    file=sys.stderr,
+)
 
 if APERCU:
     from PIL import Image
