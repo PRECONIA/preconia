@@ -12,7 +12,7 @@ import {
 const URL = "https://preconia.fr/aide-codage/ngap";
 const TITLE = "NGAP : la nomenclature des actes cliniques — recherche en texte intégral";
 const DESCRIPTION =
-  "Recherchez dans la NGAP (nomenclature générale des actes professionnels) en texte intégral : 150 articles indexés — actes cliniques médicaux, lettres clés et coefficients, actes des auxiliaires médicaux.";
+  "Recherchez dans la NGAP (nomenclature générale des actes professionnels) en texte intégral : 154 articles indexés — actes cliniques médicaux, lettres clés et coefficients, actes des auxiliaires médicaux.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -59,7 +59,7 @@ export default function NgapPage() {
           NGAP : les actes cliniques en recherche plein texte
         </h1>
         <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-ink-soft">
-          Le moteur ci-dessous indexe les <b className="text-ink">150 articles</b>{" "}du texte de la{" "}
+          Le moteur ci-dessous indexe les <b className="text-ink">154 articles</b>{" "}du texte de la{" "}
           <b className="text-ink">NGAP en vigueur</b>, en intégralité. Tapez un mot ou une
           expression (« majoration nuit », « pansement lourd », « AMK ») : les articles pertinents
           s&apos;affichent avec leur texte complet.
@@ -69,7 +69,7 @@ export default function NgapPage() {
           className="mt-6"
           initial="ngap"
           title="Rechercher dans la NGAP"
-          sub="150 articles en texte intégral (NGAP en vigueur au 01/09/2026) — actes cliniques, lettres clés, majorations et actes des auxiliaires médicaux."
+          sub="154 articles en texte intégral (NGAP en vigueur au 16/11/2026) — actes cliniques, lettres clés, majorations et actes des auxiliaires médicaux."
         />
 
         <CarteNavy>

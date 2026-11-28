@@ -1,7 +1,7 @@
 "use client";
 
 /* Aide au codage NGAP — recherche plein-texte dans la Nomenclature Générale des
-   Actes Professionnels (texte réglementaire). Base public/ngap.json (150 articles,
+   Actes Professionnels (texte réglementaire). Base public/ngap.json (154 articles,
    ~98 Ko gzip). Chaque article est indexé verbatim (titre + corps) : la recherche
    retourne l'article officiel avec un extrait autour du terme, et renvoie vers la
    page dédiée de l'article (/aide-codage/ngap/<slug>) pour la lecture complète.
@@ -205,7 +205,7 @@ export function CodageNgap() {
             </div>
           )}
           <p className="mt-3 px-1 text-[11px] text-ink-soft/70">
-            NGAP en vigueur du 01/09/2026 — texte officiel intégral, non interprété ; chaque
+            NGAP en vigueur du 16/11/2026 — texte officiel intégral, non interprété ; chaque
             article s&apos;ouvre sur sa propre page.
           </p>
         </div>

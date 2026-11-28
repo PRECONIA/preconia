@@ -154,7 +154,7 @@ export default function CodeCim10Page() {
             {
               href: "/aide-codage/ngap",
               title: "NGAP",
-              desc: "Les actes cliniques et les lettres clés : recherche en texte intégral des 150 articles.",
+              desc: "Les actes cliniques et les lettres clés : recherche en texte intégral des 154 articles.",
             },
             {
               href: "/aide-codage/lpp",

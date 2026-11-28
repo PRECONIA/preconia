@@ -204,7 +204,7 @@ export function CodageLpp() {
             </ul>
           )}
           <p className="mt-2 px-1 text-[11px] text-ink-soft/70">
-            LPP au 08/10/2026 (LPPTOT905) — désignations officielles, sans tarif (le LPPTOT fait foi) ; cliquez
+            LPP au 25/11/2026 (LPPTOT912) — désignations officielles, sans tarif (le LPPTOT fait foi) ; cliquez
             pour copier le code, l&apos;étoile l&apos;épingle dans vos favoris.
           </p>
         </div>

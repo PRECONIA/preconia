@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extrait public/lpp.json (aide au codage) de la base officielle LPPTOT de la CNAM.
 
-    python3 scripts/extraire-lpp.py LPPTOT905.zip 08/10/2026 > public/lpp.json
+    python3 scripts/extraire-lpp.py LPPTOT912.zip 25/11/2026 > public/lpp.json
 
 Source : http://www.codage.ext.cnamts.fr (LPP > Téléchargement), la même base que celle du
 vérificateur. On retient chaque code dont une ligne tarifaire est en vigueur (date de fin

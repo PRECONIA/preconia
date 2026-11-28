@@ -16,16 +16,16 @@ export const metadata: Metadata = {
 
 /* Dernière exécution de référence du vérificateur (mise à jour à chaque campagne). */
 const VERIF = {
-  date: "30 octobre 2026",
-  base: "LPPTOT908",
-  sha256: "f5c232157078e5bcc8feadb7ce786cc595771939327a1ed9e9dc15ac8cdeeb85",
-  codes: 1158,
-  distincts: 464,
-  tarifs: 108,
-  libelles: 457,
+  date: "28 novembre 2026",
+  base: "LPPTOT912",
+  sha256: "caa7140e13855233903b2b2a2ff12124fd4c9dc493c99401a379714b176d4c4b",
+  codes: 1165,
+  distincts: 465,
+  tarifs: 104,
+  libelles: 458,
   ecarts: 0,
   /* couverture inverse : codes « VPH » recensés dans la base officielle */
-  couvertureTotal: 474,
+  couvertureTotal: 479,
   couvertureHorsPerimetre: 7,
   couvertureNouveautes: 0,
 };

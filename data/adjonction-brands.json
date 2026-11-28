@@ -1,6 +1,6 @@
 {
-  "source": "Nomenclature LPPR — base CNAM (menu 722), regroupement par ordre de page : code mère → variantes de marque — MAJ LPPTOT892 (2026-07-09) : variante Forfait A LOGO SILVER (9989917) ajoutée ; MAJ LPPTOT893 (2026-07-18) : variante Forfait B LOGO SILVER (9922698) ajoutée. ; MAJ LPPTOT905 (2026-10-12) : variantes SKS ROLTEC du supplément bariatrique FRE/FREP/FREV/SCO (9925320) et du support d'oxygénothérapie (9985530) ajoutées ; marque SKSROLTEC du supplément bariatrique FRM harmonisée en SKS ROLTEC. ; MAJ LPPTOT908 (2026-10-30) : variantes SCHUCHMANN de la ceinture 2 points POU (9951369) et du harnais 4 points POU_MRE (9963958) ajoutées.",
-  "lastUpdated": "2026-10-30",
+  "source": "Nomenclature LPPR — base CNAM (menu 722), regroupement par ordre de page : code mère → variantes de marque — MAJ LPPTOT892 (2026-07-09) : variante Forfait A LOGO SILVER (9989917) ajoutée ; MAJ LPPTOT893 (2026-07-18) : variante Forfait B LOGO SILVER (9922698) ajoutée. ; MAJ LPPTOT905 (2026-10-12) : variantes SKS ROLTEC du supplément bariatrique FRE/FREP/FREV/SCO (9925320) et du support d'oxygénothérapie (9985530) ajoutées ; marque SKSROLTEC du supplément bariatrique FRM harmonisée en SKS ROLTEC. ; MAJ LPPTOT908 (2026-10-30) : variantes SCHUCHMANN de la ceinture 2 points POU (9951369) et du harnais 4 points POU_MRE (9963958) ajoutées. ; MAJ LPPTOT912 (2026-11-28) : variantes ELOFLEX (bariatrique FRE/FREP/FREV/SCO, 9925716) et F8X (PAP B 9936708, PAP A 9954209) ajoutées.",
+  "lastUpdated": "2026-11-28",
   "groups": [
     {
       "base": "4947601",
@@ -34,7 +34,8 @@
         "4POWER4": "9949510",
         "VERMEIREN": "9922913",
         "WINNCARE FRANCE": "9919259",
-        "LOGO SILVER": "9922698"
+        "LOGO SILVER": "9922698",
+        "F8X": "9936708"
       }
     },
     {
@@ -70,7 +71,8 @@
         "SUNRISE MED": "9936542",
         "VERMEIREN": "9961008",
         "WINNCARE FRANCE": "9917562",
-        "LOGO SILVER": "9989917"
+        "LOGO SILVER": "9989917",
+        "F8X": "9954209"
       }
     },
     {
@@ -278,7 +280,8 @@
         "SUNRISE MED": "9973572",
         "VERMEIREN": "9957840",
         "LOGO SILVER": "9902684",
-        "SKS ROLTEC": "9925320"
+        "SKS ROLTEC": "9925320",
+        "ELOFLEX": "9925716"
       }
     },
     {
