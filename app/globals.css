@@ -1055,3 +1055,28 @@ body[data-walker="on"] .pc-hide-in-walk {
     animation: none;
   }
 }
+
+/* ============================================================================
+   Cases interactives (menus déroulants, champs de recherche) : léger voile de la
+   couleur d'accentuation de chaque partie pour qu'elles se détachent du fond —
+   orange (PRECONIA VPH), bleu ciel (Aide au codage), violet (Aide au codage CSAR).
+   Posé en background-image (et non background-color) : il se superpose au fond
+   existant, les états (sélection active, focus) restent visibles. Toxine : inchangé.
+   ============================================================================ */
+select,
+input[type="search"] {
+  background-image: linear-gradient(rgba(249, 115, 22, 0.07), rgba(249, 115, 22, 0.07));
+}
+.cc-page select,
+.cc-page input[type="search"] {
+  background-image: linear-gradient(rgba(14, 165, 233, 0.08), rgba(14, 165, 233, 0.08));
+}
+.cs-page select,
+.cs-page input[type="search"],
+.cs-page textarea.cs-search {
+  background-image: linear-gradient(rgba(168, 85, 247, 0.08), rgba(168, 85, 247, 0.08));
+}
+.tx-page select,
+.tx-page input[type="search"] {
+  background-image: none;
+}
