@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 import { Logo } from "@/components/preconia/Logo";
+import { BarreModules } from "@/components/preconia/BarreModules";
 import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 /* ancres des quatre pages guides, affichées dans les barres (hub + guides) */
@@ -49,6 +50,8 @@ export function CodageNav({
     favoris, contact). `current` surligne la nomenclature de la page active. */
 export function CodageHeader({ current }: { current?: string }) {
   return (
+    <>
+    <BarreModules courant="codage" />
     <header className="cc-header">
       {/* même gabarit (1240px) que la barre du site VPH : les logos restent
           exactement au même endroit quand on bascule d'une partie à l'autre */}
@@ -119,6 +122,7 @@ export function CodageHeader({ current }: { current?: string }) {
         className="flex gap-1 overflow-x-auto px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
       />
     </header>
+    </>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BarreModules } from "@/components/preconia/BarreModules";
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
 import { ContactForm } from "@/components/preconia/ContactForm";
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
+    <>
+    <BarreModules />
     <main className="pg-cascade relative z-10 mx-auto max-w-[720px] px-5 pb-16 pt-10">
       <header className="mb-6 flex items-center gap-3.5">
         <Logo className="h-12 w-12 shrink-0 drop-shadow-sm" />
@@ -43,5 +46,6 @@ export default function ContactPage() {
         </Link>
       </p>
     </main>
+    </>
   );
 }
