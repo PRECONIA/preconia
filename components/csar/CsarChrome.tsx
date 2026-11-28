@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
+import { BarreModules } from "@/components/preconia/BarreModules";
 import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 export const CSAR_URL = "https://preconia.fr/aide-codage-csar";
@@ -20,6 +21,8 @@ const NAV = [
 
 export function CsarHeader() {
   return (
+    <>
+    <BarreModules courant="csar" />
     <header className="cs-header">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-5 px-5 py-4">
         <div className="group relative shrink-0">
@@ -107,6 +110,7 @@ export function CsarHeader() {
         ))}
       </nav>
     </header>
+    </>
   );
 }
 

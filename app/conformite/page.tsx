@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BarreModules } from "@/components/preconia/BarreModules";
 import { cumulMeta, meta, prestationsMeta } from "@/lib/data";
 
 /* Page de conformité & traçabilité — le dossier d'audit public de PRECONIA.
@@ -312,6 +313,8 @@ function Carte({ children }: { children: React.ReactNode }) {
 
 export default function ConformitePage() {
   return (
+    <>
+    <BarreModules />
     <main className="pg-cascade relative z-10 mx-auto max-w-[880px] px-5 pb-16 pt-10">
       <header>
         <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-petrol">
@@ -520,5 +523,6 @@ export default function ConformitePage() {
         </p>
       </Carte>
     </main>
+    </>
   );
 }

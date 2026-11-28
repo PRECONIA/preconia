@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
+import { BarreModules } from "@/components/preconia/BarreModules";
 
 export const SECTIONS: { id: string; label: string }[] = [
   { id: "preconisation", label: "Parcours guidé" },
@@ -26,6 +27,8 @@ function scrollToSection(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
 
 export function SiteHeader({ className = "" }: { className?: string }) {
   return (
+    <>
+    <BarreModules courant="vph" />
     <header
       className={`sticky top-0 z-50 border-b border-white/60 bg-white/70 shadow-[0_10px_34px_-20px_rgba(7,63,60,0.5)] backdrop-blur-xl ${className}`}
     >
@@ -175,5 +178,6 @@ export function SiteHeader({ className = "" }: { className?: string }) {
         ))}
       </nav>
     </header>
+    </>
   );
 }
