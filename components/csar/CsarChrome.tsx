@@ -70,7 +70,11 @@ export function CsarHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="shrink-0 rounded-lg px-3.5 py-2.5 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-[#5b21b6] hover:text-white"
+              className={`shrink-0 rounded-lg px-3.5 py-2.5 text-[13.5px] font-semibold transition-colors ${
+                l.href.endsWith("#transcodage")
+                  ? "bg-[#f3e8ff] text-[#5b21b6] ring-1 ring-[#a855f7]/40 hover:bg-[#5b21b6] hover:text-white"
+                  : "text-ink-soft hover:bg-[#5b21b6] hover:text-white"
+              }`}
             >
               {l.label}
             </Link>
@@ -91,7 +95,11 @@ export function CsarHeader() {
           <Link
             key={l.href}
             href={l.href}
-            className="shrink-0 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-ink-soft hover:bg-[#5b21b6] hover:text-white"
+            className={`shrink-0 rounded-lg px-3.5 py-2 text-[13px] font-semibold ${
+              l.href.endsWith("#transcodage")
+                ? "bg-[#f3e8ff] text-[#5b21b6] ring-1 ring-[#a855f7]/40"
+                : "text-ink-soft hover:bg-[#5b21b6] hover:text-white"
+            }`}
           >
             {l.label}
           </Link>

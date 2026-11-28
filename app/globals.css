@@ -304,6 +304,58 @@ body {
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.15) 46%, rgba(255, 255, 255, 0.04) 55%, transparent 68%);
 }
 
+/* encart vedette « Transcodage CSARR → CSAR » : seul bloc sombre de la page, liseré
+   lumineux animé (dégradé violet → mauve qui circule) et halo ; animation coupée si
+   l'utilisateur demande moins de mouvement. */
+.cs-halo {
+  position: relative;
+  border-radius: 22px;
+  padding: 2px;
+  background: linear-gradient(90deg, #a855f7, #e879f9, #6d28d9, #c084fc, #a855f7);
+  background-size: 300% 100%;
+  animation: cs-halo 7s linear infinite;
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.15),
+    0 24px 60px -20px rgba(109, 40, 217, 0.65),
+    0 0 48px -10px rgba(232, 121, 249, 0.45);
+}
+@keyframes cs-halo {
+  to {
+    background-position: 300% 0;
+  }
+}
+.cs-transco {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  color: #fff;
+  background-color: #2e1065;
+  background-image:
+    radial-gradient(700px 320px at 100% 0%, rgba(232, 121, 249, 0.28), transparent 60%),
+    radial-gradient(600px 300px at 0% 100%, rgba(168, 85, 247, 0.3), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(135deg, #2e1065, #3b0764 45%, #4c1d95);
+  background-size: auto, auto, 36px 36px, 36px 36px, auto;
+}
+.cs-transco-cta {
+  background: linear-gradient(135deg, #a855f7, #6d28d9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 28px -10px rgba(109, 40, 217, 0.7),
+    0 0 26px -6px rgba(232, 121, 249, 0.6);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.cs-transco-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-halo {
+    animation: none;
+  }
+}
+
 /* ============================================================================
    PRECONIA — Toxine : thème Bordeaux profond (predominant) + bordeaux clair/rosé
    (accents). Préfixe .tx-* pour ne PAS toucher les thèmes des autres pans.
