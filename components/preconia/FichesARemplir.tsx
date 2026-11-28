@@ -24,28 +24,32 @@ export function FichesARemplir({ className = "" }: { className?: string }) {
         directement dans votre navigateur, en parallèle du parcours guidé : cochez les cases, complétez les
         champs, puis enregistrez ou imprimez le document.
       </p>
-      <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-        {FICHES.map((f) => (
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {FICHES.map((f, i) => (
           <a
             key={f.href}
             href={f.href}
             target="_blank"
             rel="noopener"
-            className="group flex items-center gap-3 rounded-lg border border-line bg-white px-3.5 py-2.5 transition-colors hover:border-petrol hover:bg-white"
+            className="pc-btn-primary group relative flex items-center gap-3.5 overflow-hidden rounded-2xl px-4 py-4 text-white shadow-[0_16px_32px_-14px_rgba(7,63,60,0.75)] ring-2 ring-petrol/25 ring-offset-2 ring-offset-white transition-transform hover:-translate-y-0.5"
           >
-            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-petrol" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M7 3h7l4 4v14H7z" />
-              <path d="M14 3v4h4" />
-              <path d="M9.5 12.5l1.5 1.5 3-3" />
-              <path d="M9.5 17.5h5" />
-            </svg>
-            <span className="min-w-0 leading-tight">
-              <span className="block text-[10.5px] font-semibold uppercase tracking-wide text-petrol">{f.etape}</span>
-              <span className="block text-[13.5px] font-semibold text-ink group-hover:text-petrol-deep">
-                {f.titre} <span className="text-petrol">↗</span>
-              </span>
-              <span className="block text-[11px] text-ink-soft">PDF à remplir</span>
+            {/* numéro d'étape */}
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white font-mono text-[20px] font-bold text-petrol-deep shadow-sm">
+              {i + 1}
             </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/75">{f.etape}</span>
+              <span className="mt-0.5 block text-[15.5px] font-bold">{f.titre}</span>
+              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-2 py-0.5 text-[10.5px] font-semibold text-white">
+                <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 20h4L19 9l-4-4L4 16z" />
+                </svg>
+                PDF à remplir
+              </span>
+            </span>
+            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
           </a>
         ))}
       </div>
