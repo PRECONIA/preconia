@@ -7,6 +7,7 @@ import Link from "next/link";
 import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
+import { ContactToast } from "@/components/preconia/ContactToast";
 import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 /* ancres des quatre pages guides, affichées dans les barres (hub + guides) */
@@ -52,6 +53,7 @@ export function CodageHeader({ current }: { current?: string }) {
   return (
     <>
     <BarreModules courant="codage" />
+    <ContactToast module="codage" />
     <header className="cc-header">
       {/* même gabarit (1240px) que la barre du site VPH : les logos restent
           exactement au même endroit quand on bascule d'une partie à l'autre */}

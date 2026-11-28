@@ -3,25 +3,41 @@
 /* Invitation à nous écrire, portée par la mascotte PRECONIA (petite roue du logo) : 10 s après
    l'arrivée, elle entre en roulant en bas à gauche, salue, et propose le formulaire de contact
    dans une bulle façon bande dessinée. Visible 30 s, ou jusqu'au clic sur ×, puis s'éclipse.
+   Aux couleurs du module (Prescription VPH, Aide au codage, CSAR) ; une seule apparition par
+   visite sur l'ensemble du site, 10 s après la première arrivée (mémoire de page).
    Animations coupées si l'utilisateur réduit les animations ; aucun stockage. */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Mascotte } from "@/components/preconia/Mascotte";
+import { Mascotte, type MascotteTheme } from "@/components/preconia/Mascotte";
 
 const DELAI_APPARITION = 10_000; // 10 s après le chargement
 const DUREE_AFFICHAGE = 30_000; // visible 30 s
 
 type Phase = "cachee" | "visible" | "sortie";
 
-export function ContactToast() {
+const BOUTON: Record<MascotteTheme, string> = {
+  vph: "pc-btn-accent",
+  codage: "cc-btn",
+  csar: "cs-btn",
+};
+let arrivee: number | null = null; // première arrivée sur le site
+let montree = false; // déjà apparue pendant cette visite
+
+export function ContactToast({ module = "vph" }: { module?: MascotteTheme }) {
   const [phase, setPhase] = useState<Phase>("cachee");
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => setPhase("visible"), DELAI_APPARITION);
+    if (montree) return;
+    arrivee ??= Date.now();
+    const attente = Math.max(0, DELAI_APPARITION - (Date.now() - arrivee));
+    const t1 = window.setTimeout(() => {
+      montree = true;
+      setPhase("visible");
+    }, attente);
     const t2 = window.setTimeout(
       () => setPhase((p) => (p === "visible" ? "sortie" : p)),
-      DELAI_APPARITION + DUREE_AFFICHAGE,
+      attente + DUREE_AFFICHAGE,
     );
     return () => {
       window.clearTimeout(t1);
@@ -40,7 +56,7 @@ export function ContactToast() {
       }}
       className={`fixed bottom-3 left-3 z-40 flex items-end gap-1 ${phase === "sortie" ? "pc-masc-sortie" : ""}`}
     >
-      <Mascotte className="pc-masc-respire h-[76px] w-[76px] shrink-0" />
+      <Mascotte theme={module} className="pc-masc-respire h-[76px] w-[76px] shrink-0" />
 
       {/* bulle façon BD : contour encré, ombre décalée, queue vers la mascotte */}
       <div className="pc-bulle relative mb-12 w-[min(16.5rem,calc(100vw-7.5rem))] rounded-2xl border-2 border-[#0b1623] bg-white px-4 py-3 shadow-[4px_4px_0_#0b1623]">
@@ -64,7 +80,7 @@ export function ContactToast() {
         </p>
         <Link
           href="/contact"
-          className="pc-btn-accent relative mt-2.5 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white"
+          className={`${BOUTON[module]} relative mt-2.5 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white`}
         >
           Écrivez-nous
         </Link>
