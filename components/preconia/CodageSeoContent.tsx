@@ -25,6 +25,11 @@ const GUIDES = [
     title: "Code LPP — dispositifs médicaux",
     desc: "16 718 codes en vigueur de la Liste des produits et prestations, du pansement au fauteuil roulant (Titre IV).",
   },
+  {
+    href: "/aide-codage-csar",
+    title: "Code CSAR — actes de réadaptation (SMR)",
+    desc: "Les 146 actes du CSAR, qui remplace le CSARR au 1er janvier 2027 : recherche, transcodage CSARR → CSAR, modulateurs.",
+  },
 ];
 
 const FAQ = [
