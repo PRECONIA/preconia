@@ -1080,3 +1080,145 @@ input[type="search"] {
 .tx-page input[type="search"] {
   background-image: none;
 }
+
+/* ============================================================================
+   Mascotte PRECONIA (components/preconia/Mascotte.tsx) et bulle de contact :
+   entrée en roulant depuis la gauche, rebond, bras qui salue, clignements,
+   légère respiration ; bulle BD qui « pop » à l'arrêt. Mouvement réduit : statique.
+   ============================================================================ */
+.pc-masc-corps {
+  animation: pc-masc-arrivee 1.15s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+.pc-masc-roue {
+  transform-box: view-box;
+  transform-origin: 40px 42px;
+  animation: pc-masc-roule 1.15s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+}
+.pc-masc-ombre {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pc-masc-ombre 1.15s ease-out both;
+}
+.pc-masc-bras {
+  transform-box: view-box;
+  transform-origin: 58px 27px;
+  animation:
+    pc-masc-bras-in 0.3s ease-out 1.05s both,
+    pc-masc-salut 1.1s ease-in-out 1.45s 2;
+}
+.pc-masc-yeux {
+  transform-box: view-box;
+  transform-origin: 40px 39px;
+  animation: pc-masc-cligne 4.5s ease-in-out 1.8s infinite;
+}
+.pc-masc-respire {
+  animation: pc-masc-respire 3.4s ease-in-out 2s infinite;
+}
+.pc-bulle {
+  transform-origin: bottom left;
+  animation: pc-bulle-pop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) 1.1s both;
+}
+.pc-masc-sortie {
+  animation: pc-masc-sortie 0.45s ease-in both;
+}
+@keyframes pc-masc-arrivee {
+  from {
+    transform: translateX(-110px);
+  }
+  78% {
+    transform: translateX(5px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pc-masc-roule {
+  from {
+    transform: rotate(-420deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes pc-masc-ombre {
+  from {
+    transform: translateX(-110px) scaleX(0.5);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pc-masc-bras-in {
+  from {
+    opacity: 0;
+    transform: rotate(50deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pc-masc-salut {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes pc-masc-cligne {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes pc-masc-respire {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes pc-bulle-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pc-masc-sortie {
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-masc-corps,
+  .pc-masc-roue,
+  .pc-masc-ombre,
+  .pc-masc-bras,
+  .pc-masc-yeux,
+  .pc-masc-respire,
+  .pc-bulle {
+    animation: none;
+  }
+  .pc-masc-sortie {
+    animation-duration: 0.01s;
+  }
+}
