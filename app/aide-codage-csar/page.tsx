@@ -9,6 +9,7 @@ import {
   csarJsonLd,
 } from "@/components/csar/CsarChrome";
 import { CsarSearch } from "@/components/csar/CsarSearch";
+import { CompteARebours } from "@/components/csar/CompteARebours";
 import { CsarTranscodeur } from "@/components/csar/CsarTranscodeur";
 import { CSAR_FAQ, CSAR_KEYWORDS, CSAR_METIERS } from "@/components/csar/csarSeo";
 import { AUTEUR_JSONLD } from "@/components/preconia/SignatureEncart";
@@ -106,6 +107,17 @@ export default function CsarHub() {
             Le CSAR remplace le CSARR pour le codage des actes à partir du{" "}
             <b className="font-semibold text-[#2e1065]">1er janvier 2027</b>.
           </p>
+          <div
+            className="cc-rise mt-6 flex flex-wrap items-center justify-center gap-3"
+            style={{ "--cc-rise-i": 3 } as React.CSSProperties}
+          >
+            <a href="#transcodage" className="cs-transco-cta inline-flex items-center gap-2 rounded-xl px-5 py-3 text-[14px] font-semibold text-white">
+              Transcoder mes codes CSARR <span aria-hidden>→</span>
+            </a>
+            <a href="#moteur" className="inline-flex items-center rounded-xl bg-white/80 px-5 py-3 text-[14px] font-semibold text-[#4c1d95] ring-1 ring-[#7c3aed]/25 hover:bg-white">
+              Rechercher un acte
+            </a>
+          </div>
         </div>
 
         {/* moteur */}
@@ -129,19 +141,60 @@ export default function CsarHub() {
         </section>
 
         {/* transcodeur */}
-        <CarteCsar id="transcodage">
-          <h2 className="text-xl font-semibold tracking-tight text-[#2e1065]">Transcodage CSARR → CSAR</h2>
-          <p className="mb-4 mt-2 max-w-[75ch] text-[14px] leading-relaxed text-ink-soft">
-            Collez vos anciens codes CSARR : chacun est remplacé par l&apos;acte CSAR proposé par la table
-            d&apos;aide au codage de l&apos;ATIH. Pour parcourir les {base.csarr.length}{" "}correspondances, ouvrez
-            la{" "}
-            <Link href="/aide-codage-csar/correspondance-csarr-csar" className="font-semibold text-[#5b21b6] underline underline-offset-2">
-              table de correspondance CSARR → CSAR
-            </Link>
-            .
-          </p>
-          <CsarTranscodeur />
-        </CarteCsar>
+        <section id="transcodage" aria-label="Transcodage CSARR → CSAR" className="cs-halo mt-8 scroll-mt-28">
+          <div className="cs-transco px-5 py-7 sm:px-8 sm:py-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[11.5px] font-semibold text-[#f5d0fe] ring-1 ring-white/20">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#e879f9]" aria-hidden />
+                CSAR obligatoire au 1er janvier 2027
+                <CompteARebours cible="2027-01-01T00:00:00+01:00" className="rounded-full bg-[#e879f9] px-2 py-0.5 font-mono text-[11px] text-[#2e1065]" />
+              </span>
+              <span className="rounded-full bg-white/8 px-3 py-1 text-[11.5px] font-medium text-white/75 ring-1 ring-white/10">
+                {base.csarr.length}{" "}codes CSARR · table officielle ATIH
+              </span>
+            </div>
+
+            <h2 className="mt-4 text-[26px] font-bold leading-tight tracking-tight sm:text-[32px]">
+              Transcodez vos codes{" "}
+              <span className="font-mono text-[#e9d5ff]">CSARR</span>{" "}
+              <span className="text-[#e879f9]" aria-hidden>→</span>{" "}
+              <span className="font-mono text-[#f5d0fe]">CSAR</span>
+            </h2>
+            <p className="mt-2 max-w-[68ch] text-[14.5px] leading-relaxed text-white/80">
+              Collez une liste, un export de logiciel ou un tableau : chaque ancien code est remplacé
+              instantanément par l&apos;acte CSAR proposé par l&apos;ATIH. Traitement local, rien n&apos;est envoyé.
+            </p>
+
+            <ol className="mt-5 grid gap-2 sm:grid-cols-3">
+              {[
+                ["1", "Collez vos codes CSARR", "liste, export, tableau"],
+                ["2", "Correspondance ATIH", "annexe 4 du guide CSAR"],
+                ["3", "Copiez vos codes CSAR", "tableau prêt à coller"],
+              ].map(([n, t, d]) => (
+                <li key={n} className="flex items-center gap-3 rounded-xl bg-white/8 px-3 py-2.5 ring-1 ring-white/12">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e879f9] to-[#a855f7] font-mono text-[13px] font-bold text-[#2e1065]">
+                    {n}
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[13px] font-semibold">{t}</span>
+                    <span className="block text-[11.5px] text-white/65">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-5 rounded-2xl bg-white p-4 text-ink shadow-[0_18px_40px_-18px_rgba(20,6,46,0.8)] sm:p-5">
+              <CsarTranscodeur />
+            </div>
+
+            <p className="mt-4 text-[12.5px] text-white/70">
+              Besoin de parcourir toutes les correspondances ?{" "}
+              <Link href="/aide-codage-csar/correspondance-csarr-csar" className="font-semibold text-[#f5d0fe] underline underline-offset-2 hover:text-white">
+                Table de correspondance CSARR → CSAR complète
+              </Link>
+            </p>
+          </div>
+        </section>
 
         {/* présentation */}
         <CarteCsar>
