@@ -63,6 +63,21 @@ export function SiteHeader({ className = "" }: { className?: string }) {
                 </span>
               </span>
             </Link>
+            <Link
+              href="/aide-codage-csar"
+              className="mt-2 flex w-72 items-center gap-3 rounded-2xl border border-[#7c3aed]/35 bg-white/85 px-4 py-3 shadow-[0_18px_44px_-18px_rgba(76,29,149,0.45)] backdrop-blur-xl transition-transform hover:-translate-y-0.5"
+            >
+              <Logo variant="violet" className="h-10 w-10 shrink-0" />
+              <span className="leading-tight">
+                <span className="block text-[14.5px] font-bold tracking-tight text-[#2e1065]">
+                  PRECONIA <span className="text-[#7c3aed]">Aide au codage</span>{" "}
+                  <span className="text-[#a855f7]">CSAR</span>
+                </span>
+                <span className="mt-0.5 block text-[11px] text-ink-soft">
+                  Actes de réadaptation SMR, CSARR → CSAR — ouvrir ↗
+                </span>
+              </span>
+            </Link>
           </div>
         </div>
 
