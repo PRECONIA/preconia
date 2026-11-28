@@ -28,8 +28,8 @@ const ENV_LABEL: Record<"non" | "besoins" | "renforcee", string> = {
 function Row({ label, children, warn }: { label: string; children: React.ReactNode; warn?: boolean }) {
   return (
     <div className="border-b border-line-soft px-4 py-3 last:border-0">
-      <dt className="text-[10.5px] font-semibold uppercase tracking-wide text-ink-soft">{label}</dt>
-      <dd className={`mt-1 text-sm leading-relaxed ${warn ? "font-semibold text-amber" : "text-ink"}`}>
+      <dt className="text-[12px] font-semibold uppercase tracking-wide text-petrol-deep/80">{label}</dt>
+      <dd className={`mt-1 text-[15px] leading-relaxed ${warn ? "font-semibold text-amber" : "text-ink"}`}>
         {children}
       </dd>
     </div>
@@ -54,20 +54,20 @@ export function SpecificitesPrescription() {
         <h2 className="text-base font-semibold text-white"><span className="mr-2 font-mono text-[13px] font-semibold text-white/55">05</span>Spécificités de prescription par VPH</h2>
       </div>
       <div className="px-6 pb-5 pt-4">
-        <p className="mb-3 text-xs text-ink-soft">
+        <p className="mb-4 text-[14px] leading-relaxed text-ink">
           Choisissez une catégorie de VPH et une modalité de prise en charge pour connaître le
           prescripteur habilité, l&apos;évaluation requise, la fiche de préconisation, la DAP et
           l&apos;évaluation environnementale (arrêté du 6 février 2025).
         </p>
 
-        <label htmlFor="spec-cat" className="mb-1.5 block text-sm font-semibold text-petrol-deep">
+        <label htmlFor="spec-cat" className="mb-1.5 block text-[15px] font-semibold text-petrol-deep">
           Catégorie de VPH
         </label>
         <select
           id="spec-cat"
           value={code ?? ""}
           onChange={(e) => setCode(e.target.value || null)}
-          className="w-full rounded-xl border border-orange-300/90 bg-white/75 px-3.5 py-2.5 text-sm shadow-[inset_0_1px_2px_rgba(7,63,60,0.05)] outline-none backdrop-blur transition-all focus:border-orange-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
+          className="w-full rounded-xl border-2 border-orange-300 bg-white px-4 py-3 text-left text-[15px] font-medium [text-align-last:left] text-ink shadow-[0_4px_14px_-8px_rgba(7,63,60,0.25)] outline-none transition-all hover:border-orange-400 focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
         >
           <option value="">— Choisir une catégorie —</option>
           {CATS.map((d) => (
@@ -89,7 +89,7 @@ export function SpecificitesPrescription() {
                     type="button"
                     disabled={!ok}
                     onClick={() => setModality(m)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors ${
                       on
                         ? "border-petrol bg-petrol text-white"
                         : ok
@@ -126,7 +126,7 @@ export function SpecificitesPrescription() {
               </dl>
             )}
 
-            <p className="mt-3 text-[11px] leading-relaxed text-ink-soft/80">
+            <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
               Rappel : au renouvellement à l&apos;identique, la prescription peut être établie par
               un médecin généraliste ou un ergothérapeute (arrêté 3.1.6). Aide à la décision non
               opposable — seuls les textes officiels font foi.

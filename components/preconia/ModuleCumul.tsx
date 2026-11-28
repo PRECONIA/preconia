@@ -19,7 +19,7 @@ function frDate(iso: string): string {
 }
 
 const modeChip = (on: boolean) =>
-  `rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+  `rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
     on
       ? "border-petrol bg-petrol text-white"
       : "border-line bg-card text-ink-soft hover:border-petrol hover:text-petrol-deep"
@@ -41,12 +41,12 @@ function CategoryPicker({
   selectId: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-paper/40 p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={selectId} className="text-sm font-semibold text-petrol-deep">
+    <div className="rounded-xl border border-line bg-white p-4 shadow-[0_6px_18px_-12px_rgba(7,63,60,0.3)]">
+      <div className="mb-2.5">
+        <label htmlFor={selectId} className="block text-[15px] font-semibold text-petrol-deep">
           {legend}
         </label>
-        <div className="flex gap-1" role="group" aria-label={`Mode — ${legend}`}>
+        <div className="mt-2 flex gap-1.5" role="group" aria-label={`Mode — ${legend}`}>
           {MODES.map((m) => (
             <button key={m} type="button" onClick={() => setMode(m)} className={modeChip(mode === m)}>
               {m}
@@ -58,7 +58,7 @@ function CategoryPicker({
         id={selectId}
         value={code ?? ""}
         onChange={(e) => setCode(e.target.value || null)}
-        className="w-full rounded-xl border border-orange-300/90 bg-white/75 px-3.5 py-2.5 text-sm shadow-[inset_0_1px_2px_rgba(7,63,60,0.05)] outline-none backdrop-blur transition-all focus:border-orange-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
+        className="w-full rounded-xl border-2 border-orange-300 bg-white px-4 py-3 text-left text-[15px] font-medium [text-align-last:left] text-ink shadow-[0_4px_14px_-8px_rgba(7,63,60,0.25)] outline-none transition-all hover:border-orange-400 focus:border-orange-500 focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]"
       >
         <option value="">— Choisir une catégorie de VPH —</option>
         {cumulCategories.map((c) => (
@@ -106,7 +106,7 @@ export function ModuleCumul({
             </span>
           </div>
         )}
-        <p className="mb-3 mt-1 text-xs text-ink-soft">
+        <p className="mb-4 mt-1 text-[14px] leading-relaxed text-ink">
           Deux VPH sont-ils cumulables au titre de la LPPR ? Choisissez ce qui est déjà possédé et ce
           qui est souhaité.
         </p>
@@ -132,7 +132,7 @@ export function ModuleCumul({
 
         <div className="mt-3">
           {verdict === null ? (
-            <p className="rounded-xl border border-dashed border-line px-3 py-3 text-center text-sm text-ink-soft">
+            <p className="rounded-xl border border-dashed border-petrol/30 bg-petrol-tint/25 px-3 py-3.5 text-center text-[14px] text-ink-soft">
               Sélectionnez une catégorie dans chaque volet pour évaluer le cumul.
             </p>
           ) : verdict === "autorise" ? (
@@ -140,8 +140,8 @@ export function ModuleCumul({
               role="status"
               className="rounded-xl border-2 border-green-500 bg-green-50 px-4 py-3 text-center"
             >
-              <p className="text-base font-semibold text-green-700">Cumul autorisé</p>
-              <p className="mt-0.5 text-xs text-green-800/80">
+              <p className="text-lg font-bold text-green-700">Cumul autorisé</p>
+              <p className="mt-0.5 text-[13.5px] text-green-800">
                 {ownedCode} ({ownedMode}) + {wantCode} ({wantMode}) — catégories cumulables.
               </p>
             </div>
@@ -150,8 +150,8 @@ export function ModuleCumul({
               role="status"
               className="rounded-xl border-2 border-amber-500 bg-amber-50 px-4 py-3 text-center"
             >
-              <p className="text-base font-semibold text-amber-700">Dérogation possible</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-amber-800/90">
+              <p className="text-lg font-bold text-amber-700">Dérogation possible</p>
+              <p className="mt-0.5 text-[13.5px] leading-relaxed text-amber-900">
                 {ownedCode} ({ownedMode}) + {wantCode} ({wantMode}) : le cumul est en principe
                 interdit en LCD, mais une séquence de LCD d&apos;un FRE est permise par dérogation
                 malgré un {ownedCode} possédé <b>sans option d&apos;assistance électrique à la
@@ -165,8 +165,8 @@ export function ModuleCumul({
               role="status"
               className="rounded-xl border-2 border-red-500 bg-red-50 px-4 py-3 text-center"
             >
-              <p className="text-base font-semibold text-red-700">Cumul interdit</p>
-              <p className="mt-0.5 text-xs text-red-700/80">
+              <p className="text-lg font-bold text-red-700">Cumul interdit</p>
+              <p className="mt-0.5 text-[13.5px] text-red-800">
                 {ownedCode} ({ownedMode}) + {wantCode} ({wantMode}) —{" "}
                 {ownedMode === "LCD" || wantMode === "LCD"
                   ? "une prise en charge en location courte durée n'est cumulable avec aucun autre VPH loué ou vendu (Titre IV 4.1)."
@@ -177,16 +177,21 @@ export function ModuleCumul({
         </div>
 
         {(ownedCode === "SCO" || wantCode === "SCO") && verdict === "autorise" && (
-          <p className="mt-2 rounded-lg border border-amber/30 bg-amber-tint px-3 py-2 text-[11.5px] leading-relaxed text-[#5c3208]">
+          <p className="mt-2 rounded-lg border border-amber/30 bg-amber-tint px-3 py-2 text-[13px] leading-relaxed text-[#5c3208]">
             Rappel (Titre IV 4.2) : en cas de pathologie évolutive, la prescription d&apos;un
             scooter modulaire doit préciser qu&apos;un recours à un fauteuil roulant électrique
             n&apos;est pas envisagé dans l&apos;année qui suit.
           </p>
         )}
 
-        <p className="mt-3 text-[11px] leading-relaxed text-ink-soft/90">
-          Aide à la décision non opposable. {cumulMeta.source}
-        </p>
+        {/* sources réglementaires : repliées, lisibles une fois ouvertes */}
+        <details className="group mt-3 rounded-lg border border-line-soft bg-paper/40 px-3.5 py-2.5">
+          <summary className="cursor-pointer list-none text-[13px] font-semibold text-ink-soft hover:text-petrol-deep">
+            <span className="mr-1.5 inline-block transition-transform group-open:rotate-90">›</span>
+            Aide à la décision non opposable — règles et sources
+          </summary>
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{cumulMeta.source}</p>
+        </details>
     </>
   );
 
