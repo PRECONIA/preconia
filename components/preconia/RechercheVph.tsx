@@ -171,7 +171,7 @@ export function RechercheVph() {
         </div>
 
         {!brand && !base ? (
-          <p className="mt-4 rounded-xl border border-dashed border-line px-3 py-3 text-center text-sm text-ink-soft">
+          <p className="mt-4 rounded-xl border border-dashed border-petrol/30 bg-petrol-tint/25 px-3 py-3 text-center text-sm text-ink-soft">
             Choisissez un fabricant et/ou une catégorie pour afficher les modèles.
           </p>
         ) : (

@@ -41,12 +41,12 @@ function CategoryPicker({
   selectId: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-paper/40 p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={selectId} className="text-sm font-semibold text-petrol-deep">
+    <div className="rounded-xl border border-line bg-white p-3.5 shadow-[0_6px_18px_-12px_rgba(7,63,60,0.3)]">
+      <div className="mb-2">
+        <label htmlFor={selectId} className="block text-sm font-semibold text-petrol-deep">
           {legend}
         </label>
-        <div className="flex gap-1" role="group" aria-label={`Mode — ${legend}`}>
+        <div className="mt-1.5 flex gap-1" role="group" aria-label={`Mode — ${legend}`}>
           {MODES.map((m) => (
             <button key={m} type="button" onClick={() => setMode(m)} className={modeChip(mode === m)}>
               {m}
@@ -132,7 +132,7 @@ export function ModuleCumul({
 
         <div className="mt-3">
           {verdict === null ? (
-            <p className="rounded-xl border border-dashed border-line px-3 py-3 text-center text-sm text-ink-soft">
+            <p className="rounded-xl border border-dashed border-petrol/30 bg-petrol-tint/25 px-3 py-3 text-center text-sm text-ink-soft">
               Sélectionnez une catégorie dans chaque volet pour évaluer le cumul.
             </p>
           ) : verdict === "autorise" ? (
@@ -184,9 +184,14 @@ export function ModuleCumul({
           </p>
         )}
 
-        <p className="mt-3 text-[11px] leading-relaxed text-ink-soft/90">
-          Aide à la décision non opposable. {cumulMeta.source}
-        </p>
+        {/* sources réglementaires repliées : le module reste lisible d'un coup d'œil */}
+        <details className="group mt-3 rounded-lg border border-line-soft bg-paper/40 px-3 py-2">
+          <summary className="cursor-pointer list-none text-[11px] font-semibold text-ink-soft hover:text-petrol-deep">
+            <span className="mr-1.5 inline-block transition-transform group-open:rotate-90">›</span>
+            Aide à la décision non opposable — règles et sources
+          </summary>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-ink-soft/90">{cumulMeta.source}</p>
+        </details>
     </>
   );
 
