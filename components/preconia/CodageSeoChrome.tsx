@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 import { Logo } from "@/components/preconia/Logo";
+import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 /* ancres des quatre pages guides, affichées dans les barres (hub + guides) */
 const NAV: { id: string; href: string; label: string }[] = [
@@ -236,12 +237,18 @@ export function codageJsonLd({
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
-/** Pied de page commun des pages guides (disclaimer + sources). */
+/** Pied de page commun des pages guides : encart signature + disclaimer et sources. */
 export function CodageGuideFooter({ source }: { source: string }) {
   return (
-    <p className="mx-auto mt-8 max-w-[70ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
-      Aide au codage à destination des professionnels de santé — indicative et non opposable ;
-      seuls les référentiels officiels font foi ({source}).
-    </p>
+    <>
+      <SignatureEncart theme="navy">
+        PRECONIA Aide au codage est conçu et développé pour faciliter, au quotidien, la recherche
+        des professionnels de santé dans les nomenclatures officielles.
+      </SignatureEncart>
+      <p className="mx-auto mt-6 max-w-[70ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
+        Aide au codage à destination des professionnels de santé — indicative et non opposable ;
+        seuls les référentiels officiels font foi ({source}).
+      </p>
+    </>
   );
 }

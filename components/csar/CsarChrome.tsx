@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
+import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 export const CSAR_URL = "https://preconia.fr/aide-codage-csar";
 export const VIOLET = "#7c3aed"; // accent CSAR (le thème complet est dans app/globals.css, préfixe .cs-*)
@@ -142,7 +143,12 @@ export function CodeCsar({ code, className = "" }: { code: string; className?: s
 
 export function CsarFooter({ version }: { version: string }) {
   return (
-    <p className="mx-auto mt-10 max-w-[72ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
+    <>
+      <SignatureEncart theme="violet">
+        PRECONIA Aide au codage CSAR est conçu et développé pour accompagner les professionnels de
+        la réadaptation dans le passage du CSARR au CSAR.
+      </SignatureEncart>
+      <p className="mx-auto mt-6 max-w-[72ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
       Aide au codage à destination des professionnels de la réadaptation — indicative et non
       opposable. Seul le guide officiel de l&apos;ATIH fait foi ({version} ;{" "}
       <a
@@ -153,7 +159,8 @@ export function CsarFooter({ version }: { version: string }) {
         atih.sante.fr
       </a>
       ). Aucune donnée patient n&apos;est saisie ni conservée.
-    </p>
+      </p>
+    </>
   );
 }
 
