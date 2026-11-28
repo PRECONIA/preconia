@@ -38,10 +38,11 @@ export function SiteHeader({ className = "" }: { className?: string }) {
             <Logo className="h-11 w-11 drop-shadow-sm" />
             <span className="leading-none">
               <span className="block text-[17px] font-bold tracking-tight">
-                PRECON<span className="text-petrol">IA</span>
+                PRECON<span className="text-petrol">IA</span>{" "}
+                <span className="text-orange-500">VPH</span>
               </span>
               <span className="mt-0.5 hidden text-[8.5px] font-semibold uppercase tracking-[0.18em] text-petrol sm:block">
-                Aide à la préconisation VPH
+                Aide à la préconisation des fauteuils roulants
               </span>
             </span>
           </Link>

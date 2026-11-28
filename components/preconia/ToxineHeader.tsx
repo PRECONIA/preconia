@@ -30,7 +30,8 @@ export function ToxineHeader() {
               <Logo className="h-10 w-10 shrink-0" />
               <span className="leading-tight">
                 <span className="block text-[14.5px] font-bold tracking-tight text-ink">
-                  PRECON<span className="text-petrol">IA</span>
+                  PRECON<span className="text-petrol">IA</span>{" "}
+                  <span className="text-orange-500">VPH</span>
                 </span>
                 <span className="mt-0.5 block text-[11px] text-ink-soft">
                   Aide à la préconisation VPH — ouvrir ↗

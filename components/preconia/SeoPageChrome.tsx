@@ -14,7 +14,8 @@ export function SeoTopBar() {
         <Link href="/preconia" className="flex items-center gap-2.5">
           <Logo className="h-9 w-9 drop-shadow-sm" />
           <span className="text-[16px] font-bold tracking-tight">
-            PRECON<span className="text-petrol">IA</span>
+            PRECON<span className="text-petrol">IA</span>{" "}
+            <span className="text-orange-500">VPH</span>
           </span>
         </Link>
         <Link
