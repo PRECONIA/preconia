@@ -1,6 +1,6 @@
 {
-  "source": "Nomenclature LPPR — base CNAM (codage.ext.cnamts.fr), chapitre Adjonctions & PAP (6 sous-catégories) — MAJ LPPTOT893 (2026-07-18) : variante PAP Forfait B LOGO SILVER (9922698) ajoutée. ; MAJ LPPTOT905 (2026-10-12) : variantes SKS ROLTEC du supplément bariatrique FRE/FREP/FREV/SCO (9925320) et du support d'oxygénothérapie (9985530), paire de roues à freinage intégré MOTION SKEED (4918947) ajoutées. ; MAJ LPPTOT908 (2026-10-30) : variantes SCHUCHMANN de la ceinture de maintien 2 points POU (9951369) et du harnais 4 points POU_MRE (9963958) ajoutées.",
-  "lastUpdated": "2026-10-30",
+  "source": "Nomenclature LPPR — base CNAM (codage.ext.cnamts.fr), chapitre Adjonctions & PAP (6 sous-catégories) — MAJ LPPTOT893 (2026-07-18) : variante PAP Forfait B LOGO SILVER (9922698) ajoutée. ; MAJ LPPTOT905 (2026-10-12) : variantes SKS ROLTEC du supplément bariatrique FRE/FREP/FREV/SCO (9925320) et du support d'oxygénothérapie (9985530), paire de roues à freinage intégré MOTION SKEED (4918947) ajoutées. ; MAJ LPPTOT908 (2026-10-30) : variantes SCHUCHMANN de la ceinture de maintien 2 points POU (9951369) et du harnais 4 points POU_MRE (9963958) ajoutées. ; MAJ LPPTOT912 (2026-11-28) : variantes ELOFLEX du supplément bariatrique FRE/FREP/FREV/SCO (9925716) et F8X des forfaits PAP B (9936708) et A (9954209) ajoutées.",
+  "lastUpdated": "2026-11-28",
   "products": [
     {
       "code": "4936922",
@@ -688,6 +688,11 @@
       "category": "Adjonctions communes à plusieurs catégories de VPH"
     },
     {
+      "code": "9936708",
+      "label": "VPH, ADJONCTION, PAP FORFAIT B ADJONCTIONS MEMBRE INFÉRIEUR,F8X",
+      "category": "Adjonctions communes à plusieurs catégories de VPH"
+    },
+    {
       "code": "9992530",
       "label": "VPH, ADJONCTION, SUPPLÉMENT APPUI-TÊTE RÉGLABLE,LIFE MOBILITY",
       "category": "Adjonctions communes à plusieurs catégories de VPH"
@@ -720,6 +725,11 @@
     {
       "code": "9999525",
       "label": "VPH, ADJONCTION, PAP, FORFAIT A ADJONCTIONS MEMBRE SUPÉRIEUR,OTTO BOCK",
+      "category": "Adjonctions communes à plusieurs catégories de VPH"
+    },
+    {
+      "code": "9954209",
+      "label": "VPH, ADJONCTION, PAP, FORFAIT A ADJONCTIONS MEMBRE SUPÉRIEUR,F8X",
       "category": "Adjonctions communes à plusieurs catégories de VPH"
     },
     {
@@ -1160,6 +1170,11 @@
     {
       "code": "9925320",
       "label": "VPH, ADJ, SUPP. FAUTEUIL ROULANT BARIATRIQUE FRE FREP FREV SCO,SKSROLTEC",
+      "category": "Adjonctions fauteuil électrique modulaire"
+    },
+    {
+      "code": "9925716",
+      "label": "VPH, ADJ, SUPP. FAUTEUIL ROULANT BARIATRIQUE FRE FREP FREV SCO,ELOFLEX",
       "category": "Adjonctions fauteuil électrique modulaire"
     },
     {

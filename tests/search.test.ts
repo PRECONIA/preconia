@@ -35,7 +35,7 @@ describe("catalogue de recherche", () => {
 
   it("aides électriques à la propulsion : nature propre, marque et modèle exploitables", () => {
     const aides = searchCatalog("", { kind: "aide" }, 50);
-    expect(aides.length).toBe(12);
+    expect(aides.length).toBe(8); // 4 retirées (LPPTOT912 : fin de prise en charge au 01/12/2026)
     expect(aides.every((e) => e.brand && e.models.length === 1)).toBe(true);
     // la marque CNAM « SUNRISE MEDICAL » est rangée sous la marque du catalogue
     expect(searchCatalog("", { kind: "aide", brand: "SUNRISE MED" }, 10).map((e) => e.code)).toEqual(["4952358"]);

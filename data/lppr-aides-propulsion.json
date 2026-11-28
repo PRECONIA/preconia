@@ -1,6 +1,6 @@
 {
-  "source": "Base LPP (LPPTOT905, CNAMTS, 08/10/2026) — dispositifs d'aide électrique à la propulsion inscrits sous nom de marque (Titre IV), en vigueur. Intégrés à la recherche LPPR uniquement, hors walker. La CNAM écrit « VHP » dans la plupart de ces désignations : rétabli en « VPH ». Marques harmonisées avec le reste du catalogue (SUNRISE MEDICAL → SUNRISE MED, BENOIT → BENOIT SYSTEMES). Tarif = prix d'achat LPP en vigueur.",
-  "lastUpdated": "2026-10-12",
+  "source": "Base LPP (LPPTOT905, CNAMTS, 08/10/2026) — dispositifs d'aide électrique à la propulsion inscrits sous nom de marque (Titre IV), en vigueur. Intégrés à la recherche LPPR uniquement, hors walker. La CNAM écrit « VHP » dans la plupart de ces désignations : rétabli en « VPH ». Marques harmonisées avec le reste du catalogue (SUNRISE MEDICAL → SUNRISE MED, BENOIT → BENOIT SYSTEMES). Tarif = prix d'achat LPP en vigueur. MAJ LPPTOT912 (2026-11-28) : Benoit Pousseur (4309415), Alber Viamobil Eco V14 (4379114), Viamobil V25 (4313760) et Viaplus V12 (4390162) retirés — fin de prise en charge au 01/12/2026.",
+  "lastUpdated": "2026-11-28",
   "products": [
     {
       "code": "4329582",
@@ -17,14 +17,6 @@
       "brand": "ACEKARE",
       "model": "YOMPER +, AUTO. ÉTENDUE",
       "tarif": 3700.0
-    },
-    {
-      "code": "4309415",
-      "label": "VPH, ASSISTANCE ÉLECTRIQUE À LA PROPULSION, BENOIT, POUSSEUR",
-      "category": "Aides électriques à la propulsion (nom de marque)",
-      "brand": "BENOIT SYSTEMES",
-      "model": "POUSSEUR",
-      "tarif": 2187.03
     },
     {
       "code": "4321630",
@@ -49,30 +41,6 @@
       "brand": "INVACARE",
       "model": "ALBER SMOOV ONE O10",
       "tarif": 3500.0
-    },
-    {
-      "code": "4379114",
-      "label": "VPH, ASSISTANCE ÉLECTRIQUE À LA PROPULSION, INVACARE, ALBER VIAMOBIL ECO V14.",
-      "category": "Aides électriques à la propulsion (nom de marque)",
-      "brand": "INVACARE",
-      "model": "ALBER VIAMOBIL ECO V14",
-      "tarif": 2000.0
-    },
-    {
-      "code": "4313760",
-      "label": "VPH, ASSISTANCE ÉLECTRIQUE À LA PROPULSION, INVACARE, ALBER VIAMOBIL V25.",
-      "category": "Aides électriques à la propulsion (nom de marque)",
-      "brand": "INVACARE",
-      "model": "ALBER VIAMOBIL V25",
-      "tarif": 2187.03
-    },
-    {
-      "code": "4390162",
-      "label": "VPH, ASSISTANCE ÉLECTRIQUE À LA PROPULSION, INVACARE, ALBER VIAPLUS V12.",
-      "category": "Aides électriques à la propulsion (nom de marque)",
-      "brand": "INVACARE",
-      "model": "ALBER VIAPLUS V12",
-      "tarif": 2000.0
     },
     {
       "code": "4101821",

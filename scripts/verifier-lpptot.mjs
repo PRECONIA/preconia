@@ -163,20 +163,33 @@ function faireLookup(DATA) {
     const designation = DATA.slice(i + 14, i + 144).split("101020")[0].trim();
     const j = DATA.indexOf("1010101", i + 7);
     const zone = DATA.slice(i, j > 0 ? j : i + 4000);
+    // ligne tarifaire en vigueur : sans date de fin (00000000) ou dont la fin est à venir —
+    // une radiation annoncée laisse le code remboursable jusqu'à sa date de fin.
     let meilleur = null;
     reTarif.lastIndex = 0;
     for (const m of zone.matchAll(reTarif)) {
-      if (m[2] === "00000000" && (meilleur === null || m[1] > meilleur.debut))
-        meilleur = { debut: m[1], tarif: Number(m[3]) / 100 };
+      const enVigueur = m[2] === "00000000" || m[2] > AUJOURDHUI;
+      if (enVigueur && (meilleur === null || m[1] > meilleur.debut))
+        meilleur = { debut: m[1], fin: m[2], tarif: Number(m[3]) / 100 };
     }
-    return { designation, tarif: meilleur ? meilleur.tarif : null };
+    return {
+      designation,
+      tarif: meilleur ? meilleur.tarif : null,
+      finProgrammee: meilleur && meilleur.fin !== "00000000" ? meilleur.fin : null,
+    };
   };
 }
+
+/** date du jour au format LPPTOT (AAAAMMJJ). */
+const AUJOURDHUI = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+const jjmmaaaa = (d) => `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`;
 
 /* ---------------------------------- vérifications --------------------------------- */
 
 const ecarts = [];
 const avertissements = [];
+/** codes portés dont la prise en charge s'arrête à une date annoncée (à retirer à échéance). */
+const finsProgrammees = [];
 const codesConnus = new Set();
 let nbCodes = 0;
 let nbTarifs = 0;
@@ -195,6 +208,8 @@ function verifier(lookup, code, { tarif, libelle, devis, marque, contexte }) {
     ecarts.push(`SANS TARIF ACTIF  ${code}  (${contexte}) — radié ou hors vigueur ?`);
     return;
   }
+  if (fiche.finProgrammee)
+    finsProgrammees.push(`${code}  (${contexte}) — fin de prise en charge le ${jjmmaaaa(fiche.finProgrammee)}`);
   if (devis) {
     nbTarifs++;
     if (fiche.tarif < SENTINELLE_DEVIS)
@@ -247,6 +262,7 @@ function verifierCouverture(DATA, lookup) {
     codesBase.add(m[1]);
   let horsPerimetre = 0;
   let eteints = 0;
+  let sortants = 0;
   let nouveautes = 0;
   for (const code of codesBase) {
     if (codesConnus.has(code)) continue;
@@ -259,12 +275,17 @@ function verifierCouverture(DATA, lookup) {
       eteints++;
       continue;
     }
+    // fin de prise en charge déjà annoncée : code sortant, pas une nouveauté à intégrer
+    if (fiche.finProgrammee) {
+      sortants++;
+      continue;
+    }
     nouveautes++;
     ecarts.push(
       `CODE NON RÉPERTORIÉ ${code} — « ${fiche.designation.slice(0, 80)} » : en vigueur dans la base officielle mais absent du catalogue PRECONIA (nouveauté ?)`,
     );
   }
-  return { total: codesBase.size, horsPerimetre, eteints, nouveautes };
+  return { total: codesBase.size, horsPerimetre, eteints, sortants, nouveautes };
 }
 
 async function principal() {
@@ -362,7 +383,7 @@ async function principal() {
       }
   });
 
-  let couverture = { total: 0, horsPerimetre: 0, eteints: 0, nouveautes: 0 };
+  let couverture = { total: 0, horsPerimetre: 0, eteints: 0, sortants: 0, nouveautes: 0 };
   section("couverture — codes « VPH » de la base officielle absents du catalogue", () => {
     couverture = verifierCouverture(base.texte, lookup);
   });
@@ -372,7 +393,7 @@ async function principal() {
   console.log(`Base officielle          : ${base.version} (SHA-256 ${base.sha256.slice(0, 16)}…)`);
   console.log(`Codes LPP contrôlés      : ${nbCodes} (${codesConnus.size} codes distincts)`);
   console.log(
-    `Couverture inverse       : ${couverture.total} codes « VPH » recensés dans la base — ${couverture.total - couverture.horsPerimetre - couverture.eteints - couverture.nouveautes} portés, ${couverture.horsPerimetre} hors périmètre documentés, ${couverture.eteints} éteints ignorés, ${couverture.nouveautes} nouveauté(s) non couverte(s)`,
+    `Couverture inverse       : ${couverture.total} codes « VPH » recensés dans la base — ${couverture.total - couverture.horsPerimetre - couverture.eteints - couverture.sortants - couverture.nouveautes} portés, ${couverture.horsPerimetre} hors périmètre documentés, ${couverture.eteints} éteints ignorés, ${couverture.sortants} en fin de prise en charge annoncée, ${couverture.nouveautes} nouveauté(s) non couverte(s)`,
   );
   console.log(`Tarifs confrontés        : ${nbTarifs}`);
   console.log(
@@ -382,6 +403,10 @@ async function principal() {
   if (ecarts.length) {
     console.log(`\nÉCARTS :`);
     for (const e of ecarts) console.log(`  ${e}`);
+  }
+  if (finsProgrammees.length) {
+    console.log(`\nFINS DE PRISE EN CHARGE PROGRAMMÉES (${finsProgrammees.length}) — codes encore valides, à retirer à échéance :`);
+    for (const f of finsProgrammees) console.log(`  ${f}`);
   }
   if (process.argv.includes("--avertissements") && avertissements.length) {
     console.log(`\nAVERTISSEMENTS (${avertissements.length}) :`);
