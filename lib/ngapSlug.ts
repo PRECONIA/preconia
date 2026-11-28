@@ -1,6 +1,6 @@
 /* Slug d'un article NGAP (numéro + intitulé, plafonné à 10 segments) — fonction pure,
    partagée entre les pages statiques (génération) et le moteur de recherche (liens).
-   Unicité vérifiée par tests/codage.test.ts sur les 150 articles : les numéros seuls
+   Unicité vérifiée par tests/codage.test.ts sur les 154 articles : les numéros seuls
    se répètent d'une partie/chapitre à l'autre, le couple numéro+intitulé est unique. */
 
 export function ngapSlug(num: string, title: string): string {

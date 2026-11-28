@@ -18,12 +18,12 @@ const GUIDES = [
   {
     href: "/aide-codage/ngap",
     title: "NGAP — actes cliniques",
-    desc: "150 articles en texte intégral : consultations, lettres clés et coefficients, actes des auxiliaires médicaux.",
+    desc: "154 articles en texte intégral : consultations, lettres clés et coefficients, actes des auxiliaires médicaux.",
   },
   {
     href: "/aide-codage/lpp",
     title: "Code LPP — dispositifs médicaux",
-    desc: "17 217 codes en vigueur de la Liste des produits et prestations, du pansement au fauteuil roulant (Titre IV).",
+    desc: "16 718 codes en vigueur de la Liste des produits et prestations, du pansement au fauteuil roulant (Titre IV).",
   },
 ];
 

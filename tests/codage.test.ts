@@ -96,9 +96,9 @@ describe("medical-aliases.json : aucun alias mort (validé contre CIM-10 + CCAM)
 describe("ngapSlug : une page par article", () => {
   const ngap = pub("ngap.json") as { articles: [string, string, string, number][] };
 
-  it("produit un slug unique pour chacun des 150 articles (numéros seuls dupliqués)", () => {
+  it("produit un slug unique pour chacun des 154 articles (numéros seuls dupliqués)", () => {
     const slugs = ngap.articles.map((a) => ngapSlug(a[0], a[1]));
-    expect(slugs.length).toBe(150);
+    expect(slugs.length).toBe(154);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
   it("produit des slugs propres aux URL (minuscules, sans accents, plafonnés)", () => {
