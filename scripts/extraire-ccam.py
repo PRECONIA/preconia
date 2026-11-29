@@ -23,8 +23,8 @@ def texte(v):
 
 
 def verbatim(v):
-    """Texte officiel tel quel (espaces et retours internes conservés), seulement rogné."""
-    return str(v).strip()
+    """Texte officiel tel quel (retours internes conservés), rogné, espaces doublés réduits."""
+    return re.sub(r" {2,}", " ", str(v)).strip()
 
 
 def tarif(v):

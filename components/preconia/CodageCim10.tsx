@@ -21,13 +21,14 @@ interface Dx {
   level: number;
   chap: string;
   parent: string | null; // libellé de la catégorie parente (3 car.) pour les sous-codes
+  marque: string; // « † » (étiologie) ou « * » (manifestation), sinon vide
   norm: string;
 }
 
 interface Cim10File {
   version: string;
   chapters: string[];
-  acts: [string, string, number, number][];
+  acts: [string, string, number, number, string?][];
 }
 
 function runSearch(index: Dx[], q: string, aliasMap: AliasMap): { list: Dx[]; total: number } {
@@ -110,6 +111,7 @@ export function CodageCim10() {
             level,
             chap: data.chapters[a[3]] ?? "",
             parent: level >= 4 ? labelOf.get(code.slice(0, 3)) ?? null : null,
+            marque: a[4] ?? "",
             // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
             norm: normIndex(code + " " + a[1] + " " + termesCourants(a[1]).join(" ")),
           };
@@ -207,7 +209,7 @@ export function CodageCim10() {
                         copied === a.code ? "bg-[#0c2740] text-white" : "bg-[#e0f2fe] text-[#0c4a6e]"
                       }`}
                     >
-                      {copied === a.code ? "✓ copié" : a.code}
+                      {copied === a.code ? "✓ copié" : a.code + a.marque}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm leading-snug text-ink">{a.label}</span>
@@ -215,6 +217,11 @@ export function CodageCim10() {
                         <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600">
                           {LEVEL_LABEL[a.level]}
                         </span>
+                        {a.marque && (
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800">
+                            {a.marque === "†" ? "Code dague † (étiologie)" : "Code astérisque * (manifestation)"}
+                          </span>
+                        )}
                         {a.parent && (
                           <span className="truncate">
                             ↳ {a.code.slice(0, 3)} {a.parent}

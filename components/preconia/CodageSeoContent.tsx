@@ -4,12 +4,13 @@
 
 import Link from "next/link";
 import { AUTEUR_JSONLD } from "@/components/preconia/SignatureEncart";
+import { getCim10 } from "@/lib/codesData";
 
 const GUIDES = [
   {
     href: "/aide-codage/cim-10",
     title: "Code CIM-10 — diagnostics",
-    desc: "11 105 codes CIM-10-FR 2026 (ATIH) : catégories, chapitres, et recherche en langage courant (« crise cardiaque » → infarctus).",
+    desc: `${getCim10().codes.length.toLocaleString("fr-FR")} codes CIM-10-FR 2026 (ATIH) : catégories, chapitres, et recherche en langage courant (« crise cardiaque » → infarctus).`,
   },
   {
     href: "/aide-codage/ccam",

@@ -70,12 +70,14 @@ export interface CodeCim {
   label: string;
   niveau: 3 | 4 | 5; // catégorie, sous-catégorie, extension PMSI
   chap: number;
+  /** Convention dague-astérisque : « † » étiologie, « * » manifestation (sinon absent). */
+  marque?: "†" | "*";
 }
 
 interface CimFile {
   version: string;
   chapters: string[];
-  acts: [string, string, 3 | 4 | 5, number][];
+  acts: [string, string, 3 | 4 | 5, number, ("†" | "*" | "")?][];
 }
 
 let cim: {
@@ -97,7 +99,7 @@ export function parentCim(code: string, parCode: Map<string, CodeCim>): string |
 export function getCim10() {
   if (!cim) {
     const f = JSON.parse(readFileSync(join(process.cwd(), "public", "cim10.json"), "utf-8")) as CimFile;
-    const codes = f.acts.map((a) => ({ code: a[0], label: a[1], niveau: a[2], chap: a[3] }));
+    const codes: CodeCim[] = f.acts.map((a) => ({ code: a[0], label: a[1], niveau: a[2], chap: a[3], ...(a[4] ? { marque: a[4] } : {}) }));
     const parCode = new Map(codes.map((c) => [c.code, c]));
     const enfants = new Map<string, CodeCim[]>();
     for (const c of codes) {
@@ -117,5 +119,5 @@ export const codeDepuisSlugCim = (slug: string) => slug.toUpperCase().replace("-
 /** Dernière mise à jour des bases, pour le lastmod du sitemap (pas la date du déploiement). */
 export const MAJ_BASES = {
   ccam: "2026-10-12",
-  cim10: "2026-07-14",
+  cim10: "2026-11-29", // relecture complète sur le PDF ATIH (codes † et *, libellés)
 };
