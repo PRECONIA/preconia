@@ -7,6 +7,8 @@
    Recherche multi-termes (ET) + classement par pertinence ; frappe non bloquante
    via useDeferredValue ; rendu plafonné aux meilleurs résultats. Clic = copie du code. */
 
+import Link from "next/link";
+import { termesCourants } from "@/lib/thesaurusMedical";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { normIndex, loadAliasMap, expandQuery, type AliasMap } from "@/components/preconia/codageAliases";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
@@ -118,7 +120,8 @@ export function CodageCcam() {
             regr: a[5],
             chap: data.chapters[a[6]] ?? "",
             npc: a[7],
-            norm: normIndex(code + " " + label),
+            // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
+            norm: normIndex(code + " " + label + " " + termesCourants(label).join(" ")),
           };
         });
         setIndex(acts);
@@ -254,6 +257,14 @@ export function CodageCcam() {
                       )}
                     </span>
                   </button>
+                  <Link
+                    href={`/aide-codage/ccam/${a.code.toLowerCase()}`}
+                    title="Fiche du code"
+                    aria-label={`Fiche du code ${a.code}`}
+                    className="flex shrink-0 items-center px-2 text-[12px] font-semibold text-[#1d4e7c] transition-colors hover:bg-[#e0f2fe]/60 hover:text-[#0c2740]"
+                  >
+                    Fiche ↗
+                  </Link>
                   <FavStar
                     on={isFaved(favs, "ccam", a.code)}
                     onToggle={() => toggleFav({ base: "ccam", code: a.code, label: a.label })}

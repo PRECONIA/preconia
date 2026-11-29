@@ -1,92 +1,60 @@
 import type { MetadataRoute } from "next";
+import { getCcam, getCim10, MAJ_BASES, slugCcam, slugCim } from "@/lib/codesData";
 import { getCsar } from "@/lib/csarData";
+import { meta } from "@/lib/data";
 import { getNgap } from "@/lib/ngapArticles";
 
-/* Sitemap : pages de l'outil, guides SEO, aide au codage et les 150 pages
-   d'articles NGAP (texte officiel indexable). */
+/* Sitemap : pages de l'outil, guides, aide au codage (hubs, articles NGAP, fiches CCAM et CIM-10
+   avec leurs pages de chapitre) et aide au codage CSAR. lastmod = date réelle de mise à jour du
+   contenu ou de la base (et non la date du déploiement, que Google finit par ignorer). */
 const BASE = "https://preconia.fr";
+const MAJ_SITE = "2026-11-29"; // dernière évolution des pages éditoriales (barre des modules)
+const MAJ_NGAP = "2026-11-28"; // NGAP en vigueur du 16/11/2026, intégrée le 28/11/2026
+const MAJ_LPP = "2026-11-28"; // LPPTOT912
+const MAJ_CSAR = "2026-11-28"; // guide ATIH version n°1 2026, mis en ligne le 28/11/2026
+
+type Entree = MetadataRoute.Sitemap[number];
+const e = (path: string, lastModified: string, changeFrequency: Entree["changeFrequency"], priority: number): Entree => ({
+  url: `${BASE}${path}`,
+  lastModified,
+  changeFrequency,
+  priority,
+});
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  /* une entrée par article NGAP (page statique dédiée) */
-  const ngap: MetadataRoute.Sitemap = getNgap().articles.map((a) => ({
-    url: `${BASE}/aide-codage/ngap/${a.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "yearly",
-    priority: 0.5,
-  }));
-  /* PRECONIA Aide au codage CSAR : hub, table de correspondance, une fiche par acte */
-  const csar: MetadataRoute.Sitemap = [
-    { url: `${BASE}/aide-codage-csar`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${BASE}/aide-codage-csar/correspondance-csarr-csar`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    ...getCsar().acts.map((a) => ({
-      url: `${BASE}/aide-codage-csar/${a.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    })),
-  ];
+  const ccam = getCcam();
+  const cim = getCim10();
   return [
-    ...csar,
-    {
-      url: `${BASE}/preconia`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${BASE}/nomenclature-vph-2025`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE}/prescription-fauteuil-roulant`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE}/aide-codage`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE}/aide-codage/cim-10`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE}/aide-codage/ccam`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE}/aide-codage/ngap`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE}/aide-codage/lpp`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE}/conformite`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${BASE}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    ...ngap,
+    /* Prescription VPH */
+    e("/preconia", meta.lastUpdated, "weekly", 1),
+    e("/nomenclature-vph-2025", meta.lastUpdated, "monthly", 0.9),
+    e("/prescription-fauteuil-roulant", meta.lastUpdated, "monthly", 0.9),
+
+    /* Aide au codage : hubs */
+    e("/aide-codage", MAJ_SITE, "weekly", 0.9),
+    e("/aide-codage/cim-10", MAJ_BASES.cim10, "monthly", 0.8),
+    e("/aide-codage/ccam", MAJ_BASES.ccam, "monthly", 0.8),
+    e("/aide-codage/ngap", MAJ_NGAP, "monthly", 0.8),
+    e("/aide-codage/lpp", MAJ_LPP, "monthly", 0.8),
+
+    /* CCAM : chapitres et fiches d'actes */
+    ...ccam.chapitres.map((_, i) => e(`/aide-codage/ccam/chapitre/${i + 1}`, MAJ_BASES.ccam, "monthly", 0.6)),
+    ...ccam.actes.map((a) => e(`/aide-codage/ccam/${slugCcam(a.code)}`, MAJ_BASES.ccam, "monthly", 0.5)),
+
+    /* CIM-10 : chapitres et fiches de codes */
+    ...cim.chapitres.map((_, i) => e(`/aide-codage/cim-10/chapitre/${i + 1}`, MAJ_BASES.cim10, "yearly", 0.6)),
+    ...cim.codes.map((c) => e(`/aide-codage/cim-10/${slugCim(c.code)}`, MAJ_BASES.cim10, "yearly", c.niveau === 3 ? 0.5 : 0.4)),
+
+    /* NGAP : un article par page */
+    ...getNgap().articles.map((a) => e(`/aide-codage/ngap/${a.slug}`, MAJ_NGAP, "yearly", 0.5)),
+
+    /* Aide au codage CSAR */
+    e("/aide-codage-csar", MAJ_CSAR, "weekly", 0.9),
+    e("/aide-codage-csar/correspondance-csarr-csar", MAJ_CSAR, "monthly", 0.8),
+    ...getCsar().acts.map((a) => e(`/aide-codage-csar/${a.slug}`, MAJ_CSAR, "yearly", 0.6)),
+
+    /* pages institutionnelles */
+    e("/conformite", MAJ_LPP, "monthly", 0.6),
+    e("/contact", MAJ_SITE, "yearly", 0.3),
   ];
 }

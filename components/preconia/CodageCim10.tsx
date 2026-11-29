@@ -6,6 +6,8 @@
    frappe non bloquante (useDeferredValue), rendu plafonné. Chaque résultat affiche son
    chapitre et, pour les sous-codes, sa catégorie parente (3 caractères). Clic = copie. */
 
+import Link from "next/link";
+import { termesCourants } from "@/lib/thesaurusMedical";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { normIndex, loadAliasMap, expandQuery, type AliasMap } from "@/components/preconia/codageAliases";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
@@ -108,7 +110,8 @@ export function CodageCim10() {
             level,
             chap: data.chapters[a[3]] ?? "",
             parent: level >= 4 ? labelOf.get(code.slice(0, 3)) ?? null : null,
-            norm: normIndex(code + " " + a[1]),
+            // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
+            norm: normIndex(code + " " + a[1] + " " + termesCourants(a[1]).join(" ")),
           };
         });
         setIndex(items);
@@ -223,6 +226,14 @@ export function CodageCim10() {
                       </span>
                     </span>
                   </button>
+                  <Link
+                    href={`/aide-codage/cim-10/${a.code.toLowerCase().replace(".", "-")}`}
+                    title="Fiche du code"
+                    aria-label={`Fiche du code ${a.code}`}
+                    className="flex shrink-0 items-center px-2 text-[12px] font-semibold text-[#1d4e7c] transition-colors hover:bg-[#e0f2fe]/60 hover:text-[#0c2740]"
+                  >
+                    Fiche ↗
+                  </Link>
                   <FavStar
                     on={isFaved(favs, "cim10", a.code)}
                     onToggle={() => toggleFav({ base: "cim10", code: a.code, label: a.label })}

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
+import { getCim10 } from "@/lib/codesData";
 import { CodageEngineCard } from "@/components/preconia/CodageEngineCard";
 import {
   CarteNavy,
@@ -168,6 +170,20 @@ export default function CodeCim10Page() {
             },
           ]}
         />
+        {/* parcours par chapitre : chemin d'exploration vers les 11 105 fiches de codes */}
+        <CarteNavy>
+          <h2 className="text-lg font-semibold text-[#0c2740]">Parcourir la CIM-10 par chapitre</h2>
+          <p className="mt-1 text-[13px] text-ink-soft">Chaque code a sa fiche : catégorie, sous-codes et codes voisins.</p>
+          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {getCim10().chapitres.map((c, i) => (
+              <li key={i}>
+                <Link href={`/aide-codage/cim-10/chapitre/${i + 1}`} className="block rounded-lg px-2 py-1.5 text-[13px] text-ink hover:bg-[#e0f2fe]/50">
+                  {c}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </CarteNavy>
         <CodageGuideFooter source="ATIH, CIM-10-FR 2026 à usage PMSI" />
       </main>
       <script
