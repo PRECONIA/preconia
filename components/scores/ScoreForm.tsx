@@ -5,6 +5,7 @@
    logiciel métier et export PDF. État React uniquement : rien n'est enregistré. */
 
 import { useMemo, useState } from "react";
+import { sourceCourte } from "@/lib/scores/base";
 import { evaluer, nomTest, texteACopier, texteReponse, valeur, visible } from "@/lib/scores/moteur";
 import type { Item, Niveau, Reponses, Score } from "@/lib/scores/types";
 
@@ -93,7 +94,7 @@ function ChampItem({ def, item, r, set }: { def: Score; item: Item; r: Reponses;
         onChange={(e) => set(item.id, e.target.value === "" ? undefined : e.target.value)}
         aria-label={item.label}
         aria-invalid={horsBornes || undefined}
-        className={`sc-search w-32 px-3.5 py-2.5 font-mono text-[15px] ${horsBornes ? "!border-rose-500" : ""}`}
+        className={`sc-search !w-36 px-3.5 py-2.5 font-mono text-[15px] ${horsBornes ? "!border-rose-500" : ""}`}
       />
       {item.unite && <span className="text-[13px] text-ink-soft">{item.unite}</span>}
       {horsBornes && (
@@ -105,7 +106,8 @@ function ChampItem({ def, item, r, set }: { def: Score; item: Item; r: Reponses;
   );
 }
 
-export function ScoreForm({ def, auteur, annee }: { def: Score; auteur: string; annee: string }) {
+/** `integre` : rendu dans un résultat déplié du moteur (sans panneau autour des items). */
+export function ScoreForm({ def, integre = false }: { def: Score; integre?: boolean }) {
   const [r, setR] = useState<Reponses>({});
   const [copie, setCopie] = useState<"" | "ok" | "erreur">("");
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -155,7 +157,7 @@ export function ScoreForm({ def, auteur, annee }: { def: Score; auteur: string; 
       const url = await renderScorePdfUrl({
         titre: nomTest(def),
         sigle: def.sigle,
-        source: `${auteur}, ${annee}`,
+        source: sourceCourte(def),
         date: new Date().toLocaleDateString("fr-FR"),
         reponses,
         resultatLabel: def.resultat.label ?? "Résultat",
@@ -185,11 +187,11 @@ export function ScoreForm({ def, auteur, annee }: { def: Score; auteur: string; 
   const profil = !res.principal && (def.resultat.agregat.mode === "aucun" || (pret && res.details.length > 0));
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+    <div className={`grid gap-5 lg:items-start ${integre ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "lg:grid-cols-[minmax(0,1fr)_360px]"}`}>
       {/* items */}
-      <div className="sc-panel overflow-hidden">
-        <div className="h-[3px] bg-gradient-to-r from-[#78350f] via-[#b45309] to-[#fbbf24]" />
-        <div className="px-4 py-5 sm:px-6">
+      <div className={integre ? "" : "sc-panel overflow-clip"}>
+        {!integre && <div className="h-[3px] bg-gradient-to-r from-[#3b1a05] via-[#92400e] to-[#d97706]" />}
+        <div className={integre ? "" : "px-4 py-5 sm:px-6"}>
           {def.consignes?.length ? (
             <div className="mb-5 rounded-xl bg-[#fffbeb] px-4 py-3 text-[13px] leading-relaxed text-[#78350f] ring-1 ring-[#f59e0b]/25">
               {def.consignes.map((c, i) => (
@@ -229,11 +231,32 @@ export function ScoreForm({ def, auteur, annee }: { def: Score; auteur: string; 
               </div>
             </fieldset>
           ))}
+          {/* résultat en cours, toujours visible sur écran étroit (le panneau complet est plus bas) */}
+          <div className="sticky bottom-3 z-10 mt-4 lg:hidden">
+            <a
+              href={`#resultat-${def.slug}`}
+              className="flex items-center justify-between gap-3 rounded-xl bg-[#3b1a05]/95 px-4 py-2.5 text-white shadow-[0_12px_30px_-12px_rgba(59,26,5,0.8)] backdrop-blur"
+            >
+              <span className="min-w-0 truncate text-[13px]">
+                {res.principal ? (
+                  <>
+                    <b className="font-mono">{res.principal.texte}</b>
+                    {res.bande ? ` — ${res.bande.label}` : ""}
+                  </>
+                ) : profil ? (
+                  "Résultats détaillés"
+                ) : (
+                  `${Math.min(res.repondus, res.attendus)} / ${res.attendus} réponses`
+                )}
+              </span>
+              <span className="shrink-0 text-[12px] font-semibold text-[#fde68a]">Résultat ↓</span>
+            </a>
+          </div>
         </div>
       </div>
 
       {/* résultat */}
-      <aside aria-live="polite" className="sc-panel overflow-hidden lg:sticky lg:top-28">
+      <aside id={`resultat-${def.slug}`} aria-live="polite" className={`sc-panel scroll-mt-28 overflow-hidden lg:sticky ${integre ? "lg:top-24" : "lg:top-28"}`}>
         <div className="sc-band-hero px-5 py-4">
           <div className="relative font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#fde68a]">
             {profil ? "Résultats" : (def.resultat.label ?? "Résultat")}

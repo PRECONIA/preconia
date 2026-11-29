@@ -164,7 +164,8 @@ export function ligneResultat(def: Score, res: Resultat): string | undefined {
 }
 
 /** Nom affiché du test : « Index de Barthel » ou « Nom (SIGLE) ». */
-export const nomTest = (def: Score) => (def.sigle && !def.nom.includes(def.sigle) ? `${def.nom} (${def.sigle})` : def.nom);
+export const nomTest = (def: Score) =>
+  def.sigle && !def.nom.toLowerCase().includes(def.sigle.toLowerCase()) ? `${def.nom} (${def.sigle})` : def.nom;
 
 /**
  * Texte à coller dans le logiciel métier : le nom du test, les réponses aux questions et le

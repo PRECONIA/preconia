@@ -38,3 +38,11 @@ export function valeur(item: Item, r: Reponses): number | undefined {
   }
   return undefined;
 }
+
+/** Source courte « Mahoney, 1965 » à partir de la première référence (en-tête du PDF). */
+export function sourceCourte(def: Score): string {
+  const t = def.references[0]?.texte ?? "";
+  const auteur = t.split(/[ ,.]/)[0] || "Publication d'origine";
+  const annee = t.match(/\b(18|19|20)\d{2}\b/)?.[0];
+  return annee ? `${auteur}, ${annee}` : auteur;
+}
