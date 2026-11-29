@@ -133,10 +133,21 @@ export default function NomenclatureVph2025() {
             Pour les catégories complexes (modulaires, électriques, poussettes évolutives, cycles,
             scooters), la prise en charge suit un parcours en trois temps : l&apos;<b>évaluation des
             besoins</b>{" "}selon quatre critères (facteurs personnels, pathologie, usage et activités,
-            facteurs environnementaux) avec prise de mesures obligatoire ; la <b>fiche de
-            préconisation</b>{" "}(modèle opposable publié par le ministère de la santé) ; puis la{" "}
+            facteurs environnementaux) avec prise de mesures obligatoire, consignée dans la{" "}
+            <Link href="/fiche-evaluation-des-besoins-vph" className={lien}>
+              fiche d&apos;évaluation des besoins
+            </Link>{" "}
+            ; la{" "}
+            <Link href="/fiche-de-preconisation-vph" className={lien}>
+              fiche de préconisation
+            </Link>{" "}
+            (modèle opposable publié par le ministère de la santé) ; puis la{" "}
             <b>prescription définitive</b>{" "}après la phase d&apos;essai. Le remboursement est
-            conditionné à cinq pièces (évaluation, préconisation, certificat de validation des essais,
+            conditionné à cinq pièces (évaluation, préconisation,{" "}
+            <Link href="/certificat-validation-essai-vph" className={lien}>
+              certificat de validation d&apos;essai
+            </Link>
+            ,
             bon de commande ou devis, prescription définitive) et, pour certaines catégories, à une{" "}
             <b>demande d&apos;accord préalable</b>{" "}(DAP). Le détail par catégorie est disponible dans
             le guide sur la{" "}

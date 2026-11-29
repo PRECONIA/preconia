@@ -99,12 +99,13 @@ const RACINES: [string, string][] = [
   ["herni", "la hernie"],
   ["proct", "l'anus et le rectum"],
   ["rect", "le rectum"],
+  ["colp", "le vagin"],
   ["colo", "le côlon"],
   ["col", "le côlon"],
   ["cyst", "la vessie"],
 ];
 
-/** Suffixes (acte ou maladie) → formulation courante. Plus longs d'abord. */
+/** Suffixes (acte ou maladie) → formulation courante. */
 const SUFFIXES: [string, string][] = [
   ["ectomie", "ablation"],
   ["stomie", "stomie"],
@@ -124,8 +125,74 @@ const SUFFIXES: [string, string][] = [
   ["ite", "inflammation"],
 ];
 
+/* Ordre de recherche : du plus long au plus court, pour que « mastoïd » passe avant « mast »
+   (mastoïdite ≠ sein) et « graphie » avant « raphie » (mammographie ≠ suture). */
+const parLongueur = (t: [string, string][]) => [...t].sort((a, b) => b[0].length - a[0].length);
+const RACINES_TRIEES = parLongueur(RACINES);
+const SUFFIXES_TRIES = parLongueur(SUFFIXES);
+
+/** Mots dont la décomposition racine + suffixe serait fausse : formulation imposée. */
+const MOTS: Record<string, string> = {
+  cervicectomie: "ablation du col de l'utérus",
+  cervicite: "inflammation du col de l'utérus",
+  trachelectomie: "ablation du col de l'utérus",
+  colpotrachelectomie: "ablation du col de l'utérus et du haut du vagin",
+  colpocervicectomie: "ablation du col de l'utérus et du haut du vagin",
+  colposcopie: "examen du col de l'utérus",
+  myomectomie: "ablation de fibrome utérin",
+  osteotomie: "section de l'os",
+};
+
+/** Faux amis : mots qui commencent par une racine sans désigner l'organe (gonioscopie = œil,
+    kératinocyte = peau, rétinaculum = ligament, arthropode, angiotensine, phlébotome…). */
+const FAUX_AMIS =
+  /^(gonio|myom|peritons|keratin|keratos|keratoderm|keratolyt|keratoacanth|arthropod|cardia$|angiotens|angiostrong|angiocholit|rachitis|phlebotom|trachel|retinacul|pneumoperit|pneumoperic|pneumomediast)/;
+
 /** Mots ou expressions officiels (sans accents) → termes courants. */
 const LEXIQUE: [string, string[]][] = [
+  // actes et diagnostics parmi les plus recherchés : terme d'usage d'abord
+  ["prelevement cervicovaginal", ["frottis", "frottis cervico-utérin", "dépistage du cancer du col de l'utérus"]],
+  ["dispositif intra uterin", ["stérilet", "DIU"]],
+  ["mammographie de depistage", ["dépistage du cancer du sein"]],
+  ["detartrage", ["nettoyage des dents"]],
+  ["radiographie panoramique dentomaxillaire", ["panoramique dentaire", "radio panoramique"]],
+  ["radiographie du thorax", ["radio des poumons", "radio pulmonaire"]],
+  ["avulsion d 1 dent", ["extraction dentaire", "arrachage de dent"]],
+  ["enregistrement continu pendant au moins 24 heures", ["Holter ECG", "Holter cardiaque"]],
+  ["echographie doppler transthoracique du coeur", ["échographie cardiaque", "ETT", "écho du cœur"]],
+  ["spirometrie", ["EFR", "explorations fonctionnelles respiratoires", "test du souffle"]],
+  ["echographie doppler des veines des membres inferieurs", ["doppler veineux", "écho-doppler des jambes"]],
+  ["echographie transcutanee de l abdomen", ["échographie abdominale"]],
+  ["echographie biometrique et morphologique d une grossesse", ["échographie de grossesse", "écho obstétricale"]],
+  ["endoscopie oeso gastro duodenale", ["gastroscopie", "fibroscopie gastrique", "FOGD"]],
+  ["osteodensitometrie", ["densitométrie osseuse", "DMO", "dépistage de l'ostéoporose"]],
+  ["exerese de lesion superficielle de la peau", ["ablation de grain de beauté", "ablation de kyste cutané"]],
+  ["plaie superficielle de la peau", ["points de suture"]],
+  ["plaie profonde de la peau", ["points de suture"]],
+  ["surmenage", ["burn-out", "épuisement professionnel"]],
+  ["episodes depressifs", ["dépression"]],
+  ["troubles anxieux", ["anxiété", "angoisse"]],
+  ["anxiete generalisee", ["TAG"]],
+  ["trouble panique", ["crise d'angoisse", "attaque de panique"]],
+  ["reaction a un facteur de stress severe", ["stress aigu", "stress post-traumatique"]],
+  ["etat de stress post traumatique", ["ESPT", "PTSD", "syndrome post-traumatique"]],
+  ["diabete sucre de type 2", ["diabète de type 2", "DT2", "DNID"]],
+  ["diabete sucre de type 1", ["diabète de type 1", "DT1", "diabète insulinodépendant"]],
+  ["covid 19", ["coronavirus", "SARS-CoV-2"]],
+  ["fibromyalgie", ["syndrome fibromyalgique", "douleurs diffuses chroniques"]],
+  ["troubles hyperkinetiques", ["TDAH", "trouble du déficit de l'attention avec hyperactivité", "hyperactivité"]],
+  ["perturbation de l activite et de l attention", ["TDAH", "trouble du déficit de l'attention avec hyperactivité"]],
+  ["troubles envahissants du developpement", ["TSA", "trouble du spectre de l'autisme", "autisme"]],
+  ["autisme infantile", ["TSA", "trouble du spectre de l'autisme"]],
+  ["syndrome d asperger", ["TSA", "autisme"]],
+  ["utilisation d alcool", ["alcoolisme", "addiction à l'alcool"]],
+  ["fibrillation et flutter auriculaires", ["FA", "fibrillation auriculaire", "arythmie"]],
+  ["maladies pulmonaires obstructives chroniques", ["BPCO", "bronchite chronique"]],
+  ["maladie pulmonaire obstructive chronique", ["BPCO", "bronchite chronique"]],
+  ["trouble affectif bipolaire", ["trouble bipolaire", "bipolarité", "maniaco-dépression"]],
+  ["migraine", ["mal de tête"]],
+  ["schizophrenie", ["psychose"]],
+  ["epilepsie", ["crise d'épilepsie", "convulsions"]],
   ["scanographie", ["scanner", "tomodensitométrie"]],
   ["remnographie", ["IRM", "imagerie par résonance magnétique"]],
   ["echographie", ["écho"]],
@@ -144,7 +211,7 @@ const LEXIQUE: [string, string[]][] = [
   ["ablation de materiel d osteosynthese", ["retrait de plaque, vis ou clou"]],
   ["infarctus", ["crise cardiaque"]],
   ["accident vasculaire cerebral", ["AVC"]],
-  ["hypertension essentielle", ["hypertension", "tension"]],
+  ["hypertension essentielle", ["HTA", "hypertension", "tension"]],
   ["fibrillation auriculaire", ["arythmie", "FA"]],
   ["insuffisance cardiaque", ["cœur fatigué"]],
   ["thrombose veineuse profonde", ["phlébite"]],
@@ -155,7 +222,7 @@ const LEXIQUE: [string, string[]][] = [
   ["reflux gastro oesophagien", ["RGO", "brûlures d'estomac"]],
   ["episode depressif", ["dépression"]],
   ["trouble anxieux", ["anxiété"]],
-  ["maladie d alzheimer", ["Alzheimer", "troubles de la mémoire"]],
+  ["maladie d alzheimer", ["Alzheimer", "démence", "troubles de la mémoire"]],
   ["maladie de parkinson", ["Parkinson"]],
   ["sclerose en plaques", ["SEP"]],
   ["dermatite atopique", ["eczéma"]],
@@ -225,25 +292,34 @@ export function termesCourants(label: string, max = 8): string[] {
     if (out.length < max && !out.some((x) => norm(x) === tn) && !n.includes(" " + tn + " ")) out.push(t);
   };
   // 1. lexique
-  for (const [off, courants] of LEXIQUE) if (n.includes(" " + off + " ")) courants.forEach(add);
+  // (« agoraphobie sans trouble panique » ne doit pas donner « attaque de panique »)
+  for (const [off, courants] of LEXIQUE)
+    if (n.includes(" " + off + " ") && !n.includes(" sans " + off + " ")) courants.forEach(add);
   if (n.includes(" injection ") && /articul|bourse sereuse|peridural|epidural|foramin|facettaire/.test(n)) add("infiltration");
   // « Tumeur maligne du sein » → « cancer du sein »
   const cancer = norm(label).match(/^tumeur maligne (du |de la |de l'|des |d')/);
   if (cancer) add("cancer " + label.slice(cancer[0].length - cancer[1].length).trim().replace(/[,(].*$/, "").trim());
   const mots = n.trim().split(" ").filter((w) => w.length >= 6);
   // 2. morphologie : racine qui ouvre le mot + suffixe qui le ferme
-  for (const w of mots) {
-    const s = SUFFIXES.find(([suf]) => w.endsWith(suf) && w.length >= suf.length + 2);
+  for (const [i, w] of mots.entries()) {
+    if (MOTS[w]) {
+      add(MOTS[w]);
+      continue;
+    }
+    // « lacrymo-dacryo-cystographie » : le sac lacrymal, pas la vessie
+    if (FAUX_AMIS.test(w) || mots[i - 1]?.startsWith("dacryo")) continue;
+    const s = SUFFIXES_TRIES.find(([suf]) => w.endsWith(suf) && w.length >= suf.length + 2);
     if (!s) continue;
     const prefixe = w.slice(0, -s[0].length);
-    const r = RACINES.find(([racine]) => prefixe.startsWith(racine) && prefixe.length - racine.length <= 3);
+    const r = RACINES_TRIEES.find(([racine]) => prefixe.startsWith(racine) && prefixe.length - racine.length <= 3);
     if (!r) continue;
     add(s[0] === "stomie" ? `stomie ${de(r[1])}` : `${s[1]} ${de(r[1])}`);
   }
   // 3. adjectifs d'organe (racines longues seulement) : hépatique → foie ; racines ambiguës
   //    exclues (cervical = cou ou col de l'utérus, cholestérol, lymphocyte)
   for (const w of mots) {
-    const r = RACINES.find(([racine]) => racine.length >= 5 && !AMBIGUES.has(racine) && w.startsWith(racine));
+    if (MOTS[w] || FAUX_AMIS.test(w)) continue;
+    const r = RACINES_TRIEES.find(([racine]) => racine.length >= 5 && !AMBIGUES.has(racine) && w.startsWith(racine));
     if (r) add(sansArticle(r[1]));
   }
   return out;

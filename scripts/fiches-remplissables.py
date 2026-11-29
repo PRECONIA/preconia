@@ -211,6 +211,14 @@ for page in doc:
                     r = fitz.Rect(R.x0 + xa * R.width, R.y0 + ys[k] * R.height, R.x0 + xb * R.width, R.y0 + ys[k + 1] * R.height)
                     ajoute_texte(page, fitz.Rect(r.x0 + 1, r.y0 + 0.8, r.x1 - 1, r.y1 - 0.8), "mesure")
 
+# titre du document (affiché par Google et dans l'onglet du navigateur)
+TITRES = {
+    "Fiche-evaluation-des-besoins-VPH": "Fiche d'évaluation des besoins VPH (à remplir)",
+    "Fiche-de-preconisation-VPH": "Fiche de préconisation VPH (à remplir)",
+}
+titre = next((t for k, t in TITRES.items() if k in OUT), None)
+if titre:
+    doc.set_metadata({**doc.metadata, "title": titre})
 doc.need_appearances(True)
 doc.save(OUT, garbage=3, deflate=True)
 print(

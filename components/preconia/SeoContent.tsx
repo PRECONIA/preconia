@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { cumulMeta, meta, prestationsMeta } from "@/lib/data";
+import { DOCUMENTS_VPH } from "@/lib/guidesVph";
 
 const FAQ: { q: string; a: string }[] = [
   {
@@ -150,6 +151,20 @@ export function SeoContent() {
                 location, la fiche de préconisation et les pièces à transmettre.
               </div>
             </Link>
+            {DOCUMENTS_VPH.map((d) => (
+              <Link
+                key={d.slug}
+                href={`/${d.slug}`}
+                className="group rounded-xl border border-line-soft bg-white/70 p-4 transition-colors hover:border-petrol"
+              >
+                <div className="text-sm font-semibold text-ink group-hover:text-petrol-deep">
+                  {d.court} à remplir en ligne <span className="text-petrol">→</span>
+                </div>
+                <div className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
+                  {d.etape} du parcours : le modèle officiel, remplissable dans le navigateur, et son mode d&apos;emploi.
+                </div>
+              </Link>
+            ))}
           </div>
 
           <h2 className="mb-3 mt-6 text-lg font-semibold tracking-tight">

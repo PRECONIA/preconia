@@ -3,6 +3,7 @@ import { getCcam, getCim10, MAJ_BASES, slugCcam, slugCim } from "@/lib/codesData
 import { getCsar } from "@/lib/csarData";
 import { meta } from "@/lib/data";
 import { getNgap } from "@/lib/ngapArticles";
+import { DOCUMENTS_VPH, MAJ_GUIDES_VPH } from "@/lib/guidesVph";
 
 /* Sitemap : pages de l'outil, guides, aide au codage (hubs, articles NGAP, fiches CCAM et CIM-10
    avec leurs pages de chapitre) et aide au codage CSAR. lastmod = date réelle de mise à jour du
@@ -14,6 +15,8 @@ const MAJ_LPP = "2026-11-28"; // LPPTOT912
 const MAJ_CSAR = "2026-11-28"; // guide ATIH version n°1 2026, mis en ligne le 28/11/2026
 
 type Entree = MetadataRoute.Sitemap[number];
+/** Dates ISO (AAAA-MM-JJ) : la plus récente des deux. */
+const plusRecente = (a: string, b: string) => (a > b ? a : b);
 const e = (path: string, lastModified: string, changeFrequency: Entree["changeFrequency"], priority: number): Entree => ({
   url: `${BASE}${path}`,
   lastModified,
@@ -26,9 +29,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const cim = getCim10();
   return [
     /* Prescription VPH */
-    e("/preconia", meta.lastUpdated, "weekly", 1),
-    e("/nomenclature-vph-2025", meta.lastUpdated, "monthly", 0.9),
-    e("/prescription-fauteuil-roulant", meta.lastUpdated, "monthly", 0.9),
+    e("/preconia", plusRecente(meta.lastUpdated, MAJ_GUIDES_VPH), "weekly", 1),
+    e("/nomenclature-vph-2025", plusRecente(meta.lastUpdated, MAJ_GUIDES_VPH), "monthly", 0.9),
+    e("/prescription-fauteuil-roulant", plusRecente(meta.lastUpdated, MAJ_GUIDES_VPH), "monthly", 0.9),
+    ...DOCUMENTS_VPH.map((d) => e(`/${d.slug}`, MAJ_GUIDES_VPH, "monthly", 0.8)),
 
     /* Aide au codage : hubs */
     e("/aide-codage", MAJ_SITE, "weekly", 0.9),

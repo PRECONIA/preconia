@@ -2165,7 +2165,8 @@ export function WalkerShell() {
               },
               /* documents officiels hébergés localement (liens externes morts) —
                  target _blank : le PDF s'ouvre dans un onglet ; les deux fiches sont
-                 remplissables dans le navigateur (dernières versions officielles). */
+                 remplissables dans le navigateur (dernières versions officielles), comme le
+                 certificat de validation d'essai. */
               {
                 href: "/docs/Fiche-evaluation-des-besoins-VPH.pdf",
                 title: "Fiche d'évaluation des besoins (à remplir)",
@@ -2176,7 +2177,7 @@ export function WalkerShell() {
               },
               {
                 href: "/docs/Certificat-essai-conditions-reelles-VPH.pdf",
-                title: "Certificat de validation d'essai",
+                title: "Certificat de validation d'essai (à remplir)",
               },
               {
                 href: "https://nomenclature-fauteuil-roulant.fr/PDF_Nomenclature/Documents_Def/Formulaire-engagement-usagers-VPH.pdf",
