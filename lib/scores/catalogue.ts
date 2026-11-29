@@ -5,8 +5,11 @@
 import { AUTONOMIE } from "@/lib/scores/defs/autonomie";
 import { DOULEUR } from "@/lib/scores/defs/douleur";
 import { EFFORT } from "@/lib/scores/defs/effort";
+import { EQUILIBRE } from "@/lib/scores/defs/equilibre";
 import { MEMBRE_INF } from "@/lib/scores/defs/membre-inf";
 import { MEMBRE_SUP } from "@/lib/scores/defs/membre-sup";
+import { NEURO } from "@/lib/scores/defs/neuro";
+import { RACHIS } from "@/lib/scores/defs/rachis";
 import type { DomaineId, EntreeCatalogue, Score } from "@/lib/scores/types";
 
 export const MAJ_SCORES = "2026-11-29";
@@ -165,7 +168,7 @@ const LISTE: [string, string, string | undefined, DomaineId][] = [
   ["sarc-f-sarcopenie", "SARC-F", "SARC-F", "fragilite"],
 ];
 
-export const SCORES: Score[] = [...DOULEUR, ...EFFORT, ...AUTONOMIE, ...MEMBRE_INF, ...MEMBRE_SUP];
+export const SCORES: Score[] = [...DOULEUR, ...EFFORT, ...AUTONOMIE, ...MEMBRE_INF, ...MEMBRE_SUP, ...RACHIS, ...NEURO, ...EQUILIBRE];
 
 const PAR_SLUG = new Map(SCORES.map((s) => [s.slug, s]));
 

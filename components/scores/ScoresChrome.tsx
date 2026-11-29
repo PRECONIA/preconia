@@ -28,7 +28,7 @@ export function ScoresHeader() {
             <Logo variant="ambre" className="h-11 w-11 drop-shadow-sm" />
             <span className="leading-none">
               <span className="block text-[17px] font-bold tracking-tight text-[#3b1a05]">
-                PRECONIA <span style={{ color: AMBRE }}>Scores</span>
+                PRECONIA{" "}<span style={{ color: AMBRE }}>Scores</span>
               </span>
               <span className="mt-0.5 hidden text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#92400e] sm:block">
                 Échelles · scores · tests cliniques

@@ -289,7 +289,16 @@ const cloches: Special = (def, r) => {
   const details: LigneResultat[] = [{ label: "Omissions gauche / centre / droite", texte: `${g} / ${c} / ${d}` }];
   const t = v("temps");
   if (def_(t)) details.push({ label: "Temps de passation", texte: `${fmt(t)} s` });
-  return { valeur: total, repondus, attendus: 3, details };
+  const neglig = (g as number) >= 6 || (d as number) >= 6;
+  return {
+    valeur: total,
+    repondus,
+    attendus: 3,
+    details,
+    bande: neglig
+      ? bande(`En faveur d'une négligence ${(g as number) >= 6 && (d as number) < 6 ? "gauche" : (d as number) >= 6 && (g as number) < 6 ? "droite" : ""} (≥ 6 omissions sur une moitié de la feuille)`.replace("  ", " "), "modere")
+      : bande("Pas d'argument pour une négligence (< 6 omissions par moitié)", "normal"),
+  };
 };
 
 /* --- Tests de dextérité par main (9HPT, Box and Block, Jebsen) --- */

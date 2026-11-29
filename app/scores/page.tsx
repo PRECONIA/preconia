@@ -64,7 +64,7 @@ export default function ScoresHub() {
             Échelles, scores et tests cliniques, calculés en ligne
           </h1>
           <p className="mx-auto mt-4 max-w-[66ch] text-[15px] leading-relaxed text-ink-soft">
-            <b className="font-semibold text-[#3b1a05]">{dispo} instruments</b> de médecine physique et de réadaptation à
+            <b className="font-semibold text-[#3b1a05]">{dispo} instruments</b>{" "}de médecine physique et de réadaptation à
             remplir directement : le résultat et son interprétation s&apos;affichent au fil des réponses, avec la publication
             d&apos;origine de chaque instrument. Copiez le compte rendu dans votre logiciel métier ou exportez-le en PDF.
           </p>
@@ -98,18 +98,18 @@ export default function ScoresHub() {
         <CarteScores id="methode" titre="Sources et méthode">
           <div className="grid gap-4 text-[14px] leading-relaxed text-ink-soft sm:grid-cols-2">
             <p>
-              Chaque instrument est construit à partir de sa <b className="text-[#3b1a05]">publication d&apos;origine</b> (auteur
+              Chaque instrument est construit à partir de sa{" "}<b className="text-[#3b1a05]">publication d&apos;origine</b>{" "}(auteur
               principal) et, lorsqu&apos;elle existe, de sa validation française ; les seuils d&apos;interprétation sont ceux de
               la référence citée sur la page. Les références sont vérifiées sur PubMed.
             </p>
             <p>
               <b className="text-[#3b1a05]">Items détaillés</b> : instruments libres ou du domaine public, remplis question par
-              question. <b className="text-[#3b1a05]">Saisie des cotations</b> : instruments protégés (SF-36, EQ-5D, MoCA, MMSE,
+              question.{" "}<b className="text-[#3b1a05]">Saisie des cotations</b> : instruments protégés (SF-36, EQ-5D, MoCA, MMSE,
               HADS, MIF…) dont PRECONIA ne reproduit pas le texte — utilisez la version officielle, puis reportez les cotations
               pour le calcul.
             </p>
             <p>
-              Le bouton <b className="text-[#3b1a05]">Copier pour le dossier</b> produit un texte court : le nom du test, les
+              Le bouton{" "}<b className="text-[#3b1a05]">Copier pour le dossier</b>{" "}produit un texte court : le nom du test, les
               réponses et le résultat, prêt à coller dans le logiciel métier. L&apos;export PDF reprend la mise en page des fiches
               PRECONIA.
             </p>

@@ -181,6 +181,8 @@ export function ScoreForm({ def, auteur, annee }: { def: Score; auteur: string; 
 
   const progression = res.attendus ? Math.round((Math.min(res.repondus, res.attendus) / res.attendus) * 100) : 0;
   const pret = res.complet;
+  // instrument sans total (profil, sous-échelles indépendantes, cotation par muscle)
+  const profil = !res.principal && (def.resultat.agregat.mode === "aucun" || (pret && res.details.length > 0));
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
@@ -234,12 +236,18 @@ export function ScoreForm({ def, auteur, annee }: { def: Score; auteur: string; 
       <aside aria-live="polite" className="sc-panel overflow-hidden lg:sticky lg:top-28">
         <div className="sc-band-hero px-5 py-4">
           <div className="relative font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#fde68a]">
-            {def.resultat.label ?? "Résultat"}
+            {profil ? "Résultats" : (def.resultat.label ?? "Résultat")}
           </div>
-          <div className="relative mt-1 font-mono text-[30px] font-bold leading-none tracking-tight">
-            {res.principal ? res.principal.texte : pret ? "—" : "…"}
-          </div>
-          {!pret && res.attendus > 0 && (
+          {profil ? (
+            <div className="relative mt-1.5 text-[15px] font-semibold leading-snug">
+              {res.details.length ? "Détail ci-dessous" : "Renseignez les items pour obtenir les résultats"}
+            </div>
+          ) : (
+            <div className="relative mt-1 font-mono text-[30px] font-bold leading-none tracking-tight">
+              {res.principal ? res.principal.texte : pret ? "—" : "…"}
+            </div>
+          )}
+          {!pret && !profil && res.attendus > 0 && (
             <div className="relative mt-3">
               <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
                 <div className="h-full rounded-full bg-[#fcd34d] transition-[width]" style={{ width: `${progression}%` }} />

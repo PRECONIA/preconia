@@ -156,7 +156,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function ScoreDocument({ d }: { d: ScorePdfData }) {
-  let section: string | undefined;
   return (
     <Document title={d.titre} author="PRECONIA" subject="PRECONIA Scores">
       <Page size="A4" style={s.page}>
@@ -184,12 +183,14 @@ function ScoreDocument({ d }: { d: ScorePdfData }) {
         </View>
         <Text style={s.source}>Référence : {d.source}</Text>
 
-        <Section title={d.resultatLabel}>
+        <Section title={d.resultat ? d.resultatLabel : "Résultats"}>
           <View style={s.resultBox} wrap={false}>
-            <View style={s.resultMain}>
-              <Text style={s.resultLabel}>{d.complet ? "Résultat" : "Résultat partiel"}</Text>
-              <Text style={s.resultValue}>{d.resultat ?? "—"}</Text>
-            </View>
+            {d.resultat ? (
+              <View style={s.resultMain}>
+                <Text style={s.resultLabel}>Résultat</Text>
+                <Text style={s.resultValue}>{d.resultat}</Text>
+              </View>
+            ) : null}
             {d.bande ? (
               <View style={[s.bande, { backgroundColor: NIVEAU[d.bande.niveau].bg }]}>
                 <Text style={[s.bandeText, { color: NIVEAU[d.bande.niveau].fg }]}>{d.bande.label}</Text>
@@ -211,8 +212,7 @@ function ScoreDocument({ d }: { d: ScorePdfData }) {
 
         <Section title="Réponses">
           {d.reponses.map((x, i) => {
-            const titre = x.section && x.section !== section ? x.section : undefined;
-            if (titre) section = titre;
+            const titre = x.section && (i === 0 || d.reponses[i - 1].section !== x.section) ? x.section : undefined;
             return (
               <View key={i} wrap={false}>
                 {titre ? <Text style={s.sousSection}>{titre}</Text> : null}

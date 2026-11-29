@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { CarteScores, SCORES_URL, ScoresBreadcrumb, ScoresFooter, ScoresHeader, Sigle, scoresJsonLd } from "@/components/scores/ScoresChrome";
 import { ScoreForm } from "@/components/scores/ScoreForm";
 import { domaineDe, getScore, MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
-import { fmt } from "@/lib/scores/base";
 import type { Bande, Score } from "@/lib/scores/types";
 
 export const dynamicParams = false;
@@ -43,8 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#5c2a06" };
 
+const nombre = (v: number) => v.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+
 function TableBandes({ bandes, sur }: { bandes: Bande[]; sur?: number }) {
-  let bas: number | undefined;
   return (
     <table className="mt-2 w-full text-left text-[13.5px]">
       <thead>
@@ -55,11 +55,14 @@ function TableBandes({ bandes, sur }: { bandes: Bande[]; sur?: number }) {
       </thead>
       <tbody>
         {bandes.map((b, i) => {
-          const de = bas;
-          bas = b.max;
+          const de = i > 0 ? bandes[i - 1].max : undefined;
           const dernier = i === bandes.length - 1;
           const plage =
-            de === undefined ? `≤ ${fmt(b.max, b.max % 1 ? 1 : 0)}` : dernier && sur !== undefined && b.max >= sur ? `> ${fmt(de, de % 1 ? 1 : 0)}` : `> ${fmt(de, de % 1 ? 1 : 0)} et ≤ ${fmt(b.max, b.max % 1 ? 1 : 0)}`;
+            de === undefined
+              ? `≤ ${nombre(b.max)}`
+              : dernier && (sur === undefined || b.max >= sur)
+                ? `> ${nombre(de)}`
+                : `> ${nombre(de)} et ≤ ${nombre(b.max)}`;
           return (
             <tr key={i} className="border-b border-[#78350f]/10 last:border-0">
               <td className="whitespace-nowrap py-2 pr-4 font-mono text-[12.5px] font-semibold text-[#78350f]">{plage}</td>

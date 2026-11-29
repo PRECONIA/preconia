@@ -19,6 +19,8 @@ export function texteReponse(item: Item, r: Reponses): string | undefined {
     if (!o) return undefined;
     // libellé seul s'il commence déjà par la valeur (« 3 — … »), sinon « libellé (valeur) »
     const l = o.l.trim();
+    // libellé déjà préfixé par sa cotation (« 1+ — … », « 3 — … ») : rien à ajouter
+    if (/^\S+ — /.test(l) || l.length <= 3) return l;
     return l === String(o.v) || l.startsWith(`${o.v} `) || l.startsWith(`${fmt(o.v, o.v % 1 ? 1 : 0)} `)
       ? l
       : `${l} (${fmt(o.v, o.v % 1 ? 1 : 0)})`;
