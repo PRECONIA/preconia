@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
-import { ContactToast } from "@/components/preconia/ContactToast";
+import { BoutonDemo, CsarDemo } from "@/components/csar/CsarDemo";
 import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 export const CSAR_URL = "https://preconia.fr/aide-codage-csar";
@@ -24,7 +24,8 @@ export function CsarHeader() {
   return (
     <>
     <BarreModules courant="csar" />
-    <ContactToast module="csar" />
+    {/* invitation à la démonstration ; la mascotte de contact suit, une fois l'invitation fermée */}
+    <CsarDemo />
     <header className="cs-header">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-5 px-5 py-4">
         <div className="group relative shrink-0">
@@ -86,12 +87,15 @@ export function CsarHeader() {
             </Link>
           ))}
         </nav>
-        <Link
-          href="/contact"
-          className="cs-btn inline-flex shrink-0 items-center rounded-xl px-5 py-3 text-[13.5px] font-semibold text-white"
-        >
-          Contact
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <BoutonDemo className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-[#5b21b6] ring-1 ring-[#a855f7]/40 transition-colors hover:bg-[#f3e8ff] sm:inline-flex" />
+          <Link
+            href="/contact"
+            className="cs-btn inline-flex shrink-0 items-center rounded-xl px-5 py-3 text-[13.5px] font-semibold text-white"
+          >
+            Contact
+          </Link>
+        </div>
       </div>
       <nav
         aria-label="Sections CSAR"

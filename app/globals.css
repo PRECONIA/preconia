@@ -1208,6 +1208,33 @@ input[type="search"] {
     transform: translateY(14px);
   }
 }
+/* invitation à la démonstration CSAR (components/csar/CsarDemo.tsx) */
+.cs-demo-entree {
+  animation: cs-demo-entree 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.cs-demo-sortie {
+  animation: cs-demo-sortie 0.35s ease-in both;
+}
+@keyframes cs-demo-entree {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes cs-demo-sortie {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-demo-entree {
+    animation: none;
+  }
+  .cs-demo-sortie {
+    animation-duration: 0.01s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .pc-masc-corps,
   .pc-masc-roue,

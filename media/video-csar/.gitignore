@@ -1,0 +1,2 @@
+# Rendus vidéo : fichiers lourds, régénérables avec « node rendre.mjs » (le master dépasse la limite de 100 Mo de GitHub)
+*.mp4

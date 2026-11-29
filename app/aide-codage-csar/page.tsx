@@ -11,6 +11,7 @@ import {
 import { CsarSearch } from "@/components/csar/CsarSearch";
 import { CompteARebours } from "@/components/csar/CompteARebours";
 import { CsarTranscodeur } from "@/components/csar/CsarTranscodeur";
+import { BoutonDemo, DEMO_AFFICHE, DEMO_VIDEO } from "@/components/csar/CsarDemo";
 import { CSAR_FAQ, CSAR_KEYWORDS, CSAR_METIERS } from "@/components/csar/csarSeo";
 import { AUTEUR_JSONLD } from "@/components/preconia/SignatureEncart";
 import { getCsar } from "@/lib/csarData";
@@ -54,6 +55,18 @@ export default function CsarHub() {
     ],
     faq: CSAR_FAQ,
     extra: [
+      {
+        // démonstration vidéo (motion design) : éligible aux résultats vidéo de Google
+        "@type": "VideoObject",
+        name: "PRECONIA Aide au codage CSAR : la démonstration en 75 secondes",
+        description:
+          "Comment rechercher un acte CSAR en langage courant, transcoder ses anciens codes CSARR et composer le codage complet (modulateurs, modalités) avant le passage au CSAR le 1er janvier 2027.",
+        thumbnailUrl: `https://preconia.fr${DEMO_AFFICHE}`,
+        contentUrl: `https://preconia.fr${DEMO_VIDEO}`,
+        uploadDate: "2026-11-29",
+        duration: "PT1M15S",
+        inLanguage: "fr",
+      },
       {
         "@type": "WebApplication",
         name: "PRECONIA Aide au codage CSAR",
@@ -117,6 +130,12 @@ export default function CsarHub() {
             <a href="#moteur" className="inline-flex items-center rounded-xl bg-white/80 px-5 py-3 text-[14px] font-semibold text-[#4c1d95] ring-1 ring-[#7c3aed]/25 hover:bg-white">
               Rechercher un acte
             </a>
+            <BoutonDemo className="inline-flex items-center gap-2 rounded-xl bg-white/80 px-5 py-3 text-[14px] font-semibold text-[#4c1d95] ring-1 ring-[#7c3aed]/25 hover:bg-white">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+                <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+              </svg>
+              Voir la démo (1 min 15)
+            </BoutonDemo>
           </div>
         </div>
 
