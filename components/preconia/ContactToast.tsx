@@ -20,6 +20,7 @@ const BOUTON: Record<MascotteTheme, string> = {
   vph: "pc-btn-accent",
   codage: "cc-btn",
   csar: "cs-btn",
+  scores: "sc-btn",
 };
 let arrivee: number | null = null; // première arrivée sur le site
 let montree = false; // déjà apparue pendant cette visite

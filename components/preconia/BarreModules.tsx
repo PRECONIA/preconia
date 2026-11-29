@@ -1,24 +1,25 @@
 /* Barre des modules PRECONIA, tout en haut de chaque page, au-dessus de la barre d'ancrage
-   de la partie : Prescription VPH · Aide au codage · Aide au codage CSAR, module courant souligné
+   de la partie : Prescription VPH · Aide au codage · Aide au codage CSAR · Scores, module courant souligné
    de sa couleur d'accent. Bande sombre neutre, commune aux trois parties ; elle défile avec la
    page (la barre d'ancrage, elle, reste fixée). Rendu serveur. */
 
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
 
-export type ModuleId = "vph" | "codage" | "csar";
+export type ModuleId = "vph" | "codage" | "csar" | "scores";
 
 const MODULES: {
   id: ModuleId;
   href: string;
   nom: string;
   court: string;
-  logo: "petrol" | "navy" | "violet";
+  logo: "petrol" | "navy" | "violet" | "ambre";
   accent: string;
 }[] = [
   { id: "vph", href: "/preconia", nom: "Prescription VPH", court: "VPH", logo: "petrol", accent: "#f97316" },
   { id: "codage", href: "/aide-codage", nom: "Aide au codage", court: "Codage", logo: "navy", accent: "#38bdf8" },
   { id: "csar", href: "/aide-codage-csar", nom: "Aide au codage CSAR", court: "CSAR", logo: "violet", accent: "#c084fc" },
+  { id: "scores", href: "/scores", nom: "Scores et échelles", court: "Scores", logo: "ambre", accent: "#fbbf24" },
 ];
 
 export function BarreModules({ courant }: { courant?: ModuleId }) {

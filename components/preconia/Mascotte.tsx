@@ -3,13 +3,14 @@
    les animations (entrée en roulant, clignement, salut) sont portées par des classes CSS
    (app/globals.css, préfixe .pc-masc-) et coupées si l'utilisateur réduit les animations. */
 
-export type MascotteTheme = "vph" | "codage" | "csar";
+export type MascotteTheme = "vph" | "codage" | "csar" | "scores";
 
 /* couleurs de chaque module : pneu, rayons, bras (rayon « préconisé »), joues */
 const THEMES: Record<MascotteTheme, { pneu: string; rayon: string; bras: string; joue: string }> = {
   vph: { pneu: "#073f3c", rayon: "#0c6b66", bras: "#f59e0b", joue: "#f97316" },
   codage: { pneu: "#0c2740", rayon: "#1d4e7c", bras: "#38bdf8", joue: "#38bdf8" },
   csar: { pneu: "#2e1065", rayon: "#6d28d9", bras: "#c084fc", joue: "#e879f9" },
+  scores: { pneu: "#3b1a05", rayon: "#b45309", bras: "#fbbf24", joue: "#fcd34d" },
 };
 
 export function Mascotte({ className = "", theme = "vph" }: { className?: string; theme?: MascotteTheme }) {
