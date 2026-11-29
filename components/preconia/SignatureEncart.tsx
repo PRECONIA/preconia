@@ -5,6 +5,7 @@
 const THEMES = {
   navy: { panel: "cc-panel", bar: "from-[#1d4e7c] to-[#0c2740]", kicker: "text-[#0ea5e9]", name: "text-[#0c2740]" },
   violet: { panel: "cs-panel", bar: "from-[#6d28d9] to-[#2e1065]", kicker: "text-[#7c3aed]", name: "text-[#2e1065]" },
+  ambre: { panel: "sc-panel", bar: "from-[#b45309] to-[#3b1a05]", kicker: "text-[#b45309]", name: "text-[#3b1a05]" },
 } as const;
 
 export function SignatureEncart({

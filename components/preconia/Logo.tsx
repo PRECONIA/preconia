@@ -4,7 +4,8 @@
    - "petrol" (défaut) : tuile pétrole, accent orange — identité du site principal ;
    - "navy" : tuile bleu marine, accent bleu ciel — section « Aide au codage CCAM » ;
    - "bordeaux" : tuile lie-de-vin, accent rosé — section « Toxine » ;
-   - "violet" : tuile violet profond, accent mauve — section « Aide au codage CSAR ». */
+   - "violet" : tuile violet profond, accent mauve — section « Aide au codage CSAR » ;
+   - "ambre" : tuile ambre brun, accent or — section « PRECONIA Scores ». */
 
 const SPOKES = [0, 90, 135, 180, 225, 270, 315];
 
@@ -13,6 +14,7 @@ const PALETTES = {
   navy: { g0: "#1D4E7C", g1: "#0C2740", wheel: "#EAF2FB", accent: "#38BDF8" },
   bordeaux: { g0: "#7A1E38", g1: "#4A1024", wheel: "#F8ECF0", accent: "#C86B85" },
   violet: { g0: "#6D28D9", g1: "#2E1065", wheel: "#F3E8FF", accent: "#E879F9" },
+  ambre: { g0: "#B45309", g1: "#3B1A05", wheel: "#FEF3C7", accent: "#FCD34D" },
 } as const;
 
 export function Logo({
@@ -20,7 +22,7 @@ export function Logo({
   variant = "petrol",
 }: {
   className?: string;
-  variant?: "petrol" | "navy" | "bordeaux" | "violet";
+  variant?: "petrol" | "navy" | "bordeaux" | "violet" | "ambre";
 }) {
   const c = PALETTES[variant];
   const gid = `pc-logo-grad-${variant}`;

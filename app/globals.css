@@ -357,6 +357,138 @@ body {
 }
 
 /* ============================================================================
+   PRECONIA Scores : thème ambre / or. Brun ambré profond (prédominant), or (accents).
+   Préfixe .sc-* pour ne pas toucher les autres parties.
+   Ambre nuit #3B1A05 · ambre #78350F · #B45309 · or #F59E0B · voile #FEF3C7.
+   ============================================================================ */
+.sc-page {
+  color: var(--color-ink);
+  min-height: 100vh;
+  background-color: #f6f0e4;
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(120, 53, 15, 0.15), transparent 60%),
+    radial-gradient(900px 480px at 88% -12%, rgba(245, 158, 11, 0.16), transparent 55%),
+    radial-gradient(1300px 820px at 50% 118%, rgba(120, 53, 15, 0.1), transparent 62%),
+    linear-gradient(rgba(120, 53, 15, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 53, 15, 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #faf5ea, #f6f0e4);
+  background-size: auto, auto, auto, 44px 44px, 44px 44px, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+  background-attachment: fixed;
+}
+.sc-page ::selection {
+  background: #78350f;
+  color: #fff;
+}
+.sc-panel {
+  border-radius: 18px;
+  border: 1px solid rgba(120, 53, 15, 0.16);
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(120, 53, 15, 0.05),
+    0 18px 44px -18px rgba(120, 53, 15, 0.28);
+}
+.sc-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 10px 34px -20px rgba(120, 53, 15, 0.5);
+}
+.sc-header::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #3b1a05, #b45309 60%, #fbbf24);
+}
+.sc-search {
+  width: 100%;
+  border: 1px solid rgba(217, 119, 6, 0.5);
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 2px rgba(120, 53, 15, 0.05),
+    0 12px 34px -18px rgba(120, 53, 15, 0.4);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.sc-search:focus {
+  border-color: #d97706;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+  outline: none;
+}
+.sc-btn {
+  background: linear-gradient(135deg, #b45309, #5c2a06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 10px 24px -10px rgba(120, 53, 15, 0.6);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+.sc-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+.sc-btn:disabled {
+  opacity: 0.55;
+  transform: none;
+  filter: none;
+  cursor: not-allowed;
+}
+.sc-band-hero {
+  position: relative;
+  color: #fff;
+  background: linear-gradient(115deg, #3b1a05 0%, #5c2a06 34%, #92400e 62%, #d97706 88%, #fbbf24 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(40, 16, 2, 0.35);
+}
+.sc-band-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.15) 46%, rgba(255, 255, 255, 0.04) 55%, transparent 68%);
+}
+/* pastilles de réponse (radio masquée + libellé) */
+.sc-choix {
+  border: 1px solid rgba(120, 53, 15, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s,
+    box-shadow 0.12s;
+}
+.sc-choix:hover {
+  border-color: rgba(217, 119, 6, 0.55);
+  background: #fffbeb;
+}
+input:checked + .sc-choix {
+  border-color: #b45309;
+  background: #78350f;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(120, 53, 15, 0.7);
+}
+input:focus-visible + .sc-choix {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+.sc-curseur {
+  accent-color: #b45309;
+}
+
+/* ============================================================================
    PRECONIA — Toxine : thème Bordeaux profond (predominant) + bordeaux clair/rosé
    (accents). Préfixe .tx-* pour ne PAS toucher les thèmes des autres pans.
    Bordeaux profond #4A1024 · Bordeaux #7A1E38 · accent #C86B85 · voile #F4E3E9.
