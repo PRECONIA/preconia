@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
+import { getCcam } from "@/lib/codesData";
 import { CodageEngineCard } from "@/components/preconia/CodageEngineCard";
 import {
   CarteNavy,
@@ -172,6 +174,21 @@ export default function CodeCcamPage() {
             },
           ]}
         />
+        {/* parcours par chapitre : chemin d'exploration vers les 8 261 fiches d'actes */}
+        <CarteNavy>
+          <h2 className="text-lg font-semibold text-[#0c2740]">Parcourir la CCAM par chapitre</h2>
+          <p className="mt-1 text-[13px] text-ink-soft">Chaque acte a sa fiche : tarifs, accord préalable, regroupement et actes de la même famille.</p>
+          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {getCcam().chapitres.map((c, i) => (
+              <li key={i}>
+                <Link href={`/aide-codage/ccam/chapitre/${i + 1}`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-[13px] text-ink hover:bg-[#e0f2fe]/50">
+                  <span className="w-6 shrink-0 font-mono font-semibold text-[#1d4e7c]">{i + 1}</span>
+                  <span>{c.charAt(0) + c.slice(1).toLowerCase()}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </CarteNavy>
         <CodageGuideFooter source="CCAM, Assurance maladie" />
       </main>
       <script
