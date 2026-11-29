@@ -31,6 +31,26 @@ describe("pages par code : CCAM et CIM-10", () => {
     expect(m.parCode.get("A16.7")?.label).toMatch(/sans mention de confirmation bactériologique ou histologique$/);
     expect(m.parCode.get("F94")?.label).toMatch(/spécifiquement durant l'enfance/);
   });
+  it("CIM-10 : codes des tableaux communs présents (nomenclature officielle ANS / ATIH 2026-10)", () => {
+    const m = getCim10();
+    const attendus: [string, RegExp][] = [
+      ["E11.9", /^Diabète sucré de type 2, sans complication$/],
+      ["E10.2", /type 1, avec complications rénales/],
+      ["S72.00", /^Fracture fermée du col du fémur$/],
+      ["S72.01", /^Fracture ouverte du col du fémur$/],
+      ["F10.20", /dépendance à l'alcool/],
+      ["K25.0", /Ulcère de l'estomac aigu, avec hémorragie/],
+      ["O03.9", /Avortement spontané/],
+      ["N04.1", /Syndrome néphrotique avec lésions glomérulaires segmentaires et focales/],
+      ["W19.9", /^Chute, sans précision, lieu sans précision$/],
+      ["A00.0", /^Choléra à Vibrio cholerae 01/], // libellé autonome (et non « À Vibrio… »)
+    ];
+    for (const [code, re] of attendus) expect(m.parCode.get(code)?.label, code).toMatch(re);
+    // codes supprimés écartés, combinaisons « lieu × activité » du chapitre XX non reprises
+    expect(m.parCode.has("I84")).toBe(false);
+    expect(m.codes.some((c) => /^[V-Y]\d\d\.\d\d$/.test(c.code))).toBe(false);
+    for (const c of m.codes) expect(c.code).toMatch(/^[A-Z]\d\d(\.\d{1,2})?$/);
+  });
   it("CIM-10 : codes dague (†) et astérisque (*) présents et marqués", () => {
     const m = getCim10();
     expect(m.parCode.get("A17.0")).toMatchObject({ label: "Méningite tuberculeuse (G01*)", marque: "†", niveau: 4 });
