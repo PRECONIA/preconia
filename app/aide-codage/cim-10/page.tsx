@@ -11,10 +11,13 @@ import {
   codageJsonLd,
 } from "@/components/preconia/CodageSeoChrome";
 
+/** Nombre de codes de la base (calculé : suit chaque mise à jour). */
+const NB_CODES = getCim10().codes.length.toLocaleString("fr-FR");
+
 const URL = "https://preconia.fr/aide-codage/cim-10";
 const TITLE = "Code CIM-10 : trouver un diagnostic (CIM-10-FR 2026) — recherche instantanée";
 const DESCRIPTION =
-  "Recherchez un code CIM-10 par libellé, code ou terme courant (« crise cardiaque » → infarctus). Base CIM-10-FR 2026 à usage PMSI (ATIH), 11 105 codes indexés : catégories, sous-catégories et chapitres.";
+  `Recherchez un code CIM-10 par libellé, code ou terme courant (« crise cardiaque » → infarctus). Base CIM-10-FR 2026 à usage PMSI (ATIH), ${NB_CODES} codes indexés : catégories, sous-catégories et chapitres.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -61,7 +64,7 @@ export default function CodeCim10Page() {
           Trouver un code CIM-10 : diagnostics (CIM-10-FR 2026)
         </h1>
         <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-ink-soft">
-          Le moteur ci-dessous indexe les <b className="text-ink">11 105 codes</b>{" "}de la{" "}
+          Le moteur ci-dessous indexe les <b className="text-ink">{NB_CODES} codes</b>{" "}de la{" "}
           <b className="text-ink">CIM-10-FR 2026 à usage PMSI</b>{" "}(ATIH). Tapez un code (ex.{" "}
           <span className="font-mono">N18</span>), un mot du libellé officiel ou un terme courant —
           « crise cardiaque » trouve l&apos;infarctus du myocarde, « genoux » trouve la gonarthrose.
@@ -71,7 +74,7 @@ export default function CodeCim10Page() {
           className="mt-6"
           initial="cim10"
           title="Rechercher un diagnostic CIM-10"
-          sub="11 105 codes CIM-10-FR 2026 (ATIH) — recherche par code, libellé ou terme courant, avec chapitre et catégorie parente."
+          sub={`${NB_CODES} codes CIM-10-FR 2026 (ATIH) — recherche par code, libellé ou terme courant, avec chapitre et catégorie parente.`}
         />
 
         <CarteNavy>
@@ -170,7 +173,7 @@ export default function CodeCim10Page() {
             },
           ]}
         />
-        {/* parcours par chapitre : chemin d'exploration vers les 11 105 fiches de codes */}
+        {/* parcours par chapitre : chemin d'exploration vers toutes les fiches de codes */}
         <CarteNavy>
           <h2 className="text-lg font-semibold text-[#0c2740]">Parcourir la CIM-10 par chapitre</h2>
           <p className="mt-1 text-[13px] text-ink-soft">Chaque code a sa fiche : catégorie, sous-codes et codes voisins.</p>

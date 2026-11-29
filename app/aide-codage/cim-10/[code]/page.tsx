@@ -6,7 +6,7 @@ import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/
 import { codeDepuisSlugCim, getCim10, parentCim, slugCim, type CodeCim } from "@/lib/codesData";
 import { termesCourants } from "@/lib/thesaurusMedical";
 
-/* Une page par code CIM-10-FR (11 105) : générée à la première visite puis mise en cache.
+/* Une page par code CIM-10-FR (catégories, sous-catégories, extensions PMSI) : générée à la première visite puis mise en cache.
    Libellé officiel ATIH et position dans la hiérarchie (chapitre, catégorie, sous-codes,
    codes voisins), pour l'orientation du codeur et le maillage interne. */
 
@@ -22,6 +22,19 @@ const NIVEAU: Record<3 | 4 | 5, string> = {
   5: "Extension française à 5 caractères (usage PMSI)",
 };
 const chapCourt = (c: string) => c.split(" — ")[0];
+/** Convention dague-astérisque de la CIM-10 (une maladie, deux codes : étiologie et manifestation). */
+const MARQUE = {
+  "†": {
+    titre: "Code dague (†) — étiologie",
+    texte:
+      "Ce code désigne la maladie causale (étiologie). Lorsqu'elle se manifeste dans un organe ou un appareil, la manifestation se code en complément avec le code astérisque (*) indiqué entre parenthèses.",
+  },
+  "*": {
+    titre: "Code astérisque (*) — manifestation",
+    texte:
+      "Ce code décrit la manifestation d'une maladie classée ailleurs. Il ne s'emploie pas seul : il s'associe au code dague (†) de la maladie causale, indiqué entre parenthèses dans le libellé ou défini par la catégorie.",
+  },
+} as const;
 const chapLib = (c: string) => c.split(" — ")[1] ?? c;
 
 function trouve(slug: string): CodeCim | undefined {
@@ -34,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   if (!c) return {};
   const base = getCim10();
   const lib = c.label.length > 75 ? c.label.slice(0, 73).trimEnd() + "…" : c.label;
-  const title = `${c.code} : ${lib} — code CIM-10`;
+  const title = `${c.code}${c.marque ?? ""} : ${lib} — code CIM-10`;
   const t = termesCourants(c.label, 4);
   const description = `Code CIM-10 ${c.code} : ${c.label}.${t.length ? ` Aussi recherché : ${t.join(", ")}.` : ""} ${NIVEAU[c.niveau]}, ${chapCourt(base.chapitres[c.chap])} (${chapLib(base.chapitres[c.chap])}). Codes voisins et sous-codes, ${base.version}.`.slice(0, 300);
   return {
@@ -54,6 +67,7 @@ function ListeCodes({ codes }: { codes: CodeCim[] }) {
           <Link href={`/aide-codage/cim-10/${slugCim(v.code)}`} className="flex items-start gap-3 py-2 hover:bg-[#e0f2fe]/40">
             <span className="w-[4.5rem] shrink-0 rounded bg-[#e0f2fe] px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold text-[#0c4a6e]">
               {v.code}
+              {v.marque}
             </span>
             <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink">{v.label}</span>
           </Link>
@@ -123,9 +137,13 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
           <div className="px-5 py-6 sm:px-7">
             <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0ea5e9]">
               Code CIM-10 · {NIVEAU[c.niveau]}
+              {c.marque && ` · ${MARQUE[c.marque].titre}`}
             </div>
             <h1 className="mt-2 text-[24px] font-bold leading-tight tracking-tight text-[#0c2740] sm:text-[30px]">
-              <span className="mr-3 font-mono">{c.code}</span>
+              <span className="mr-3 font-mono">
+                {c.code}
+                {c.marque}
+              </span>
               <span className="text-[19px] font-semibold sm:text-[22px]">{c.label}</span>
             </h1>
             <dl className="mt-5 grid gap-2 text-[14px]">
@@ -158,6 +176,12 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
                 </div>
               )}
             </dl>
+            {c.marque && (
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3">
+                <h2 className="text-[13px] font-semibold text-amber-900">{MARQUE[c.marque].titre}</h2>
+                <p className="mt-1 text-[13px] leading-relaxed text-amber-900/90">{MARQUE[c.marque].texte}</p>
+              </div>
+            )}
             {termes.length > 0 && (
               <div className="mt-5">
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1d4e7c]">Termes courants et synonymes</h2>

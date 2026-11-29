@@ -73,6 +73,7 @@ export default async function ChapitreCimPage({ params }: { params: Promise<{ n:
                   <Link href={`/aide-codage/cim-10/${slugCim(c.code)}`} className="flex items-start gap-3 py-1.5 hover:bg-[#e0f2fe]/40">
                     <span className="w-12 shrink-0 rounded bg-[#e0f2fe] px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold text-[#0c4a6e]">
                       {c.code}
+                      {c.marque}
                     </span>
                     <span className="min-w-0 flex-1 text-[13px] leading-snug text-ink">{c.label}</span>
                     {nbEnfants > 0 && <span className="shrink-0 text-[11.5px] text-ink-soft">{nbEnfants} sous-codes</span>}
