@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PRECONIA CSAR — vidéo</title>
+<!--
+  Vidéo de présentation « PRECONIA Aide au codage CSAR » (motion design, 1920×1080, 75 s).
+  Animation déterministe : tout est calculé par render(t) à partir du temps t (en secondes),
+  ce qui permet un rendu image par image (rendre.mjs) sans saccade. Ouvert dans un navigateur,
+  le fichier se lit en boucle (aperçu). ?t=12.5 fige l'image à 12,5 s.
+-->
+<style>
+  @font-face { font-family: "Hanken"; src: url("fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; }
+  :root {
+    --v950: #1a0638; --v900: #2e1065; --v800: #4c1d95; --v700: #5b21b6; --v600: #6d28d9; --v500: #7c3aed;
+    --v300: #c4b5fd; --v200: #ddd6fe; --v100: #ede9fe; --v50: #f5f3ff; --fuchsia: #e879f9; --rose: #f0abfc;
+    --ink: #1f1633; --ink-soft: #5b5470;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #0d0420; overflow: hidden; }
+  body { font-family: "Hanken", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+    background: radial-gradient(1200px 800px at 20% 15%, #3b1380 0%, transparent 60%), radial-gradient(1000px 700px at 85% 90%, #4a1490 0%, transparent 55%), linear-gradient(160deg, #1f0848 0%, #12052b 55%, #0d0420 100%); }
+  .abs { position: absolute; }
+  .mono { font-family: "Mono", ui-monospace, monospace; }
+  .grille { position: absolute; inset: -80px; background-image: linear-gradient(rgba(196,181,253,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(196,181,253,.06) 1px, transparent 1px); background-size: 80px 80px; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .center { left: 0; right: 0; text-align: center; }
+  .kicker { font-family: "Mono"; font-size: 26px; letter-spacing: .22em; text-transform: uppercase; color: var(--v300); font-weight: 600; }
+  .titre { font-size: 76px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 14px 28px; border-radius: 999px; background: rgba(232,121,249,.14); border: 1.5px solid rgba(232,121,249,.5); color: #fbe7ff; font-size: 32px; font-weight: 700; }
+  .carte { background: #fff; color: var(--ink); border-radius: 28px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(124,58,237,.15); }
+  .code { font-family: "Mono"; font-weight: 700; color: var(--v700); background: var(--v100); border-radius: 10px; padding: 4px 12px; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; font-family: "Mono"; font-weight: 700; border-radius: 12px; }
+  .fl { display: flex; align-items: center; }
+  .barre { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, var(--v500), var(--fuchsia)); }
+  .curseur { position: absolute; width: 46px; height: 46px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+  .halo { position: absolute; width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--fuchsia); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grille" id="grille"></div>
+  <div class="blob" id="b1" style="width:720px;height:720px;background:#7c3aed"></div>
+  <div class="blob" id="b2" style="width:620px;height:620px;background:#c026d3"></div>
+  <div class="blob" id="b3" style="width:540px;height:540px;background:#4f46e5"></div>
+
+  <!-- marque persistante -->
+  <div class="abs fl" id="marque" style="left:72px;top:56px;gap:18px">
+    <svg width="64" height="64" viewBox="0 0 64 64" id="logoMini"></svg>
+    <div style="font-size:30px;font-weight:800;letter-spacing:-.01em">PRECON<span style="color:#c4b5fd">IA</span> <span style="color:#e879f9;font-weight:700">Aide au codage CSAR</span></div>
+  </div>
+
+  <!-- 1 · INTRO -->
+  <div class="scene" id="s1">
+    <div class="abs center" style="top:190px"><span class="pill" id="s1pill">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f0abfc" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      1er janvier 2027</span></div>
+    <div class="abs center" style="top:300px">
+      <div id="s1code" class="mono" style="display:inline-block;position:relative;font-size:250px;font-weight:800;letter-spacing:-.02em;line-height:1">
+        <span>CSAR</span><span id="s1r" style="display:inline-block;overflow:hidden;vertical-align:top;color:#c4b5fd">R</span>
+        <div id="s1barre" class="abs" style="height:16px;border-radius:8px;background:#e879f9;top:118px"></div>
+      </div>
+    </div>
+    <div class="abs center" id="s1t1" style="top:630px;font-size:64px;font-weight:800;letter-spacing:-.02em">Le CSARR laisse place au CSAR</div>
+    <div class="abs center" id="s1t2" style="top:730px;font-size:38px;color:#ddd6fe;font-weight:500">146 actes de réadaptation · une nouvelle logique de codage</div>
+    <div class="abs center fl" id="s1t3" style="top:840px;justify-content:center;gap:20px;font-size:40px;font-weight:700;color:#fff">
+      <svg width="58" height="58" viewBox="0 0 64 64" id="logoS1"></svg> PRECONIA vous accompagne dans la transition
+    </div>
+  </div>
+
+  <!-- 2 · ANATOMIE D'UN CODE -->
+  <div class="scene" id="s2">
+    <div class="abs center kicker" id="s2k" style="top:170px">Lire un code CSAR</div>
+    <div class="abs center titre" id="s2t" style="top:225px">Un code, trois informations</div>
+    <div class="abs mono" id="s2code" style="top:360px;left:0;right:0;height:240px;font-size:230px;font-weight:800">
+      <span class="abs" id="s2a" style="color:#c4b5fd">07</span>
+      <span class="abs" id="s2b" style="color:#f0abfc">S</span>
+      <span class="abs" id="s2c" style="color:#ede9fe">07</span>
+    </div>
+    <div class="abs" id="s2l1" style="left:180px;top:650px;width:500px;text-align:center">
+      <div style="font-family:Mono;font-size:26px;color:#c4b5fd;font-weight:700;letter-spacing:.12em">CHAPITRE</div>
+      <div style="font-size:34px;font-weight:600;margin-top:10px;line-height:1.2">Fonctions de l’appareil locomoteur et liées au mouvement</div>
+    </div>
+    <div class="abs" id="s2l2" style="left:710px;top:650px;width:500px;text-align:center">
+      <div style="font-family:Mono;font-size:26px;color:#f0abfc;font-weight:700;letter-spacing:.12em">OBJECTIF</div>
+      <div style="font-size:34px;font-weight:600;margin-top:10px;line-height:1.2">S = Séance</div>
+      <div style="font-size:26px;color:#ddd6fe;margin-top:8px">E évaluation · M mise à disposition · P dossier</div>
+    </div>
+    <div class="abs" id="s2l3" style="left:1240px;top:650px;width:500px;text-align:center">
+      <div style="font-family:Mono;font-size:26px;color:#ede9fe;font-weight:700;letter-spacing:.12em">ACTE</div>
+      <div style="font-size:34px;font-weight:600;margin-top:10px;line-height:1.2">Réadaptation des fonctions de la marche</div>
+    </div>
+    <div class="abs center fl" id="s2mods" style="top:905px;justify-content:center;gap:22px;font-size:30px">
+      <span style="color:#ddd6fe;font-weight:600">+ modulateurs</span>
+      <span class="chip" id="s2m1" style="padding:10px 20px;background:rgba(196,181,253,.16);border:1.5px solid rgba(196,181,253,.5)">Temps T0–T4</span>
+      <span class="chip" id="s2m2" style="padding:10px 20px;background:rgba(196,181,253,.16);border:1.5px solid rgba(196,181,253,.5)">Lieu L1–L3</span>
+      <span class="chip" id="s2m3" style="padding:10px 20px;background:rgba(196,181,253,.16);border:1.5px solid rgba(196,181,253,.5)">Technicité QM… QC</span>
+      <span id="s2m4" style="color:#ddd6fe;font-weight:600">+ intervenant et modalités</span>
+    </div>
+  </div>
+
+  <!-- 3 · RECHERCHER -->
+  <div class="scene" id="s3">
+    <div class="abs" id="s3txt" style="left:120px;top:250px;width:680px">
+      <div class="kicker">1 · Rechercher</div>
+      <div class="titre" style="margin-top:18px">Cherchez comme vous parlez</div>
+      <div id="s3b1" class="fl" style="margin-top:56px;gap:18px;font-size:38px;font-weight:600"><span class="puce"></span>Les mots du terrain</div>
+      <div id="s3b2" class="fl" style="margin-top:26px;gap:18px;font-size:38px;font-weight:600"><span class="puce"></span>Les fautes de frappe</div>
+      <div id="s3b3" class="fl" style="margin-top:26px;gap:18px;font-size:38px;font-weight:600"><span class="puce"></span>Les anciens codes CSARR</div>
+    </div>
+    <div class="abs carte" id="s3app" style="left:880px;top:160px;width:920px;height:780px;overflow:hidden">
+      <div style="background:linear-gradient(120deg,#4c1d95,#6d28d9);padding:34px 40px;color:#fff">
+        <div style="font-size:36px;font-weight:800">Rechercher un acte CSAR</div>
+        <div style="font-size:22px;color:#ddd6fe;margin-top:6px">CSAR — version n°1 2026 (ATIH)</div>
+      </div>
+      <div style="padding:30px 40px 0">
+        <div class="fl" style="height:84px;border-radius:18px;border:2.5px solid #a78bfa;background:#faf5ff;padding:0 26px;gap:18px">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span id="s3saisie" style="font-size:36px;font-weight:600;color:#1f1633"></span><span id="s3caret" style="width:3px;height:42px;background:#7c3aed;margin-left:-14px"></span>
+        </div>
+        <div class="fl" style="justify-content:space-between;margin-top:26px;height:44px">
+          <span style="font-size:24px;font-weight:700;color:#5b5470">Résultats</span>
+          <span class="fl" style="gap:12px"><span id="s3badge" class="fl" style="gap:8px;font-size:22px;font-weight:700;padding:6px 16px;border-radius:999px;background:#fdf4ff;color:#a21caf;border:1.5px solid #f0abfc"></span><span id="s3nb" style="font-size:24px;font-weight:700;padding:6px 18px;border-radius:999px;background:#ede9fe;color:#5b21b6"></span></span>
+        </div>
+        <div id="s3res" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 · TRANSCODER -->
+  <div class="scene" id="s4">
+    <div class="abs center kicker" id="s4k" style="top:160px">2 · Transcoder</div>
+    <div class="abs center titre" id="s4t" style="top:215px">Vos codes CSARR, traduits en CSAR</div>
+    <div class="abs" id="s4rows" style="left:150px;top:330px;width:1620px"></div>
+    <div class="abs center" id="s4cpt" style="top:892px;font-size:38px;font-weight:600;color:#ddd6fe"><span id="s4n" class="mono" style="font-size:64px;font-weight:800;color:#fff">0</span>&nbsp; anciens codes CSARR reconnus, tous avec leur équivalent CSAR</div>
+  </div>
+
+  <!-- 5 · COMPOSER -->
+  <div class="scene" id="s5">
+    <div class="abs" id="s5txt" style="left:120px;top:250px;width:640px">
+      <div class="kicker">3 · Composer</div>
+      <div class="titre" style="margin-top:18px">Le codage complet, sans erreur</div>
+      <div id="s5cap" style="margin-top:44px;font-size:36px;line-height:1.35;color:#ddd6fe;font-weight:500">Seules les combinaisons autorisées par le guide ATIH sont proposées.</div>
+    </div>
+    <div class="abs carte" id="s5card" style="left:840px;top:150px;width:960px;height:800px;padding:44px 48px">
+      <div class="fl" style="gap:20px"><span class="code" style="font-size:40px">07S07</span><span style="font-size:32px;font-weight:800;line-height:1.15">Séance de réadaptation des fonctions de la marche</span></div>
+      <div style="height:2px;background:#ede9fe;margin:32px 0"></div>
+      <div style="font-size:24px;font-weight:700;color:#5b5470;letter-spacing:.06em">LIEU</div>
+      <div class="fl" style="gap:16px;margin-top:12px"><span class="chip s5chip" id="s5L1">L1</span><span class="chip s5chip" id="s5L3">L3</span></div>
+      <div style="font-size:24px;font-weight:700;color:#5b5470;letter-spacing:.06em;margin-top:30px">TECHNICITÉ</div>
+      <div class="fl" style="gap:16px;margin-top:12px;position:relative"><span class="chip s5chip" id="s5QM">QM</span><span class="chip s5chip" id="s5QF">QF</span>
+        <div id="s5tip" class="abs" style="left:250px;top:-2px;width:600px;padding:12px 20px;border-radius:16px;background:#2e1065;color:#fff;font-size:23px;line-height:1.3;font-weight:600">QF : plateau technique de rééducation intensive des membres inférieurs</div>
+      </div>
+      <div class="fl" style="gap:18px;margin-top:34px"><span id="s5tog" style="position:relative;width:76px;height:42px;border-radius:21px;background:#ddd6fe"><span id="s5knob" style="position:absolute;top:5px;left:5px;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)"></span></span><span style="font-size:28px;font-weight:600">Modalité pluriprofessionnelle</span></div>
+      <div id="s5recap" style="margin-top:34px;border-radius:18px;background:#faf5ff;border:2px solid #ddd6fe;padding:22px 26px;font-family:Mono;font-size:22px;line-height:1.5;color:#2e1065;min-height:146px"></div>
+      <div class="fl" style="justify-content:flex-end;margin-top:22px"><span id="s5copier" class="fl" style="gap:10px;padding:14px 30px;border-radius:14px;background:#5b21b6;color:#fff;font-size:28px;font-weight:800"></span></div>
+    </div>
+  </div>
+
+  <!-- 6 · ATOUTS -->
+  <div class="scene" id="s6">
+    <div class="abs center titre" id="s6t" style="top:150px">Pensé pour le terrain</div>
+    <div class="abs" id="s6grid" style="left:210px;top:320px;width:1500px;display:grid;grid-template-columns:1fr 1fr;gap:36px"></div>
+  </div>
+
+  <!-- 7 · OUTRO -->
+  <div class="scene" id="s7">
+    <div class="abs center" id="s7logo" style="top:170px"><svg width="170" height="170" viewBox="0 0 64 64" id="logoBig"></svg></div>
+    <div class="abs center" id="s7marque" style="top:380px;font-size:72px;font-weight:800;letter-spacing:-.02em">PRECON<span style="color:#c4b5fd">IA</span> <span style="color:#e879f9">Aide au codage CSAR</span></div>
+    <div class="abs center" id="s7slogan" style="top:490px;font-size:56px;font-weight:700">Prêts pour le 1er janvier 2027</div>
+    <div class="abs center" id="s7url" style="top:620px"><span class="mono" style="display:inline-block;padding:22px 44px;border-radius:22px;background:#fff;color:#4c1d95;font-size:52px;font-weight:800;box-shadow:0 30px 70px -20px rgba(232,121,249,.55)">preconia.fr/aide-codage-csar</span></div>
+    <div class="abs center" id="s7sign" style="top:800px;font-size:30px;color:#ddd6fe;font-weight:500">Gratuit · sans inscription · conçu par le Dr Thomas Bredel, médecin MPR</div>
+    <div class="abs center" id="s7src" style="top:852px;font-size:24px;color:#a78bfa;font-weight:500">D’après le guide ATIH du CSAR, version n°1 2026 · outil d’aide, non opposable</div>
+  </div>
+
+  <svg class="curseur" id="curseur" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.3 3.9 7.4-3 1.6-3.9-7.5L4 19z" fill="#fff" stroke="#1f1633" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div class="halo" id="halo"></div>
+  <div class="barre" id="barre"></div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ données (réelles) */
+const RECHERCHES = {
+  terrain: [["05E01", "Evaluation des fonctions de la déglutition"], ["05S01", "Séance de réadaptation des fonctions de la déglutition"], ["05E02", "Evaluation des fonctions de l'oralité alimentaire"]],
+  csarr: [["07S07", "Séance de réadaptation des fonctions de la marche", "ex-NKR+010 · Séance individuelle de rééducation et/ou réadaptation à la marche"]],
+};
+const TRANSCO = [
+  ["NKR+010", "Séance individuelle de rééducation et/ou réadaptation à la marche", "07S07", "Séance de réadaptation des fonctions de la marche"],
+  ["CER+223", "Séance de rééducation des fonctions de l'équilibre", "07S10", "Séance de réadaptation des fonctions de l'équilibre et de la posture"],
+  ["GLJ+050", "Séance de désencombrement instrumental des bronches", "04S08", "Séance de désencombrement des bronches et des voies aériennes supérieures"],
+];
+const ATOUTS = [
+  ["146", "fiches détaillées", "définition, fonction CIF, exclusions, règles de codage"],
+  ["512", "codes CSARR transcodés", "chaque ancien code renvoie à son équivalent CSAR"],
+  ["0 €", "gratuit, sans inscription", "sur ordinateur comme sur mobile"],
+  ["0", "donnée patient enregistrée", "rien n’est conservé, rien n’est transmis"],
+];
+const DUREE = 75;
+
+/* ------------------------------------------------------------------ outils */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (p) => 1 - Math.pow(1 - p, 3); // ease-out cubique
+const eio = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const back = (p) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const lerp = (a, b, p) => a + (b - a) * p;
+function show(el, p, dy = 40, scale = 0) {
+  el.style.opacity = p;
+  el.style.transform = `translateY(${(1 - p) * dy}px)` + (scale ? ` scale(${1 - (1 - p) * scale})` : "");
+}
+/** Fenêtre d'une scène : entrée [a, a+0.6], sortie [b-0.5, b]. */
+function scene(el, t, a, b) {
+  const on = t >= a - 0.01 && t <= b + 0.01;
+  el.style.display = on ? "block" : "none";
+  if (!on) return false;
+  const out = seg(t, b - 0.5, b);
+  el.style.opacity = 1 - eio(out);
+  el.style.transform = `translateY(${-eio(out) * 30}px)`;
+  return true;
+}
+function taper(texte, p) { return texte.slice(0, Math.round(texte.length * clamp(p))); }
+
+/* ------------------------------------------------------------------ logo */
+function logo(svg, g0 = "#6D28D9", g1 = "#2E1065") {
+  const id = "g" + Math.random().toString(36).slice(2);
+  const spokes = [0, 90, 135, 180, 225, 270, 315].map((d) => `<line x1="32" y1="32" x2="32" y2="14" stroke-width="2.1" transform="rotate(${d} 32 32)"/>`).join("");
+  svg.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g0}"/><stop offset="1" stop-color="${g1}"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#${id})" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+  <g stroke="#F3E8FF" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="20" stroke-width="3.4"/><circle cx="32" cy="32" r="13.5" stroke-width="1.6" opacity="0.45"/>${spokes}</g>
+  <g transform="rotate(45 32 32)"><line x1="32" y1="32" x2="32" y2="13" stroke="#E879F9" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="11.5" r="3.4" fill="#E879F9"/></g>
+  <circle cx="32" cy="32" r="3.2" fill="#F3E8FF"/>`;
+}
+logo($("logoMini")); logo($("logoS1")); logo($("logoBig"));
+
+/* ------------------------------------------------------------------ construction des listes */
+document.querySelectorAll(".puce").forEach((p) => { p.style.cssText = "width:22px;height:22px;border-radius:50%;flex:none;border:3px solid #c4b5fd"; });
+function ligneResultat(code, label, sous) {
+  const d = document.createElement("div");
+  d.style.cssText = "display:flex;gap:20px;align-items:flex-start;padding:20px 22px;border-radius:18px;border:2px solid #ede9fe;margin-bottom:14px;background:#fff";
+  d.innerHTML = `<span class="code" style="font-size:28px;flex:none">${code}</span><div><div style="font-size:28px;font-weight:700;line-height:1.25">${label}</div>${sous ? `<div class="mono" style="margin-top:8px;font-size:21px;color:#6d28d9;background:#faf5ff;border-radius:8px;padding:6px 10px">${sous}</div>` : ""}</div>`;
+  return d;
+}
+const RES = {
+  terrain: RECHERCHES.terrain.map(([c, l]) => ligneResultat(c, l)),
+  faute: RECHERCHES.terrain.map(([c, l]) => ligneResultat(c, l)),
+  csarr: RECHERCHES.csarr.map(([c, l, s]) => ligneResultat(c, l, s)),
+};
+const rows = TRANSCO.map(([a, al, b, bl]) => {
+  const r = document.createElement("div");
+  r.style.cssText = "position:relative;height:152px;margin-bottom:22px";
+  r.innerHTML = `
+    <div class="abs ancien" style="left:0;top:10px;width:620px;padding:22px 28px;border-radius:22px;background:rgba(255,255,255,.08);border:1.5px solid rgba(196,181,253,.35)">
+      <div class="mono" style="font-size:36px;font-weight:800;color:#ddd6fe;text-decoration:line-through;text-decoration-color:rgba(232,121,249,.8)">${a}</div>
+      <div style="font-size:23px;color:#c4b5fd;margin-top:6px;line-height:1.25">${al}</div></div>
+    <svg class="abs fleche" style="left:650px;top:52px" width="300" height="50" viewBox="0 0 300 50"><path d="M5 25 H270" stroke="#e879f9" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="270" /><path class="pointe" d="M262 10 L290 25 L262 40" stroke="#e879f9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <div class="abs nouveau carte" style="left:980px;top:0;width:640px;padding:18px 26px">
+      <div class="fl" style="gap:16px"><span class="code" style="font-size:36px">${b}</span><span style="font-size:20px;font-weight:700;color:#a21caf;background:#fdf4ff;border-radius:999px;padding:4px 14px">CSAR</span></div>
+      <div style="font-size:25px;font-weight:700;margin-top:10px;line-height:1.25">${bl}</div></div>`;
+  $("s4rows").appendChild(r);
+  return r;
+});
+const tuiles = ATOUTS.map(([n, t, d]) => {
+  const e = document.createElement("div");
+  e.style.cssText = "padding:40px 44px;border-radius:30px;background:rgba(255,255,255,.07);border:1.5px solid rgba(196,181,253,.3);display:flex;gap:34px;align-items:center";
+  e.innerHTML = `<div class="mono" style="font-size:92px;font-weight:800;color:#f0abfc;min-width:210px;text-align:center">${n}</div><div><div style="font-size:42px;font-weight:800;line-height:1.1">${t}</div><div style="font-size:28px;color:#ddd6fe;margin-top:12px;line-height:1.3">${d}</div></div>`;
+  $("s6grid").appendChild(e);
+  return e;
+});
+document.querySelectorAll(".s5chip").forEach((c) => { c.style.cssText += ";font-size:32px;padding:12px 26px;border:2.5px solid #c4b5fd;color:#5b21b6;background:#fff"; });
+
+/* ------------------------------------------------------------------ curseur (positions dans la scène) */
+const CHEMIN = [ // t, x, y (coordonnées de la pointe)
+  [48.2, 1900, 1000], [49.4, 1104, 552], [52.4, 1104, 552], [53.1, 896, 650], [55.0, 896, 650], [55.9, 1660, 912], [58.8, 1660, 912], [59.6, 1900, 1080],
+];
+const CLICS = [49.7, 53.3, 56.1];
+function curseur(t) {
+  const c = $("curseur"), h = $("halo");
+  if (t < CHEMIN[0][0] || t > CHEMIN[CHEMIN.length - 1][0]) { c.style.opacity = 0; h.style.opacity = 0; return; }
+  let i = 0; while (i < CHEMIN.length - 2 && t > CHEMIN[i + 1][0]) i++;
+  const [ta, xa, ya] = CHEMIN[i], [tb, xb, yb] = CHEMIN[i + 1];
+  const p = eio(seg(t, ta, tb));
+  const x = lerp(xa, xb, p), y = lerp(ya, yb, p);
+  const clic = CLICS.find((k) => t >= k && t < k + 0.45);
+  const s = clic ? 1 - 0.18 * Math.sin(Math.PI * seg(t, clic, clic + 0.2)) : 1;
+  c.style.opacity = 1; c.style.left = x - 6 + "px"; c.style.top = y - 3 + "px"; c.style.transform = `scale(${s})`;
+  if (clic) { const q = seg(t, clic, clic + 0.45); h.style.opacity = 1 - q; h.style.left = x - 45 + "px"; h.style.top = y - 45 + "px"; h.style.transform = `scale(${0.4 + q * 0.9})`; }
+  else h.style.opacity = 0;
+}
+
+/* ------------------------------------------------------------------ rendu d'une image */
+function render(t) {
+  t = clamp(t, 0, DUREE);
+  // fond vivant
+  $("b1").style.transform = `translate(${200 + 160 * Math.sin(t * 0.21)}px, ${80 + 90 * Math.cos(t * 0.17)}px)`;
+  $("b2").style.transform = `translate(${1250 + 170 * Math.cos(t * 0.19)}px, ${520 + 110 * Math.sin(t * 0.23)}px)`;
+  $("b3").style.transform = `translate(${760 + 220 * Math.sin(t * 0.13 + 1)}px, ${-120 + 90 * Math.sin(t * 0.29)}px)`;
+  $("grille").style.transform = `translate(${(t * 6) % 80}px, ${(t * 4) % 80}px)`;
+  $("barre").style.width = (t / DUREE) * 100 + "%";
+  const m = seg(t, 7.2, 7.9) * (1 - seg(t, 67.6, 68.2));
+  $("marque").style.opacity = m * 0.9; $("marque").style.transform = `translateY(${(1 - m) * -20}px)`;
+
+  // 1 · intro
+  if (scene($("s1"), t, 0, 7)) {
+    show($("s1pill"), eo(seg(t, 0.3, 1.0)), 30);
+    const c = eo(seg(t, 0.7, 1.6));
+    $("s1code").style.opacity = c; $("s1code").style.transform = `scale(${0.86 + 0.14 * back(seg(t, 0.7, 1.6))})`;
+    const r = $("s1r"), bar = $("s1barre");
+    const strike = eio(seg(t, 2.0, 2.6)), shrink = eio(seg(t, 2.9, 3.5));
+    r.style.maxWidth = 160 * (1 - shrink) + "px"; r.style.opacity = 1 - shrink * 0.9;
+    const w = r.getBoundingClientRect().width / (window.__scale || 1);
+    bar.style.left = r.offsetLeft - 8 + "px"; bar.style.width = (w + 16) * strike * (1 - shrink) + "px"; bar.style.opacity = 1 - shrink;
+    $("s1code").style.color = shrink > 0.5 ? "#fff" : "#ede9fe";
+    $("s1code").style.textShadow = `0 0 ${60 * eo(seg(t, 3.3, 4.2))}px rgba(232,121,249,${0.7 * eo(seg(t, 3.3, 4.2))})`;
+    show($("s1t1"), eo(seg(t, 3.7, 4.4)));
+    show($("s1t2"), eo(seg(t, 4.2, 4.9)));
+    show($("s1t3"), eo(seg(t, 5.0, 5.7)));
+  }
+
+  // 2 · anatomie
+  if (scene($("s2"), t, 7, 17.5)) {
+    show($("s2k"), eo(seg(t, 7.2, 7.8))); show($("s2t"), eo(seg(t, 7.4, 8.1)));
+    const app = eo(seg(t, 8.0, 8.8)), split = eio(seg(t, 9.4, 10.4));
+    const cx = 960, wA = 280, wB = 140, gap = lerp(0, 330, split);
+    const xs = [cx - wB / 2 - wA - gap * 0.0 - lerp(0, 250, split), cx - wB / 2, cx + wB / 2 + lerp(0, 250, split)];
+    [["s2a", 0], ["s2b", 1], ["s2c", 2]].forEach(([id, k]) => {
+      const el = $(id), p = eo(seg(t, 8.0 + k * 0.12, 8.7 + k * 0.12));
+      el.style.left = xs[k] + "px"; el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * 60}px)`;
+    });
+    $("s2code").style.opacity = app || 0.0001;
+    show($("s2l1"), eo(seg(t, 10.4, 11.1))); show($("s2l2"), eo(seg(t, 10.8, 11.5))); show($("s2l3"), eo(seg(t, 11.2, 11.9)));
+    show($("s2mods"), eo(seg(t, 13.0, 13.6)), 30);
+    ["s2m1", "s2m2", "s2m3", "s2m4"].forEach((id, k) => { const p = back(seg(t, 13.3 + k * 0.3, 13.8 + k * 0.3)); $(id).style.opacity = clamp(p); $(id).style.transform = `scale(${0.6 + 0.4 * p})`; });
+  }
+
+  // 3 · rechercher
+  if (scene($("s3"), t, 17.5, 34)) {
+    show($("s3txt"), eo(seg(t, 17.6, 18.3)), 40);
+    $("s3app").style.opacity = eo(seg(t, 17.9, 18.6)); $("s3app").style.transform = `translateX(${(1 - eo(seg(t, 17.9, 18.6))) * 80}px)`;
+    const phases = [
+      { a: 18.9, b: 20.1, txt: "fausse route", res: RES.terrain, nb: "3 actes", badge: "", puce: "s3b1" },
+      { a: 24.3, b: 25.5, txt: "dégluttition", res: RES.faute, nb: "3 actes", badge: "orthographe corrigée", puce: "s3b2" },
+      { a: 28.6, b: 29.6, txt: "NKR+010", res: RES.csarr, nb: "1 acte", badge: "ancien code CSARR", puce: "s3b3" },
+    ];
+    let ph = phases[0];
+    for (const f of phases) if (t >= f.a - 0.6) ph = f;
+    const effacement = ph !== phases[0] ? seg(t, ph.a - 0.6, ph.a - 0.1) : 1;
+    const precedent = phases[phases.indexOf(ph) - 1];
+    let saisie = taper(ph.txt, seg(t, ph.a, ph.b));
+    if (precedent && t < ph.a) saisie = taper(precedent.txt, 1 - effacement);
+    $("s3saisie").textContent = saisie;
+    $("s3caret").style.opacity = Math.floor(t * 2.2) % 2 ? 0.15 : 1;
+    const resP = t < ph.b + 0.2 ? 0 : 1, liste = $("s3res");
+    const voulu = resP ? ph : null;
+    if (liste.__ph !== voulu) { liste.innerHTML = ""; if (voulu) voulu.res.forEach((n) => liste.appendChild(n)); liste.__ph = voulu; }
+    if (voulu) voulu.res.forEach((n, k) => show(n, eo(seg(t, ph.b + 0.2 + k * 0.18, ph.b + 0.7 + k * 0.18)), 26));
+    $("s3nb").textContent = voulu ? voulu.nb : ""; $("s3nb").style.opacity = voulu ? 1 : 0;
+    const bd = $("s3badge"); bd.textContent = voulu && voulu.badge ? voulu.badge : ""; bd.style.opacity = voulu && voulu.badge ? eo(seg(t, ph.b + 0.6, ph.b + 1.0)) : 0;
+    ["s3b1", "s3b2", "s3b3"].forEach((id, k) => {
+      const actif = id === ph.puce && t >= ph.a - 0.3, vu = t >= phases[k].a - 0.3;
+      const el = $(id); el.style.opacity = vu ? (actif ? 1 : 0.55) : 0.2;
+      el.querySelector(".puce").style.background = actif ? "#e879f9" : vu ? "#c4b5fd" : "transparent";
+      el.querySelector(".puce").style.borderColor = actif ? "#e879f9" : "#c4b5fd";
+    });
+  }
+
+  // 4 · transcoder
+  if (scene($("s4"), t, 34, 46)) {
+    show($("s4k"), eo(seg(t, 34.2, 34.8))); show($("s4t"), eo(seg(t, 34.4, 35.1)));
+    rows.forEach((r, k) => {
+      const t0 = 35.6 + k * 1.5;
+      show(r.querySelector(".ancien"), eo(seg(t, t0, t0 + 0.6)), 0); r.querySelector(".ancien").style.transform = `translateX(${(1 - eo(seg(t, t0, t0 + 0.6))) * -60}px)`;
+      const f = eio(seg(t, t0 + 0.5, t0 + 1.1)); const ligne = r.querySelector(".fleche path");
+      ligne.style.strokeDashoffset = 270 * (1 - f); r.querySelector(".pointe").style.opacity = f > 0.9 ? 1 : 0;
+      const n = r.querySelector(".nouveau"), p = back(seg(t, t0 + 1.0, t0 + 1.6));
+      n.style.opacity = clamp(p * 1.5); n.style.transform = `scale(${0.85 + 0.15 * p})`;
+    });
+    show($("s4cpt"), eo(seg(t, 40.6, 41.2)), 30);
+    $("s4n").textContent = Math.round(512 * eio(seg(t, 40.8, 42.8)));
+  }
+
+  // 5 · composer
+  if (scene($("s5"), t, 46, 61)) {
+    show($("s5txt"), eo(seg(t, 46.1, 46.8)));
+    $("s5card").style.opacity = eo(seg(t, 46.4, 47.1)); $("s5card").style.transform = `translateY(${(1 - eo(seg(t, 46.4, 47.1))) * 60}px)`;
+    const qf = t >= 49.8, pluri = t >= 53.4;
+    const sel = (el, on) => { el.style.background = on ? "#5b21b6" : "#fff"; el.style.color = on ? "#fff" : "#5b21b6"; el.style.borderColor = on ? "#5b21b6" : "#c4b5fd"; };
+    sel($("s5QF"), qf); sel($("s5QM"), false); sel($("s5L1"), false); sel($("s5L3"), false);
+    const tip = eo(seg(t, 50.0, 50.4)) * (1 - seg(t, 52.4, 52.8)); $("s5tip").style.opacity = tip; $("s5tip").style.transform = `translateY(${(1 - tip) * 12}px)`;
+    const k = eio(seg(t, 53.4, 53.7)); $("s5tog").style.background = k > 0.5 ? "#7c3aed" : "#ddd6fe"; $("s5knob").style.left = 5 + 34 * k + "px";
+    const recap = "07S07 — Séance de réadaptation des fonctions de la marche · Modulateurs : QF · Modalité collective : 0 · Modalité pluriprofessionnelle : " + (pluri ? "1" : "0");
+    $("s5recap").textContent = t < 50 ? "07S07 — Séance de réadaptation des fonctions de la marche · Modalité collective : 0 · Modalité pluriprofessionnelle : 0" : recap;
+    $("s5recap").style.borderColor = t >= 50 && t < 50.8 ? "#e879f9" : t >= 53.4 && t < 54.2 ? "#e879f9" : "#ddd6fe";
+    const copie = t >= 56.15;
+    $("s5copier").innerHTML = copie ? '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Copié' : "Copier";
+    $("s5copier").style.background = copie ? "#16a34a" : "#5b21b6";
+    show($("s5cap"), eo(seg(t, 56.8, 57.5)), 24);
+  }
+  curseur(t);
+
+  // 6 · atouts
+  if (scene($("s6"), t, 61, 68)) {
+    show($("s6t"), eo(seg(t, 61.1, 61.7)));
+    tuiles.forEach((e, k) => { const p = back(seg(t, 61.6 + k * 0.35, 62.3 + k * 0.35)); e.style.opacity = clamp(p * 1.4); e.style.transform = `translateY(${(1 - clamp(p)) * 50}px) scale(${0.92 + 0.08 * p})`; });
+  }
+
+  // 7 · outro
+  if (scene($("s7"), t, 68, DUREE + 1)) {
+    const l = back(seg(t, 68.2, 69.1)); $("s7logo").style.opacity = clamp(l); $("s7logo").style.transform = `scale(${0.6 + 0.4 * l}) rotate(${(1 - clamp(l)) * -40}deg)`;
+    show($("s7marque"), eo(seg(t, 68.7, 69.4))); show($("s7slogan"), eo(seg(t, 69.3, 70.0)));
+    const u = back(seg(t, 70.0, 70.8)); $("s7url").style.opacity = clamp(u); $("s7url").style.transform = `scale(${0.8 + 0.2 * u})`;
+    show($("s7sign"), eo(seg(t, 70.9, 71.6)), 20); show($("s7src"), eo(seg(t, 71.2, 71.9)), 20);
+  }
+}
+
+/* ------------------------------------------------------------------ mise à l'échelle et lecture */
+function ajuster() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  window.__scale = s;
+  const st = $("stage");
+  st.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+window.render = render;
+window.DUREE = DUREE;
+const params = new URLSearchParams(location.search);
+if (params.has("capture")) { window.__scale = 1; }
+else {
+  addEventListener("resize", ajuster); ajuster();
+  if (params.has("t")) render(parseFloat(params.get("t")));
+  else { const t0 = performance.now(); const boucle = () => { render(((performance.now() - t0) / 1000) % (DUREE + 1)); requestAnimationFrame(boucle); }; boucle(); }
+}
+</script>
+</body>
+</html>
