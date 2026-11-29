@@ -132,6 +132,17 @@ export function SiteHeader({ className = "" }: { className?: string }) {
                     Prescripteurs, parcours d&apos;évaluation et d&apos;essais, fiche de préconisation
                   </span>
                 </Link>
+                <Link
+                  href="/prescription-fauteuil-roulant#documents"
+                  className="block px-4 py-2.5 transition-colors hover:bg-petrol-tint/40"
+                >
+                  <span className="block text-[13px] font-semibold text-ink">
+                    Documents officiels à remplir
+                  </span>
+                  <span className="block text-[11px] text-ink-soft">
+                    Fiche d&apos;évaluation, fiche de préconisation, certificat d&apos;essai
+                  </span>
+                </Link>
               </div>
             </div>
           </div>

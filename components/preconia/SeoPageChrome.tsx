@@ -29,13 +29,21 @@ export function SeoTopBar() {
   );
 }
 
-export function Breadcrumb({ current }: { current: string }) {
+export function Breadcrumb({ current, parent }: { current: string; parent?: { href: string; label: string } }) {
   return (
     <nav aria-label="Fil d'Ariane" className="mb-4 text-[12px] text-ink-soft">
       <Link href="/preconia" className="underline-offset-2 hover:text-petrol-deep hover:underline">
         Accueil
       </Link>
       <span className="mx-1.5 text-ink-soft/50">/</span>
+      {parent && (
+        <>
+          <Link href={parent.href} className="underline-offset-2 hover:text-petrol-deep hover:underline">
+            {parent.label}
+          </Link>
+          <span className="mx-1.5 text-ink-soft/50">/</span>
+        </>
+      )}
       <span className="text-ink">{current}</span>
     </nav>
   );
@@ -65,18 +73,33 @@ export function RelatedLinks({
   );
 }
 
-/** JSON-LD BreadcrumbList + MedicalWebPage pour une page de destination. */
+/** JSON-LD BreadcrumbList + MedicalWebPage pour une page de destination ; en option : page
+    parente du fil d'Ariane, auteur et date de mise à jour (signaux d'expertise sur un sujet
+    médical), FAQ visible doublée en FAQPage (les deux doivent rester synchronisées). */
 export function seoPageJsonLd({
   url,
   name,
   description,
   breadcrumb,
+  parent,
+  author,
+  dateModified,
+  faq,
 }: {
   url: string;
   name: string;
   description: string;
   breadcrumb: string;
+  parent?: { name: string; url: string };
+  author?: Record<string, unknown>;
+  dateModified?: string;
+  faq?: { q: string; a: string }[];
 }) {
+  const crumbs = [
+    { name: "Accueil", url: "https://preconia.fr/preconia" },
+    ...(parent ? [parent] : []),
+    { name: breadcrumb, url },
+  ];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -89,21 +112,60 @@ export function seoPageJsonLd({
         isPartOf: { "@type": "WebSite", name: "PRECONIA", url: "https://preconia.fr" },
         about: { "@type": "MedicalIndication" },
         audience: { "@type": "MedicalAudience", audienceType: "Professionnels de santé" },
+        ...(author ? { author, reviewedBy: author } : {}),
+        ...(dateModified ? { dateModified, lastReviewed: dateModified } : {}),
       },
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Accueil",
-            item: "https://preconia.fr/preconia",
-          },
-          { "@type": "ListItem", position: 2, name: breadcrumb, item: url },
-        ],
+        itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
       },
+      ...(faq?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: faq.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
+}
+
+/** Ligne d'auteur et de mise à jour, en tête des guides VPH. */
+export function AuteurDate({ nom, qualite, date }: { nom: string; qualite: string; date: string }) {
+  return (
+    <p className="mt-3 text-[12.5px] leading-relaxed text-ink-soft">
+      Rédigé par <b className="text-ink">{nom}</b>, {qualite.charAt(0).toLowerCase() + qualite.slice(1)}
+      <span className="mx-1.5 text-ink-soft/50">·</span>
+      mis à jour le {date}
+    </p>
+  );
+}
+
+/** FAQ visible (repliable) d'une page de destination VPH. */
+export function FaqVph({ faq, titre = "Questions fréquentes" }: { faq: { q: string; a: string }[]; titre?: string }) {
+  return (
+    <Carte>
+      <h2 className="text-lg font-semibold tracking-tight">{titre}</h2>
+      <div className="mt-2 divide-y divide-line-soft">
+        {faq.map((f) => (
+          <details key={f.q} className="group py-2.5" open>
+            <summary className="cursor-pointer list-none text-sm font-semibold text-ink transition-colors hover:text-petrol-deep">
+              <span className="mr-1.5 inline-block text-petrol transition-transform group-open:rotate-90">›</span>
+              {f.q}
+            </summary>
+            <p className="mt-1.5 pl-4 text-justify text-sm leading-relaxed text-ink-soft hyphens-auto" lang="fr">
+              {f.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </Carte>
+  );
 }
 
 /** Carte de contenu (panneau en verre à liseré) — cohérente avec le reste du site. */

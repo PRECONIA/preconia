@@ -150,6 +150,11 @@ export default function CodeLppPage() {
               desc: "Les actes cliniques et les lettres clés : recherche en texte intégral des 154 articles.",
             },
             {
+              href: "/prescription-fauteuil-roulant",
+              title: "Prescription d'un fauteuil roulant",
+              desc: "Les VPH de la LPP : qui prescrit selon la catégorie, parcours d'essais, accord préalable et documents officiels à remplir.",
+            },
+            {
               href: "/aide-codage",
               title: "Aide au codage — le moteur complet",
               desc: "Les quatre nomenclatures réunies dans une seule recherche instantanée.",

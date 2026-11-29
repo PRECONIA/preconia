@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { LienPrescriptionVph } from "@/components/preconia/LienPrescriptionVph";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/components/preconia/CodageSeoChrome";
 import { codeDepuisSlugCim, getCim10, parentCim, slugCim, type CodeCim } from "@/lib/codesData";
@@ -175,6 +176,8 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
             </p>
           </div>
         </div>
+
+        {/fauteuil roulant/i.test(c.label) && c.code.startsWith("Z") && <LienPrescriptionVph theme="navy" />}
 
         {enfants.length > 0 && (
           <CarteNavy>

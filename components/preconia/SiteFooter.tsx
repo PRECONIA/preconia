@@ -52,6 +52,10 @@ export function SiteFooter() {
               label: "Fiche de préconisation (à remplir)",
             },
             {
+              href: "/docs/Certificat-essai-conditions-reelles-VPH.pdf",
+              label: "Certificat de validation d'essai (à remplir)",
+            },
+            {
               href: "https://mobile.cerahtec.fr/doc/lppr_nn.pdf",
               label: "Liste CERAH des VPH inscrits",
             },

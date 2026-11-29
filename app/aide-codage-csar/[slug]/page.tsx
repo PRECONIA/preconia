@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { LienPrescriptionVph } from "@/components/preconia/LienPrescriptionVph";
 import { notFound } from "next/navigation";
 import { CsarActBody } from "@/components/csar/CsarActBody";
 import {
@@ -130,6 +131,8 @@ export default async function CsarActePage({ params }: { params: Promise<{ slug:
             </div>
           </div>
         </div>
+
+        {/fauteuil roulant/i.test(a.label) && <LienPrescriptionVph theme="violet" />}
 
         <CarteCsar>
           <h2 className="text-[15px] font-semibold text-[#2e1065]">
