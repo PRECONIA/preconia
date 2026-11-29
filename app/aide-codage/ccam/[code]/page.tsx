@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/components/preconia/CodageSeoChrome";
 import { getCcam, REGROUPEMENTS, slugCcam, type ActeCcam } from "@/lib/codesData";
+import { termesCourants } from "@/lib/thesaurusMedical";
 
 /* Une page par acte CCAM (8 261) : générée à la première visite puis mise en cache (aucune page
    au build). Contenu officiel (libellé, tarifs, accord préalable, regroupement, chapitre) et
@@ -22,7 +23,8 @@ function trouve(slug: string): ActeCcam | undefined {
 
 function resume(a: ActeCcam): string {
   const tarif = a.npc ? "non pris en charge" : a.t1 != null ? `tarif secteur 1 ${eur(a.t1)}` : "tarif non communiqué";
-  return `Code CCAM ${a.code} : ${a.label}. ${tarif[0].toUpperCase() + tarif.slice(1)}${a.ap ? ", accord préalable requis" : ""}. Chapitre, regroupement et actes voisins.`;
+  const t = termesCourants(a.label, 4);
+  return `Code CCAM ${a.code} : ${a.label}. ${tarif[0].toUpperCase() + tarif.slice(1)}${a.ap ? ", accord préalable requis" : ""}.${t.length ? ` Aussi recherché : ${t.join(", ")}.` : ""} Chapitre, regroupement et actes voisins.`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
     title: { absolute: title },
     description,
     alternates: { canonical: `/aide-codage/ccam/${slugCcam(a.code)}` },
+    keywords: [a.code, `code CCAM ${a.code}`, ...termesCourants(a.label)],
     openGraph: { title, description, url: `https://preconia.fr/aide-codage/ccam/${slugCcam(a.code)}`, siteName: "PRECONIA", type: "article", locale: "fr_FR" },
   };
 }
@@ -51,6 +54,7 @@ export default async function ActeCcamPage({ params }: { params: Promise<{ code:
   const memes = (n: number) => base.actes.filter((x) => x.code !== a.code && x.code.startsWith(a.code.slice(0, n)));
   const voisins = (memes(4).length ? memes(4) : memes(3)).slice(0, 16);
   const url = `https://preconia.fr/aide-codage/ccam/${slugCcam(a.code)}`;
+  const termes = termesCourants(a.label);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -129,6 +133,18 @@ export default async function ActeCcamPage({ params }: { params: Promise<{ code:
               </div>
             </dl>
 
+            {termes.length > 0 && (
+              <div className="mt-5">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1d4e7c]">Termes courants et synonymes</h2>
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {termes.map((t) => (
+                    <li key={t} className="rounded-full border border-[#38bdf8]/40 bg-[#e0f2fe]/60 px-3 py-1 text-[13px] text-[#0c2740]">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <p className="mt-5 text-[14px] leading-relaxed text-ink">
               Chapitre {a.chap + 1} de la CCAM :{" "}
               <Link href={`/aide-codage/ccam/chapitre/${a.chap + 1}`} className="font-semibold text-[#1d4e7c] underline underline-offset-2">

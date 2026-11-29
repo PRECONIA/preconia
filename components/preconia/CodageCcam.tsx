@@ -8,6 +8,7 @@
    via useDeferredValue ; rendu plafonné aux meilleurs résultats. Clic = copie du code. */
 
 import Link from "next/link";
+import { termesCourants } from "@/lib/thesaurusMedical";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { normIndex, loadAliasMap, expandQuery, type AliasMap } from "@/components/preconia/codageAliases";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
@@ -119,7 +120,8 @@ export function CodageCcam() {
             regr: a[5],
             chap: data.chapters[a[6]] ?? "",
             npc: a[7],
-            norm: normIndex(code + " " + label),
+            // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
+            norm: normIndex(code + " " + label + " " + termesCourants(label).join(" ")),
           };
         });
         setIndex(acts);

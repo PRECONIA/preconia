@@ -7,6 +7,7 @@
    chapitre et, pour les sous-codes, sa catégorie parente (3 caractères). Clic = copie. */
 
 import Link from "next/link";
+import { termesCourants } from "@/lib/thesaurusMedical";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { normIndex, loadAliasMap, expandQuery, type AliasMap } from "@/components/preconia/codageAliases";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
@@ -109,7 +110,8 @@ export function CodageCim10() {
             level,
             chap: data.chapters[a[3]] ?? "",
             parent: level >= 4 ? labelOf.get(code.slice(0, 3)) ?? null : null,
-            norm: normIndex(code + " " + a[1]),
+            // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
+            norm: normIndex(code + " " + a[1] + " " + termesCourants(a[1]).join(" ")),
           };
         });
         setIndex(items);

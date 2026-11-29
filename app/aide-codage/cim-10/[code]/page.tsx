@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/components/preconia/CodageSeoChrome";
 import { codeDepuisSlugCim, getCim10, parentCim, slugCim, type CodeCim } from "@/lib/codesData";
+import { termesCourants } from "@/lib/thesaurusMedical";
 
 /* Une page par code CIM-10-FR (11 105) : générée à la première visite puis mise en cache.
    Libellé officiel ATIH et position dans la hiérarchie (chapitre, catégorie, sous-codes,
@@ -33,11 +34,13 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   const base = getCim10();
   const lib = c.label.length > 75 ? c.label.slice(0, 73).trimEnd() + "…" : c.label;
   const title = `${c.code} : ${lib} — code CIM-10`;
-  const description = `Code CIM-10 ${c.code} : ${c.label}. ${NIVEAU[c.niveau]}, ${chapCourt(base.chapitres[c.chap])} (${chapLib(base.chapitres[c.chap])}). Codes voisins et sous-codes, ${base.version}.`.slice(0, 300);
+  const t = termesCourants(c.label, 4);
+  const description = `Code CIM-10 ${c.code} : ${c.label}.${t.length ? ` Aussi recherché : ${t.join(", ")}.` : ""} ${NIVEAU[c.niveau]}, ${chapCourt(base.chapitres[c.chap])} (${chapLib(base.chapitres[c.chap])}). Codes voisins et sous-codes, ${base.version}.`.slice(0, 300);
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: `/aide-codage/cim-10/${slugCim(c.code)}` },
+    keywords: [c.code, `code CIM-10 ${c.code}`, `CIM 10 ${c.code}`, ...termesCourants(c.label)],
     openGraph: { title, description, url: `https://preconia.fr/aide-codage/cim-10/${slugCim(c.code)}`, siteName: "PRECONIA", type: "article", locale: "fr_FR" },
   };
 }
@@ -77,6 +80,7 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
   const iCat = cats.findIndex((x) => x.code === c.code);
   const voisinsCat = c.niveau === 3 ? cats.slice(Math.max(0, iCat - 4), iCat + 5).filter((x) => x.code !== c.code) : [];
   const url = `https://preconia.fr/aide-codage/cim-10/${slugCim(c.code)}`;
+  const termes = termesCourants(c.label);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -153,6 +157,18 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
                 </div>
               )}
             </dl>
+            {termes.length > 0 && (
+              <div className="mt-5">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1d4e7c]">Termes courants et synonymes</h2>
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {termes.map((t) => (
+                    <li key={t} className="rounded-full border border-[#38bdf8]/40 bg-[#e0f2fe]/60 px-3 py-1 text-[13px] text-[#0c2740]">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <p className="mt-4 text-[13px] leading-relaxed text-ink-soft">
               {base.version}. Les extensions à 5 caractères sont propres à la version française de la
               CIM-10 utilisée pour le PMSI ; vérifiez les règles de codage du guide méthodologique de l&apos;ATIH.
