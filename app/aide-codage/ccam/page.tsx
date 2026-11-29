@@ -12,9 +12,11 @@ import {
 } from "@/components/preconia/CodageSeoChrome";
 
 const URL = "https://preconia.fr/aide-codage/ccam";
-const TITLE = "Code CCAM : trouver un acte technique et son tarif — recherche instantanée";
-const DESCRIPTION =
-  "Recherchez un code CCAM par libellé, code ou terme courant (« infiltration genou » → injection intraarticulaire). 8 261 actes tarifables indexés avec tarif secteur 1, accord préalable et chapitre.";
+/* Numéro de version tiré de la base (« CCAM version 84 » → V84) : les codeurs cherchent la CCAM
+   par version (« ccam v84 »), le titre suit donc chaque mise à jour sans retouche. */
+const V = `V${getCcam().version.match(/\d+/)?.[0] ?? ""}`;
+const TITLE = `Code CCAM ${V} : trouver un acte technique et son tarif — recherche instantanée`;
+const DESCRIPTION = `Base CCAM ${V} en ligne : recherchez un code CCAM par libellé, code ou terme courant (« infiltration genou » → injection intraarticulaire). 8 261 actes tarifables avec tarif secteur 1, accord préalable et chapitre.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -22,6 +24,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/aide-codage/ccam" },
   keywords: [
     "code CCAM",
+    `CCAM ${V}`,
+    "base CCAM",
     "recherche acte CCAM",
     "tarif CCAM",
     "classification commune des actes médicaux",
@@ -58,7 +62,7 @@ export default function CodeCcamPage() {
       <main className="pg-cascade mx-auto max-w-[880px] px-5 pb-16 pt-6">
         <CodageBreadcrumb current="Code CCAM" />
         <h1 className="text-[26px] font-bold leading-[1.15] tracking-tight text-[#0c2740] sm:text-[34px]">
-          Trouver un code CCAM : actes techniques et tarifs
+          Trouver un code CCAM : actes techniques et tarifs ({V})
         </h1>
         <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-ink-soft">
           Le moteur ci-dessous indexe <b className="text-ink">8 261 actes tarifables</b>{" "}de la{" "}

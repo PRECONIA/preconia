@@ -15,6 +15,19 @@ describe("pages par code : CCAM et CIM-10", () => {
     expect(slugCim("M17.1")).toBe("m17-1");
     for (const c of m.codes) expect(codeDepuisSlugCim(slugCim(c.code))).toBe(c.code);
   });
+  it("CIM-10 : libellés complets, sans texte parasite (relus sur le PDF ATIH)", () => {
+    const m = getCim10();
+    // ni libellé coupé à un saut de ligne, ni note d'inclusion ou catégorie suivante accolée
+    const suspects = m.codes.filter((c) =>
+      /[:;,]\s*$|\s(de|du|des|à|et|la|le|les|en|par|avec|sans|ou|aux|au)\s*$|†|\s[A-Z]\d\d(\.\d)?\s+[A-ZÉ]/.test(c.label),
+    );
+    expect(suspects.map((c) => c.code)).toEqual([]);
+    expect(m.parCode.get("Z47.0")?.label).toBe(
+      "Soins de contrôle impliquant l'enlèvement d'une plaque et autre prothèse interne de fixation",
+    );
+    expect(m.parCode.get("A16.7")?.label).toMatch(/sans mention de confirmation bactériologique ou histologique$/);
+    expect(m.parCode.get("F94")?.label).toMatch(/spécifiquement durant l'enfance/);
+  });
   it("CIM-10 : hiérarchie catégorie → sous-catégorie → extension PMSI", () => {
     const m = getCim10();
     expect(parentCim("M17.1", m.parCode)).toBe("M17");
