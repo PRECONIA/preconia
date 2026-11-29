@@ -1,22 +1,26 @@
-/* Rend la musique seule (musique.js) en WAV 48 kHz stéréo, pour l'écouter ou la vérifier.
-       node ecouter-musique.mjs [sortie.wav] */
+/* Rend la musique seule d'une vidéo (musique.js + partition.js du dossier) en WAV 48 kHz stéréo,
+   pour l'écouter ou la vérifier.
+       node media/outils/ecouter-musique.mjs <dossier-video> [sortie.wav] */
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 const ICI = dirname(fileURLToPath(import.meta.url));
-const SORTIE = resolve(process.argv[2] ?? `${ICI}/musique.wav`);
+const DOSSIER = resolve(process.argv[2]);
+const SORTIE = resolve(process.argv[3] ?? `${DOSSIER}/musique.wav`);
 const b = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
 const p = await b.newPage();
 await p.goto("file://" + resolve(ICI, "encodeur.html"));
 await p.addScriptTag({ path: resolve(ICI, "musique.js") });
+await p.addScriptTag({ path: resolve(DOSSIER, "partition.js") });
 const { b64, sr, n, analyse } = await p.evaluate(async () => {
-  const buf = await window.composerMusique(75, 48000);
+  const buf = await window.composerMusique(window.PARTITION, 48000);
+  const D = window.PARTITION.duree;
   const L = buf.getChannelData(0), R = buf.getChannelData(1), n = buf.length;
   const pcm = new Int16Array(n * 2);
   for (let i = 0; i < n; i++) { pcm[2 * i] = Math.max(-1, Math.min(1, L[i])) * 32767; pcm[2 * i + 1] = Math.max(-1, Math.min(1, R[i])) * 32767; }
   const analyse = [];
-  for (let s = 0; s < 75; s += 5) {
+  for (let s = 0; s < D; s += 5) {
     let e = 0, pk = 0, nan = 0; const a = s * 48000, z = Math.min(n, (s + 5) * 48000);
     for (let i = a; i < z; i++) { const v = (L[i] + R[i]) / 2; if (Number.isNaN(v)) nan++; e += v * v; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); }
     analyse.push(`${String(s).padStart(2)}-${s + 5}s  RMS ${(20 * Math.log10(Math.sqrt(e / (z - a)) + 1e-9)).toFixed(1)} dBFS  crête ${(20 * Math.log10(pk + 1e-9)).toFixed(1)}${nan ? "  NaN!" : ""}`);

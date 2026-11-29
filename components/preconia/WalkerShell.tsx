@@ -60,8 +60,8 @@ import { FichesARemplir } from "@/components/preconia/FichesARemplir";
 import { ModuleCumul } from "@/components/preconia/ModuleCumul";
 import { RechercheVph } from "@/components/preconia/RechercheVph";
 import { SpecificitesPrescription } from "@/components/preconia/SpecificitesPrescription";
-import { ContactToast } from "@/components/preconia/ContactToast";
 import { SiteHeader } from "@/components/preconia/SiteHeader";
+import { BoutonDemo } from "@/components/preconia/DemoVideo";
 import { Logo } from "@/components/preconia/Logo";
 import type { FicheData } from "@/components/preconia/fiche-pdf";
 import type { Adjonction, BesoinField, Device } from "@/lib/types";
@@ -767,6 +767,15 @@ export function WalkerShell() {
             tarifs, adjonctions et positionnement, forfaits de mise à disposition et de
             livraison — jusqu&apos;à la fiche récapitulative exportable en PDF.
           </p>
+          <BoutonDemo
+            module="vph"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/80 px-4 py-2.5 text-[13.5px] font-semibold text-petrol-deep ring-1 ring-petrol/25 transition-colors hover:bg-white"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+            </svg>
+            Voir la démonstration (1 min 56)
+          </BoutonDemo>
         </section>
       )}
 
@@ -2264,7 +2273,6 @@ export function WalkerShell() {
         </aside>
       )}
 
-      <ContactToast />
     </div>
 
     {/* Module ouvert en superposition floutée par-dessus le parcours (Échap pour revenir). */}

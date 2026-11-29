@@ -5,11 +5,12 @@
    4. image et son sont assemblés dans un MP4 (muxeur minimal ci-dessous), entrelacés par
       seconde et « moov » en tête : lecture progressive sur le web.
 
-       node rendre.mjs [sortie.mp4] [fps] [secondes, pour un essai]
-       DEBIT=5000000 node rendre.mjs …     (débit vidéo ; 14 Mbit/s par défaut)
-       SANS_SON=1 node rendre.mjs …        (vidéo muette)
+       node media/outils/rendre.mjs <dossier-video> [sortie.mp4] [fps] [secondes, pour un essai]
+       DEBIT=5000000 node media/outils/rendre.mjs …     (débit vidéo ; 14 Mbit/s par défaut)
+       SANS_SON=1 node media/outils/rendre.mjs …        (vidéo muette)
 
-   Durée : celle déclarée dans video.html (window.DUREE). Aucun accès réseau. */
+   Le dossier de la vidéo contient video.html (l'animation) et partition.js (la musique, jouée
+   par musique.js). Durée : celle déclarée dans video.html (window.DUREE). Aucun accès réseau. */
 
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -17,8 +18,10 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
-const SORTIE = resolve(process.argv[2] ?? `${ICI}/PRECONIA-CSAR-explication.mp4`);
-const FPS = Number(process.argv[3] ?? 30);
+if (!process.argv[2]) throw new Error("usage : node media/outils/rendre.mjs <dossier-video> [sortie.mp4] [fps] [secondes]");
+const DOSSIER = resolve(process.argv[2]);
+const SORTIE = resolve(process.argv[3] ?? `${DOSSIER}/video.mp4`);
+const FPS = Number(process.argv[4] ?? 30);
 const W = 1920, H = 1080;
 const DEBIT = Number(process.env.DEBIT ?? 14_000_000);
 const SON = !process.env.SANS_SON;
@@ -30,15 +33,18 @@ const browser = await puppeteer.launch({
 });
 const anim = await browser.newPage();
 await anim.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
-await anim.goto("file://" + resolve(ICI, "video.html") + "?capture", { waitUntil: "load" });
+await anim.goto("file://" + resolve(DOSSIER, "video.html") + "?capture", { waitUntil: "load" });
 await anim.evaluate(() => document.fonts.ready);
 const DUREE = await anim.evaluate(() => window.DUREE);
-const LIMITE = process.argv[4] ? Number(process.argv[4]) : null; // essai : n'encode que les LIMITE premières secondes
+const LIMITE = process.argv[5] ? Number(process.argv[5]) : null; // essai : n'encode que les LIMITE premières secondes
 const N = Math.round((LIMITE ?? DUREE) * FPS);
 
 const enc = await browser.newPage();
 await enc.goto("file://" + resolve(ICI, "encodeur.html")); // contexte sécurisé exigé par WebCodecs
-if (SON) await enc.addScriptTag({ path: resolve(ICI, "musique.js") });
+if (SON) {
+  await enc.addScriptTag({ path: resolve(ICI, "musique.js") });
+  await enc.addScriptTag({ path: resolve(DOSSIER, "partition.js") });
+}
 const codec = await enc.evaluate(async (W, H, FPS, DEBIT) => {
   for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42e028"]) {
     const cfg = { codec, width: W, height: H, bitrate: DEBIT, framerate: FPS, avc: { format: "avc" }, latencyMode: "quality" };
@@ -93,7 +99,7 @@ const taille = await enc.evaluate(async (W, H, FPS, SON, DUREE_SON) => {
   const audio = [];
   let asc = null;
   if (SON) {
-    const buf = await window.composerMusique(DUREE_SON, SR);
+    const buf = await window.composerMusique({ ...window.PARTITION, duree: DUREE_SON }, SR);
     const L = buf.getChannelData(0), R = buf.getChannelData(1);
     let erreur = null;
     const aenc = new AudioEncoder({

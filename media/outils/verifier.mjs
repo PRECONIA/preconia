@@ -1,12 +1,13 @@
 /* Vérifie qu'un MP4 se lit dans Chrome : durée, dimensions, et capture d'images décodées.
        node verifier.mjs fichier.mp4 dossier-sortie t1 t2 … */
 import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 const [, , mp4, out, ...temps] = process.argv;
 const browser = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: ["--allow-file-access-from-files", "--autoplay-policy=no-user-gesture-required"] });
 const page = await browser.newPage();
-await page.goto("file://" + resolve(mp4).replace(/[^/]+$/, "") + "encodeur.html");
+await page.goto("file://" + resolve(dirname(fileURLToPath(import.meta.url)), "encodeur.html"));
 const info = await page.evaluate(async (src) => {
   const v = document.createElement("video"); v.muted = true; v.src = src; document.body.appendChild(v);
   await new Promise((ok, ko) => { v.onloadedmetadata = ok; v.onerror = () => ko(new Error("lecture impossible : " + (v.error && v.error.code))); });

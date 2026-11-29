@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
+import { BoutonDemo, DemoVideo } from "@/components/preconia/DemoVideo";
 
 export const SECTIONS: { id: string; label: string }[] = [
   { id: "preconisation", label: "Parcours guidé" },
@@ -29,6 +30,8 @@ export function SiteHeader({ className = "" }: { className?: string }) {
   return (
     <>
     <BarreModules courant="vph" />
+    {/* invitation à la démonstration (hors de l'en-tête flouté) ; la mascotte suit, une fois fermée */}
+    <DemoVideo module="vph" />
     <header
       className={`sticky top-0 z-50 border-b border-white/60 bg-white/70 shadow-[0_10px_34px_-20px_rgba(7,63,60,0.5)] backdrop-blur-xl ${className}`}
     >
@@ -149,7 +152,11 @@ export function SiteHeader({ className = "" }: { className?: string }) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2.5 lg:ml-0">
-                    <Link
+          <BoutonDemo
+            module="vph"
+            className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-petrol-deep ring-1 ring-petrol/30 transition-colors hover:bg-petrol-tint/50 sm:inline-flex"
+          />
+          <Link
             href="/contact"
             className="pc-btn-accent inline-flex items-center rounded-xl px-5 py-3 text-[13.5px] font-semibold text-white"
           >

@@ -1,19 +1,30 @@
-/* Musique originale de la vidéo CSAR (électro, la mineur, 120 BPM), entièrement synthétisée avec
-   Web Audio (OfflineAudioContext) : aucun échantillon, aucun droit d'auteur tiers.
-   Structure calée sur les scènes de video.html :
-     0–8 s     intro : nappes + arpège filtré, montée puis impact sur la révélation « CSAR » (3,4 s)
-     8–34 s    groove A : grosse caisse « pompée », basse roulante, charleston, arpège avec écho
-     34–60 s   groove B : + claps, arpège plus brillant
-     60–68 s   break : la batterie s'arrête, montée et roulement de caisse claire
-     68–75 s   impact sur le logo, dernier groove, fondu final
-   + souffles aux changements de scène, frappe au clavier pendant les recherches, clics et
-   carillon « Copié » dans la scène de composition.
-   window.composerMusique(duree, frequence) → Promise<AudioBuffer> (stéréo). */
+/* Moteur musical des vidéos PRECONIA (électro, 120 BPM), entièrement synthétisé avec Web Audio
+   (OfflineAudioContext) : aucun échantillon, aucun droit d'auteur tiers. La structure de chaque
+   vidéo est décrite par sa « partition » (fichier partition.js du dossier de la vidéo) :
 
-window.composerMusique = async function composerMusique(DUREE = 75, SR = 48000) {
+     window.PARTITION = {
+       duree,                       // secondes
+       progression,                 // 4 accords : { basse, accord: [3 notes], arp: [4 notes] } (notes MIDI)
+       kick: [[a, b], …],           // plages avec grosse caisse (et basse, charleston, pompe)
+       basse: [[a, b], …],
+       clap: [[a, b], …],           // claps sur les temps 2 et 4
+       hatsDoubles: [[a, b], …],    // charleston en doubles croches
+       filtreArp: [[t, Hz], …],     // ouverture du filtre de l'arpège au fil des scènes
+       roulement: [a, b],           // roulement de caisse claire qui accélère (break)
+       montees: [[a, b, vol], …], impacts: [[t, vol], …], souffles: [t, …],
+       frappes: [[a, b, n], …],     // frappe au clavier : n touches entre a et b
+       clics: [t, …], carillons: [t, …],
+       accordFinal: t,              // dernier accord tenu
+       nappeForte: [[a, b], …],     // nappes plus présentes (break)
+     };
+
+   window.composerMusique(partition, frequence) → Promise<AudioBuffer> (stéréo, crête −1 dBFS). */
+
+window.composerMusique = async function composerMusique(P, SR = 48000) {
+  const DUREE = P.duree;
   const ctx = new OfflineAudioContext(2, Math.ceil(DUREE * SR), SR);
   const BEAT = 0.5, BAR = 2, S16 = BEAT / 4;
-  const dans = (t, plages) => plages.some(([a, b]) => t >= a && t < b);
+  const dans = (t, plages = []) => plages.some(([a, b]) => t >= a && t < b);
   let graine = 7;
   const alea = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
 
@@ -47,19 +58,13 @@ window.composerMusique = async function composerMusique(DUREE = 75, SR = 48000) 
 
   // bus « pompé » (compression de type sidechain sur la grosse caisse) pour nappes, basse, arpège
   const pompe = ctx.createGain(); pompe.connect(master); pompe.connect(reverb);
-  const PLAGES_KICK = [[8, 60], [68, 73.5]];
   pompe.gain.setValueAtTime(1, 0);
-  for (let t = 8; t < DUREE; t += BEAT) if (dans(t, PLAGES_KICK)) { pompe.gain.setValueAtTime(0.42, t); pompe.gain.setTargetAtTime(1, t + 0.02, 0.09); }
+  for (let t = 0; t < DUREE; t += BEAT) if (dans(t, P.kick)) { pompe.gain.setValueAtTime(0.42, t); pompe.gain.setTargetAtTime(1, t + 0.02, 0.09); }
 
   /* ---------------------------------------------------------------- harmonie */
   const hz = (n) => 440 * Math.pow(2, (n - 69) / 12); // n = note MIDI
-  const PROG = [
-    { basse: 45, accord: [57, 60, 64], arp: [69, 72, 76, 81] }, // la m
-    { basse: 41, accord: [57, 60, 65], arp: [65, 69, 72, 77] }, // fa
-    { basse: 36, accord: [55, 60, 64], arp: [67, 72, 76, 79] }, // do
-    { basse: 43, accord: [55, 59, 62], arp: [67, 71, 74, 79] }, // sol
-  ];
-  const accordA = (t) => PROG[Math.floor(t / BAR) % 4];
+  const PROG = P.progression;
+  const accordA = (t) => PROG[Math.floor(t / BAR) % PROG.length];
 
   /* ---------------------------------------------------------------- instruments */
   function nappe(t, notes, duree, vol = 0.035) {
@@ -82,8 +87,7 @@ window.composerMusique = async function composerMusique(DUREE = 75, SR = 48000) 
   }
   const filtreArp = ctx.createBiquadFilter(); filtreArp.type = "lowpass"; filtreArp.Q.value = 3;
   const busArp = ctx.createGain(); busArp.gain.value = 1; filtreArp.connect(busArp); busArp.connect(pompe); busArp.connect(echoIn);
-  [[0, 700], [7.5, 2400], [34, 4300], [46, 3000], [60, 1100], [67.8, 6500], [68.2, 3200], [DUREE, 1800]].forEach(([t, v], i) =>
-    i === 0 ? filtreArp.frequency.setValueAtTime(v, t) : filtreArp.frequency.exponentialRampToValueAtTime(v, t));
+  P.filtreArp.forEach(([t, v], i) => (i === 0 ? filtreArp.frequency.setValueAtTime(v, t) : filtreArp.frequency.exponentialRampToValueAtTime(v, t)));
   function arp(t, n, vol = 0.05) {
     const o = ctx.createOscillator(); o.type = "square"; o.frequency.value = hz(n);
     const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0006, t + 0.16);
@@ -149,34 +153,32 @@ window.composerMusique = async function composerMusique(DUREE = 75, SR = 48000) 
   /* ---------------------------------------------------------------- partition */
   for (let b = 0; b * BAR < DUREE - 0.5; b++) {
     const t0 = b * BAR, c = accordA(t0);
-    nappe(t0, c.accord, BAR, t0 >= 60 && t0 < 68 ? 0.045 : 0.032);
+    nappe(t0, c.accord, BAR, dans(t0, P.nappeForte) ? 0.045 : 0.032);
     // basse : croches, octave sur les contretemps du 2e et du 4e temps
-    if (dans(t0, [[8, 60], [68, 74]]))
+    if (dans(t0, P.basse))
       for (let k = 0; k < 8; k++) basse(t0 + k * BEAT / 2, c.basse + ([3, 7].includes(k) ? 12 : 0), 0.22, k % 2 ? 0.15 : 0.2);
     // arpège en doubles croches (motif montant puis descendant)
     const motif = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 3, 2, 1, 2];
     for (let k = 0; k < 16; k++) { const t = t0 + k * S16; if (t < DUREE - 1.2) arp(t, c.arp[motif[k]], t < 8 ? 0.035 : 0.05); }
   }
-  for (let t = 8; t < DUREE; t += BEAT) {
-    if (!dans(t, PLAGES_KICK)) continue;
+  for (let t = 0; t < DUREE; t += BEAT) {
+    if (!dans(t, P.kick)) continue;
     kick(t);
     hat(t + BEAT / 2, (Math.round(t / BEAT) % 8) === 7);
-    if (dans(t, [[34, 46]])) hat(t + BEAT / 4, false, 0.05), hat(t + (3 * BEAT) / 4, false, 0.05);
-    if (dans(t, [[34, 60], [68, 73.5]]) && Math.round(t / BEAT) % 2 === 1) clap(t);
+    if (dans(t, P.hatsDoubles)) hat(t + BEAT / 4, false, 0.05), hat(t + (3 * BEAT) / 4, false, 0.05);
+    if (dans(t, P.clap) && Math.round(t / BEAT) % 2 === 1) clap(t);
   }
-  // break 60–68 : roulement de caisse claire qui accélère
-  for (let t = 64; t < 68; ) { const p = (t - 64) / 4; clap(t, 0.1 + 0.25 * p); t += p < 0.5 ? BEAT / 2 : p < 0.85 ? BEAT / 4 : BEAT / 8; }
-  // montées et impacts
-  montee(0.8, 3.4, 0.2); impact(3.4, 0.6);
-  montee(62, 68, 0.26); impact(68, 0.9);
-  // souffles aux changements de scène (sauf ceux couverts par un impact)
-  [7, 17.5, 34, 46, 61].forEach((t) => souffle(t));
-  // frappe au clavier (scène de recherche) — mêmes minutages que video.html
-  [[18.9, 20.1, 12], [24.3, 25.5, 12], [28.6, 29.6, 7]].forEach(([a, b, n]) => { for (let k = 0; k < n; k++) touche(a + ((b - a) * (k + 0.5)) / n); });
-  // clics (composition) et carillon « Copié »
-  [49.7, 53.3, 56.1].forEach((t) => clic(t)); carillon(56.15);
-  // dernier accord tenu
-  nappe(72, PROG[0].accord.concat([69]), 2.6, 0.04);
+  if (P.roulement) {
+    const [a, b] = P.roulement, L = b - a;
+    for (let t = a; t < b; ) { const p = (t - a) / L; clap(t, 0.1 + 0.25 * p); t += p < 0.5 ? BEAT / 2 : p < 0.85 ? BEAT / 4 : BEAT / 8; }
+  }
+  (P.montees || []).forEach(([a, b, v]) => montee(a, b, v));
+  (P.impacts || []).forEach(([t, v]) => impact(t, v));
+  (P.souffles || []).forEach((t) => souffle(t));
+  (P.frappes || []).forEach(([a, b, n]) => { for (let k = 0; k < n; k++) touche(a + ((b - a) * (k + 0.5)) / n); });
+  (P.clics || []).forEach((t) => clic(t));
+  (P.carillons || []).forEach((t) => carillon(t));
+  if (P.accordFinal != null) nappe(P.accordFinal, PROG[0].accord.concat([PROG[0].arp[0]]), DUREE - P.accordFinal - 0.4, 0.04);
 
   const rendu = await ctx.startRendering();
   // normalisation à -1 dBFS
