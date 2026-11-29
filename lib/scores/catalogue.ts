@@ -42,8 +42,8 @@ const LISTE: [string, string, string | undefined, DomaineId][] = [
   ["evs-echelle-verbale-simple", "Échelle verbale simple", "EVS", "douleur"],
   ["dn4-douleur-neuropathique", "Questionnaire DN4", "DN4", "douleur"],
   ["qdsa-questionnaire-douleur-saint-antoine", "Questionnaire douleur de Saint-Antoine", "QDSA", "douleur"],
-  ["doloplus-2", "Doloplus-2", undefined, "douleur"],
-  ["algoplus", "Algoplus", undefined, "douleur"],
+  ["doloplus-2", "Doloplus-2", "Doloplus", "douleur"],
+  ["algoplus", "Algoplus", "Algoplus", "douleur"],
   ["bps-behavioral-pain-scale", "Behavioral Pain Scale", "BPS", "douleur"],
   ["edaap-douleur-polyhandicap", "Évaluation de l'expression de la douleur chez l'adolescent ou adulte polyhandicapé", "EDAAP", "douleur"],
   ["fps-r-echelle-des-visages", "Échelle des visages révisée", "FPS-R", "douleur"],
@@ -110,8 +110,8 @@ const LISTE: [string, string, string | undefined, DomaineId][] = [
   ["prwe-poignet", "Patient-Rated Wrist Evaluation", "PRWE", "main"],
   ["bctq-boston-canal-carpien", "Questionnaire de Boston (canal carpien)", "BCTQ", "main"],
   ["duruoz-cochin-echelle-main", "Indice de Duruöz (Cochin Hand Function Scale)", "CHFS", "main"],
-  ["score-des-400-points", "Score des 400 points", undefined, "main"],
-  ["classification-enjalbert", "Classification d'Enjalbert", undefined, "main"],
+  ["score-des-400-points", "Score des 400 points", "400 pts", "main"],
+  ["classification-enjalbert", "Classification d'Enjalbert", "Enjalbert", "main"],
   ["nine-hole-peg-test", "Nine Hole Peg Test", "9HPT", "main"],
   ["box-and-block-test", "Box and Block Test", "BBT", "main"],
   ["purdue-pegboard-test", "Purdue Pegboard Test", "Purdue", "main"],
@@ -128,15 +128,15 @@ const LISTE: [string, string, string | undefined, DomaineId][] = [
   ["echelle-de-tardieu", "Échelle de Tardieu", undefined, "neuro"],
   ["penn-spasm-frequency-scale", "Échelle de spasmes de Penn", "PSFS", "neuro"],
   ["cotation-mrc-force-musculaire", "Cotation MRC de la force musculaire", "MRC", "neuro"],
-  ["cotation-held-pierrot-deseilligny", "Cotation de Held et Pierrot-Deseilligny", undefined, "neuro"],
+  ["cotation-held-pierrot-deseilligny", "Cotation de Held et Pierrot-Deseilligny", "Held", "neuro"],
   ["nihss", "NIH Stroke Scale", "NIHSS", "neuro"],
   ["echelle-de-rankin-modifiee", "Échelle de Rankin modifiée", "mRS", "neuro"],
   ["pass-postural-assessment-scale-stroke", "Postural Assessment Scale for Stroke", "PASS", "neuro"],
   ["glasgow-coma-scale", "Échelle de Glasgow", "GCS", "neuro"],
   ["glasgow-outcome-scale", "Glasgow Outcome Scale", "GOS", "neuro"],
-  ["stades-de-brunnstrom", "Stades de Brunnström", undefined, "neuro"],
+  ["stades-de-brunnstrom", "Stades de Brunnström", "Brunnström", "neuro"],
   ["echelle-catherine-bergego", "Échelle Catherine Bergego (batterie de Bergego)", "ECB", "cognition"],
-  ["test-des-cloches", "Test des cloches", undefined, "cognition"],
+  ["test-des-cloches", "Test des cloches", "Cloches", "cognition"],
   ["moca-montreal-cognitive-assessment", "Montreal Cognitive Assessment", "MoCA", "cognition"],
   ["mmse-mini-mental-state", "Mini-Mental State Examination", "MMSE", "cognition"],
   ["bref-batterie-rapide-efficience-frontale", "Batterie rapide d'efficience frontale", "BREF", "cognition"],
@@ -153,15 +153,15 @@ const LISTE: [string, string, string | undefined, DomaineId][] = [
   ["tinetti-poma", "Test de Tinetti", "POMA", "equilibre"],
   ["mini-bestest", "Mini-BESTest", "Mini-BESTest", "equilibre"],
   ["bestest", "BESTest", "BESTest", "equilibre"],
-  ["test-appui-unipodal", "Test d'appui unipodal", undefined, "equilibre"],
+  ["test-appui-unipodal", "Test d'appui unipodal", "Unipodal", "equilibre"],
   ["functional-reach-test", "Functional Reach Test", "FRT", "equilibre"],
   ["timed-up-and-go", "Timed Up and Go", "TUG", "equilibre"],
-  ["test-vitesse-de-marche", "Test de vitesse de marche (4 m / 10 m)", undefined, "equilibre"],
+  ["test-vitesse-de-marche", "Test de vitesse de marche (4 m / 10 m)", "Vitesse", "equilibre"],
   ["fac-functional-ambulation-categories", "Functional Ambulation Categories", "FAC", "equilibre"],
   ["test-de-marche-de-6-minutes", "Test de marche de 6 minutes", "6MWT", "equilibre"],
   ["fes-i-peur-de-chuter", "Falls Efficacy Scale International", "FES-I", "equilibre"],
   ["sppb-short-physical-performance-battery", "Short Physical Performance Battery", "SPPB", "fragilite"],
-  ["criteres-de-fragilite-de-fried", "Critères de fragilité de Fried", undefined, "fragilite"],
+  ["criteres-de-fragilite-de-fried", "Critères de fragilité de Fried", "Fried", "fragilite"],
   ["ipaq-activite-physique", "International Physical Activity Questionnaire", "IPAQ", "fragilite"],
   ["gpaq-activite-physique-oms", "Global Physical Activity Questionnaire", "GPAQ", "fragilite"],
   ["pasipd-activite-physique-handicap", "Physical Activity Scale for Individuals with Physical Disabilities", "PASIPD", "fragilite"],
@@ -179,7 +179,9 @@ export function getScore(slug: string): Score | undefined {
 export function getCatalogue(): EntreeCatalogue[] {
   return LISTE.map(([slug, nom, sigle, domaine]) => {
     const d = PAR_SLUG.get(slug);
-    return d ? { slug, nom: d.nom, sigle: d.sigle, domaine: d.domaine, statut: d.mode } : { slug, nom, sigle, domaine, statut: "preparation" as const };
+    return d
+      ? { slug, nom: d.nom, sigle: d.sigle, domaine: d.domaine, statut: d.mode, resume: d.resume, population: d.population, duree: d.duree, motsCles: d.motsCles }
+      : { slug, nom, sigle, domaine, statut: "preparation" as const };
   });
 }
 

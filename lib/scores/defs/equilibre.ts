@@ -167,6 +167,7 @@ export const EQUILIBRE: Score[] = [
   {
     slug: "test-appui-unipodal",
     nom: "Test d'appui unipodal",
+    sigle: "Unipodal",
     domaine: "equilibre",
     resume: "Durée de maintien en appui sur une jambe, yeux ouverts ; un appui de moins de 5 secondes est associé à un risque accru de chute traumatique chez la personne âgée.",
     population: "Personne âgée.",
@@ -252,6 +253,7 @@ export const EQUILIBRE: Score[] = [
   {
     slug: "test-vitesse-de-marche",
     nom: "Test de vitesse de marche (4 m ou 10 m)",
+    sigle: "Vitesse",
     domaine: "equilibre",
     resume: "Vitesse de marche confortable ou rapide chronométrée sur 4 ou 10 mètres, exprimée en mètres par seconde.",
     population: "Adulte et personne âgée, toutes pathologies.",
@@ -409,6 +411,7 @@ export const EQUILIBRE: Score[] = [
   {
     slug: "criteres-de-fragilite-de-fried",
     nom: "Critères de fragilité de Fried",
+    sigle: "Fried",
     domaine: "fragilite",
     resume: "Phénotype de fragilité en cinq critères : perte de poids involontaire, épuisement, faible activité physique, lenteur de marche, faiblesse de préhension. Trois critères ou plus définissent la fragilité.",
     population: "Personne âgée de 65 ans et plus.",

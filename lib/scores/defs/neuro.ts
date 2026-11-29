@@ -158,6 +158,7 @@ export const NEURO: Score[] = [
   {
     slug: "cotation-held-pierrot-deseilligny",
     nom: "Cotation de Held et Pierrot-Deseilligny",
+    sigle: "Held",
     domaine: "neuro",
     resume: "Cotation de la commande motrice de 0 à 5 adaptée aux atteintes centrales (hémiplégie), où le testing analytique classique est pris en défaut par la spasticité et les syncinésies.",
     population: "Adulte : AVC, traumatisme crânien, atteinte centrale.",
@@ -345,6 +346,7 @@ export const NEURO: Score[] = [
   {
     slug: "stades-de-brunnstrom",
     nom: "Stades de récupération motrice de Brunnström",
+    sigle: "Brunnström",
     domaine: "neuro",
     resume: "Six stades de récupération motrice de l'hémiplégie, de la flaccidité au mouvement isolé coordonné, cotés séparément pour le membre supérieur, la main et le membre inférieur.",
     population: "Adulte hémiplégique après AVC.",
@@ -415,6 +417,7 @@ export const NEURO: Score[] = [
   {
     slug: "test-des-cloches",
     nom: "Test des cloches",
+    sigle: "Cloches",
     domaine: "cognition",
     resume: "Recherche visuelle de 35 cloches parmi 280 distracteurs, réparties en 7 colonnes (3 à gauche, 1 au centre, 3 à droite) ; le nombre et la répartition des omissions dépistent une négligence.",
     population: "Adulte après lésion cérébrale.",

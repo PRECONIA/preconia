@@ -166,6 +166,11 @@ export type EntreeCatalogue = {
   sigle?: string;
   domaine: DomaineId;
   statut: "complet" | "saisie" | "preparation";
+  /** texte indexé par le moteur (résumé, population, mots-clés) — absent si en préparation */
+  resume?: string;
+  population?: string;
+  duree?: string;
+  motsCles?: string[];
 };
 
 /** Valeur d'un agrégat ou d'un calcul spécial. */
