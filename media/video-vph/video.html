@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PRECONIA Prescription VPH — vidéo</title>
+<!--
+  Vidéo de présentation « PRECONIA Prescription VPH » (motion design, 1920×1080, 116 s).
+  Animation déterministe : tout est calculé par render(t) ; rendu MP4 par media/outils/rendre.mjs.
+  Ouvert dans un navigateur, le fichier se lit en boucle (aperçu) ; ?t=40 fige l'image à 40 s.
+  Données réelles relevées dans l'outil (parcours FRMA en achat, recherches, cumul, catalogue).
+-->
+<style>
+  @font-face { font-family: "Hanken"; src: url("fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #021715; overflow: hidden; }
+  body { font-family: "Hanken", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+    background: radial-gradient(1200px 800px at 18% 12%, #0e5a55 0%, transparent 60%), radial-gradient(1000px 700px at 88% 92%, #0b4c47 0%, transparent 55%), linear-gradient(160deg, #06302d 0%, #042220 55%, #021715 100%); }
+  .abs { position: absolute; }
+  .mono { font-family: "Mono", ui-monospace, monospace; }
+  .grille { position: absolute; inset: -80px; background-image: linear-gradient(rgba(153,246,228,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(153,246,228,.05) 1px, transparent 1px); background-size: 80px 80px; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(95px); opacity: .5; }
+  .scene { position: absolute; inset: 0; opacity: 0; display: none; }
+  .center { left: 0; right: 0; text-align: center; }
+  .kicker { font-family: "Mono"; font-size: 26px; letter-spacing: .22em; text-transform: uppercase; color: #5eead4; font-weight: 600; }
+  .titre { font-size: 66px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.06; }
+  .carte { background: #fff; color: #10201f; border-radius: 26px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(12,107,102,.15); }
+  .code { font-family: "Mono"; font-weight: 700; color: #0b5f5a; background: #e2f3f1; border-radius: 9px; padding: 3px 10px; }
+  .fl { display: flex; align-items: center; }
+  .barre { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #0c6b66, #f97316); }
+  .curseur { position: absolute; width: 46px; height: 46px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+  .halo { position: absolute; width: 90px; height: 90px; border-radius: 50%; border: 4px solid #fb923c; }
+  .puce { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 3px solid #5eead4; }
+  .opt { display: flex; align-items: center; height: 68px; border-radius: 16px; border: 2px solid #d7e7e5; padding: 0 26px; font-size: 28px; font-weight: 600; color: #10201f; background: #fff; margin-top: 14px; }
+  .opt small { font-size: 21px; color: #5b6b69; font-weight: 500; margin-left: 12px; }
+  .etape { position: absolute; width: 400px; height: 70px; border-radius: 14px; border: 2px dashed rgba(153,246,228,.35); text-align: center; padding-top: 8px; }
+  .etape .l { font-family: "Mono"; font-size: 16px; letter-spacing: .14em; color: #99f6e4; }
+  .etape .v { font-size: 24px; font-weight: 800; margin-top: 2px; }
+  .ligne { display: flex; align-items: center; gap: 18px; padding: 11px 20px; border-radius: 14px; border: 2px solid #e3eeed; margin-top: 10px; font-size: 24px; }
+  .case { width: 30px; height: 30px; border-radius: 8px; border: 2.5px solid #9cc7c3; flex: none; display: grid; place-items: center; }
+  .prix { margin-left: auto; font-family: "Mono"; font-weight: 700; color: #b45309; font-size: 24px; white-space: nowrap; }
+  .onglet { padding: 14px 26px; border-radius: 14px; font-size: 26px; font-weight: 700; color: #99f6e4; border: 2px solid rgba(153,246,228,.3); }
+  .tuile { padding: 38px 42px; border-radius: 30px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(153,246,228,.28); display: flex; gap: 32px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grille" id="grille"></div>
+  <div class="blob" id="b1" style="width:720px;height:720px;background:#0f766e"></div>
+  <div class="blob" id="b2" style="width:600px;height:600px;background:#c2410c"></div>
+  <div class="blob" id="b3" style="width:560px;height:560px;background:#0d9488"></div>
+
+  <div class="abs fl" id="marque" style="left:72px;top:52px;gap:18px">
+    <svg width="62" height="62" viewBox="0 0 64 64" id="logoMini"></svg>
+    <div style="font-size:30px;font-weight:800">PRECON<span style="color:#5eead4">IA</span> <span style="color:#fb923c">Prescription VPH</span></div>
+  </div>
+
+  <!-- 1 · INTRO -->
+  <div class="scene" id="s1">
+    <div class="abs center" id="s1pill" style="top:170px"><span class="fl" style="display:inline-flex;gap:14px;padding:14px 28px;border-radius:999px;background:rgba(251,146,60,.14);border:1.5px solid rgba(251,146,60,.55);color:#ffedd5;font-size:30px;font-weight:700">Nomenclature VPH 2025 · arrêté du 6 février 2025</span></div>
+    <div class="abs center" id="s1t1" style="top:290px;font-size:112px;font-weight:800;letter-spacing:-.03em;line-height:1">Prescrire un fauteuil roulant</div>
+    <div class="abs center" id="s1t2" style="top:420px;font-size:72px;font-weight:800;letter-spacing:-.02em;color:#fb923c">de l’évaluation à la facturation</div>
+    <div class="abs center" id="s1logo" style="top:560px"><svg width="150" height="150" viewBox="0 0 64 64" id="logoS1"></svg></div>
+    <div class="abs center fl" id="s1mots" style="top:770px;justify-content:center;gap:22px;font-size:34px;font-weight:700">
+      <span class="s1m" style="padding:14px 30px;border-radius:16px;background:rgba(94,234,212,.12);border:1.5px solid rgba(94,234,212,.45)">Parcours guidé</span>
+      <span class="s1m" style="padding:14px 30px;border-radius:16px;background:rgba(94,234,212,.12);border:1.5px solid rgba(94,234,212,.45)">Fiches officielles</span>
+      <span class="s1m" style="padding:14px 30px;border-radius:16px;background:rgba(94,234,212,.12);border:1.5px solid rgba(94,234,212,.45)">Moteurs de recherche</span>
+    </div>
+  </div>
+
+  <!-- 2 · LA RÉFORME EN CHIFFRES -->
+  <div class="scene" id="s2">
+    <div class="abs center titre" id="s2t" style="top:190px">Une réforme, des règles précises</div>
+    <div class="abs" id="s2grid" style="left:160px;top:340px;width:1600px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px"></div>
+    <div class="abs center" id="s2c" style="top:760px;font-size:46px;font-weight:700">PRECONIA les applique <span style="color:#fb923c">pour vous</span>, patient par patient.</div>
+  </div>
+
+  <!-- 3 · PARCOURS GUIDÉ -->
+  <div class="scene" id="s3">
+    <div class="abs" id="s3h" style="left:120px;top:140px">
+      <div class="kicker">1 · Le parcours guidé</div>
+      <div class="titre" style="font-size:58px;margin-top:10px">Du patient au dispositif, étape par étape</div>
+    </div>
+    <div id="s3etapes"></div>
+    <div class="abs carte" id="s3q" style="left:320px;top:480px;width:1280px;overflow:hidden">
+      <div style="background:linear-gradient(120deg,#0c6b66,#073f3c);padding:26px 40px;color:#fff">
+        <div id="s3qt" style="font-size:36px;font-weight:800"></div>
+        <div id="s3qs" style="font-size:22px;color:#ccfbf1;margin-top:4px"></div>
+      </div>
+      <div id="s3qo" style="padding:12px 40px 34px"></div>
+    </div>
+    <div class="abs carte" id="s3adj" style="left:300px;top:470px;width:1320px;padding:22px 36px 24px">
+      <div class="fl" style="justify-content:space-between"><div style="font-size:32px;font-weight:800">Adjonctions & positionnement</div><div style="font-size:22px;color:#5b6b69">sélection compatible avec le FRMA · tarifs indicatifs</div></div>
+      <div class="fl" style="gap:18px;margin-top:16px;padding:14px 20px;border-radius:14px;border:2.5px solid #fdba74;background:#fff7ed;font-size:25px"><span class="code" style="background:#ffedd5;color:#9a3412">4521687</span><b>Fauteuil roulant manuel actif</b><span class="prix">6 276,00 €</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 26px">
+        <div>
+          <div style="font-size:20px;font-weight:800;color:#0b5f5a;letter-spacing:.08em;margin-top:18px">ADJONCTIONS FACTURABLES</div>
+          <div class="ligne" id="aLevier"><span class="case"></span>Levier de basculement<span class="prix">25,00 €</span></div>
+          <div class="ligne"><span class="case"></span>Double main courante<span class="prix">271,23 €</span></div>
+          <div class="ligne"><span class="case"></span>Appui-tête réglable<span class="prix">160,00 €</span></div>
+        </div>
+        <div>
+          <div style="font-size:20px;font-weight:800;color:#0b5f5a;letter-spacing:.08em;margin-top:18px">POSITIONNEMENT (PAP)</div>
+          <div class="ligne" id="aCoussin"><span class="case"></span>Coussin de base de positionnement</div>
+          <div class="ligne"><span class="case"></span>Ceinture pelvienne</div>
+          <div id="aForfait" style="margin-top:12px;padding:10px 18px;border-radius:14px;background:#ecfdf5;border:2px solid #6ee7b7;color:#065f46;font-size:22px;font-weight:800">Forfait PAP B ajouté automatiquement<div class="mono" style="font-size:21px;font-weight:700;margin-top:2px">4947601 · 600,00 €</div></div>
+        </div>
+      </div>
+      <div class="fl" style="justify-content:flex-end;margin-top:12px"><span id="aTerminer" style="padding:14px 34px;border-radius:14px;background:#0c6b66;color:#fff;font-size:27px;font-weight:800">Terminer</span></div>
+    </div>
+    <div class="abs" id="s3note" style="left:120px;top:1018px;font-size:26px;color:#99f6e4;font-weight:600"></div>
+  </div>
+
+  <!-- 4 · RÉSULTAT -->
+  <div class="scene" id="s4">
+    <div class="abs" id="s4txt" style="left:110px;top:220px;width:640px">
+      <div class="kicker">Le résultat</div>
+      <div class="titre" style="margin-top:16px;font-size:60px">Tout pour rédiger la prescription</div>
+      <div id="s4b1" class="fl" style="margin-top:46px;gap:18px;font-size:33px;font-weight:600"><span class="puce"></span>Le prescripteur habilité</div>
+      <div id="s4b2" class="fl" style="margin-top:22px;gap:18px;font-size:33px;font-weight:600"><span class="puce"></span>Accord préalable et essais</div>
+      <div id="s4b3" class="fl" style="margin-top:22px;gap:18px;font-size:33px;font-weight:600"><span class="puce"></span>Codes LPP et tarifs</div>
+      <div id="s4b4" class="fl" style="margin-top:22px;gap:18px;font-size:33px;font-weight:600"><span class="puce"></span>Fiche récapitulative en PDF</div>
+    </div>
+    <div class="abs carte" id="s4card" style="left:800px;top:120px;width:1010px;padding:30px 38px">
+      <div class="fl" style="gap:16px"><span style="padding:10px 18px;border-radius:12px;background:#073f3c;color:#fff;font-family:Mono;font-size:30px;font-weight:800">FRMA</span><span style="padding:6px 16px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:21px;font-weight:700">Manuel modulaire</span><span style="padding:6px 16px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:21px;font-weight:700">Achat</span></div>
+      <div style="font-size:34px;font-weight:800;margin-top:12px">Fauteuil roulant manuel actif</div>
+      <div id="r1" style="margin-top:14px;padding:12px 0;border-top:2px solid #e8f0ef"><div style="font-size:17px;font-weight:800;color:#5b6b69;letter-spacing:.1em">PRESCRIPTEUR</div><div style="font-size:23px;margin-top:4px">Médecin MPR, médecin titulaire d’un DU d’appareillage, ou ergothérapeute</div></div>
+      <div id="r2" class="fl" style="gap:16px;padding:12px 0;border-top:2px solid #e8f0ef"><div style="font-size:17px;font-weight:800;color:#5b6b69;letter-spacing:.1em">ACCORD PRÉALABLE</div><span style="padding:5px 14px;border-radius:10px;background:#fef3c7;color:#92400e;border:2px solid #fbbf24;font-size:21px;font-weight:800">DAP requise</span></div>
+      <div id="r3" style="padding:12px 0;border-top:2px solid #e8f0ef"><div style="font-size:17px;font-weight:800;color:#5b6b69;letter-spacing:.1em">ESSAIS</div><div style="font-size:23px;margin-top:4px">4 modèles proposés · 2 comparés · 7 jours en conditions réelles</div></div>
+      <div id="r4" style="padding-top:12px;border-top:2px solid #e8f0ef">
+        <div style="font-size:17px;font-weight:800;color:#5b6b69;letter-spacing:.1em">CODES LPP & TARIFS (INDICATIFS)</div>
+        <div class="fl" style="gap:14px;margin-top:8px;font-size:22px"><span class="code">4521687</span>Fauteuil roulant manuel actif<span class="prix">6 276,00 €</span></div>
+        <div class="fl" style="gap:14px;margin-top:8px;font-size:22px"><span class="code">4947601</span>Forfait PAP B (siège, bassin, hanches)<span class="prix">600,00 €</span></div>
+        <div class="fl" style="gap:14px;margin-top:8px;font-size:22px"><span class="code">4938766</span>Levier de basculement<span class="prix">25,00 €</span></div>
+        <div class="fl" style="margin-top:12px;padding:10px 16px;border-radius:12px;background:#f1f7f6;font-size:24px;font-weight:800">Total indicatif<span class="prix" style="color:#10201f">6 901,00 €</span></div>
+      </div>
+      <div id="r5" class="fl" style="gap:16px;margin-top:16px"><span id="copier" class="fl" style="flex:1;justify-content:center;gap:12px;padding:16px;border-radius:16px;background:#0c6b66;color:#fff;font-size:27px;font-weight:800"></span><span style="padding:16px 20px;border-radius:16px;border:2px solid #0c6b66;color:#0c6b66;font-size:23px;font-weight:700">Fiche PDF</span></div>
+    </div>
+  </div>
+
+  <!-- 5 · FICHES -->
+  <div class="scene" id="s5">
+    <div class="abs" id="s5txt" style="left:110px;top:220px;width:640px">
+      <div class="kicker">2 · Les fiches officielles</div>
+      <div class="titre" style="margin-top:16px;font-size:60px">Remplies dans votre navigateur</div>
+      <div id="s5b1" class="fl" style="margin-top:46px;gap:18px;font-size:32px;font-weight:600"><span class="puce"></span>Le modèle officiel, inchangé</div>
+      <div id="s5b2" class="fl" style="margin-top:22px;gap:18px;font-size:32px;font-weight:600"><span class="puce"></span>Cochez, complétez, imprimez</div>
+      <div id="s5b3" class="fl" style="margin-top:22px;gap:18px;font-size:32px;font-weight:600"><span class="puce"></span>Rien n’est transmis</div>
+    </div>
+    <div class="abs" id="s5docs" style="left:820px;top:200px;width:1000px;height:700px">
+      <div class="abs carte" id="docE" style="left:0;top:40px;width:470px;padding:16px;overflow:hidden"><div style="font-size:20px;font-weight:800;color:#0b5f5a;margin-bottom:10px">ÉTAPE 1 · Fiche d’évaluation des besoins</div><img src="img/eval-p1.png" style="width:100%;display:block;border-radius:8px;border:1px solid #e5e7eb"></div>
+      <div class="abs carte" id="docP" style="left:520px;top:40px;width:470px;padding:16px;overflow:hidden"><div style="font-size:20px;font-weight:800;color:#0b5f5a;margin-bottom:10px">ÉTAPE 2 · Fiche de préconisation</div><img src="img/preco-p1-vide.png" style="width:100%;display:block;border-radius:8px;border:1px solid #e5e7eb"></div>
+    </div>
+    <div class="abs carte" id="p1" style="left:840px;top:170px;width:960px;padding:24px;overflow:hidden">
+      <div style="position:relative;width:912px;height:575px">
+        <img src="img/preco-p1-vide.png" style="position:absolute;inset:0;width:912px">
+        <img id="p1r" src="img/preco-p1-rempli.png" style="position:absolute;inset:0;width:912px;opacity:0">
+      </div>
+    </div>
+    <div class="abs carte" id="p2" style="left:800px;top:120px;width:720px;padding:20px;overflow:hidden">
+      <div id="p2box" style="position:relative;width:680px;height:808px;background:url(img/preco-p2-vide.png) 0 0/680px 808px no-repeat"></div>
+    </div>
+    <div class="abs fl" id="s5warn" style="left:1555px;top:560px;width:300px;gap:14px;padding:18px 20px;border-radius:16px;background:#fffbeb;border:2px solid #fbbf24;color:#92400e;font-size:24px;font-weight:700;align-items:flex-start;line-height:1.3">
+      <svg width="32" height="32" style="flex:none" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/></svg>
+      Identité du patient et du prescripteur : à la main, après impression
+    </div>
+    <div class="abs fl" id="s5print" style="left:1585px;top:860px;gap:12px;padding:14px 26px;border-radius:14px;background:#0c6b66;color:#fff;font-size:26px;font-weight:800">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+      <span id="s5printT">Imprimer</span>
+    </div>
+  </div>
+
+  <!-- 6 · MOTEURS -->
+  <div class="scene" id="s6">
+    <div class="abs center kicker" id="s6k" style="top:120px">3 · Les moteurs de recherche</div>
+    <div class="abs center titre" id="s6t" style="top:168px;font-size:60px">Toute la nomenclature à portée de clic</div>
+    <div class="abs fl" id="s6tabs" style="left:0;right:0;top:280px;justify-content:center;gap:16px">
+      <span class="onglet" id="tab0">Recherche LPPR</span><span class="onglet" id="tab1">Évaluation de cumul</span><span class="onglet" id="tab2">Catalogue des modèles</span><span class="onglet" id="tab3">Spécificités de prescription</span>
+    </div>
+    <!-- LPPR -->
+    <div class="abs carte m" id="m0" style="left:260px;top:380px;width:1400px;padding:30px 40px">
+      <div class="fl" style="justify-content:space-between"><div style="font-size:30px;font-weight:800">Recherche nomenclature LPPR</div><div style="font-size:22px;color:#5b6b69">465 codes LPP indexés · type, marque, nature ou code</div></div>
+      <div class="fl" style="height:76px;margin-top:18px;border-radius:16px;border:2.5px solid #5eead4;background:#f0fdfa;padding:0 24px;gap:16px">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0c6b66" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span id="m0s" style="font-size:32px;font-weight:600"></span><span id="m0c" style="width:3px;height:38px;background:#0c6b66;margin-left:-12px"></span>
+      </div>
+      <div class="fl" style="justify-content:space-between;margin-top:18px"><span style="font-size:22px;font-weight:700;color:#5b6b69">Résultats</span><span id="m0n" style="font-size:22px;font-weight:700;padding:5px 16px;border-radius:999px;background:#ccfbf1;color:#0b5f5a">3 références</span></div>
+      <div id="m0r"></div>
+    </div>
+    <!-- CUMUL -->
+    <div class="abs carte m" id="m1" style="left:260px;top:380px;width:1400px;padding:34px 40px">
+      <div style="font-size:30px;font-weight:800">Deux VPH sont-ils cumulables ?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px">
+        <div><div style="font-size:21px;font-weight:800;color:#5b6b69;letter-spacing:.08em">JE POSSÈDE DÉJÀ · ACHAT</div><div class="fl" style="margin-top:12px;height:74px;border-radius:16px;border:2.5px solid #99f6e4;background:#f0fdfa;padding:0 22px;font-size:27px;font-weight:700"><span class="code" style="margin-right:14px">FRM</span>Fauteuil roulant manuel</div></div>
+        <div><div style="font-size:21px;font-weight:800;color:#5b6b69;letter-spacing:.08em">JE SOUHAITE ACQUÉRIR · ACHAT</div><div id="m1s" class="fl" style="margin-top:12px;height:74px;border-radius:16px;border:2.5px solid #99f6e4;background:#f0fdfa;padding:0 22px;font-size:27px;font-weight:700"></div></div>
+      </div>
+      <div id="m1v" class="fl" style="margin-top:28px;gap:18px;padding:22px 28px;border-radius:18px;font-size:30px;font-weight:800"></div>
+    </div>
+    <!-- CATALOGUE -->
+    <div class="abs carte m" id="m2" style="left:260px;top:380px;width:1400px;padding:30px 40px">
+      <div class="fl" style="justify-content:space-between"><div style="font-size:30px;font-weight:800">Recherche de VPH par fabricant et catégorie</div><div style="font-size:22px;color:#5b6b69">401 modèles inscrits · liste CERAH</div></div>
+      <div class="fl" style="gap:22px;margin-top:18px">
+        <div class="fl" style="flex:1;height:66px;border-radius:14px;border:2.5px solid #99f6e4;background:#f0fdfa;padding:0 20px;font-size:24px;font-weight:600">Tous les fabricants</div>
+        <div id="m2f" class="fl" style="flex:1;height:66px;border-radius:14px;border:2.5px solid #99f6e4;background:#f0fdfa;padding:0 20px;font-size:24px;font-weight:600"></div>
+      </div>
+      <div id="m2n" style="margin-top:20px;font-size:24px;font-weight:800;color:#0b5f5a"></div>
+      <div id="m2g" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px"></div>
+    </div>
+    <!-- SPÉCIFICITÉS -->
+    <div class="abs carte m" id="m3" style="left:260px;top:380px;width:1400px;padding:34px 40px">
+      <div class="fl" style="gap:20px"><div style="font-size:30px;font-weight:800">Spécificités de prescription</div><span class="code" style="font-size:28px">FRE</span><span style="font-size:24px;font-weight:700;padding:6px 16px;border-radius:999px;background:#ffedd5;color:#9a3412">Achat</span></div>
+      <div id="sp1" style="margin-top:18px;padding:14px 0;border-top:2px solid #e8f0ef"><div style="font-size:18px;font-weight:800;color:#5b6b69;letter-spacing:.1em">PRESCRIPTEUR</div><div style="font-size:26px;margin-top:4px">Médecin MPR, titulaire d’un DU d’appareillage, ou ergothérapeute en équipe pluridisciplinaire</div></div>
+      <div id="sp2" style="padding:14px 0;border-top:2px solid #e8f0ef"><div style="font-size:18px;font-weight:800;color:#5b6b69;letter-spacing:.1em">ÉVALUATION DES BESOINS</div><div style="font-size:26px;margin-top:4px">Équipe pluridisciplinaire, indépendante des fabricants et distributeurs</div></div>
+      <div id="sp3" class="fl" style="gap:22px;padding:14px 0;border-top:2px solid #e8f0ef;font-size:26px"><b>Fiche de préconisation : requise</b><span style="padding:5px 14px;border-radius:10px;background:#fef3c7;color:#92400e;border:2px solid #fbbf24;font-size:22px;font-weight:800">DAP requise</span><span>· Évaluation environnementale renforcée</span></div>
+    </div>
+  </div>
+
+  <!-- 7 · ATOUTS -->
+  <div class="scene" id="s7">
+    <div class="abs center titre" id="s7t" style="top:150px">Pensé pour les prescripteurs</div>
+    <div class="abs" id="s7grid" style="left:210px;top:320px;width:1500px;display:grid;grid-template-columns:1fr 1fr;gap:34px"></div>
+  </div>
+
+  <!-- 8 · OUTRO -->
+  <div class="scene" id="s8">
+    <div class="abs center" id="s8logo" style="top:160px"><svg width="170" height="170" viewBox="0 0 64 64" id="logoBig"></svg></div>
+    <div class="abs center" id="s8marque" style="top:370px;font-size:76px;font-weight:800;letter-spacing:-.02em">PRECON<span style="color:#5eead4">IA</span> <span style="color:#fb923c">Prescription VPH</span></div>
+    <div class="abs center" id="s8slogan" style="top:486px;font-size:52px;font-weight:700">La prescription des fauteuils roulants, simplifiée</div>
+    <div class="abs center" id="s8url" style="top:610px"><span class="mono" style="display:inline-block;padding:22px 48px;border-radius:22px;background:#fff;color:#073f3c;font-size:56px;font-weight:800;box-shadow:0 30px 70px -20px rgba(249,115,22,.55)">preconia.fr</span></div>
+    <div class="abs center" id="s8sign" style="top:800px;font-size:30px;color:#ccfbf1;font-weight:500">Gratuit · sans inscription · conçu par le Dr Thomas Bredel, médecin MPR</div>
+    <div class="abs center" id="s8src" style="top:852px;font-size:24px;color:#5eead4;font-weight:500">Aide à la décision non opposable : ne remplace ni l’évaluation ni l’essai du fauteuil</div>
+  </div>
+
+  <svg class="curseur" id="curseur" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.3 3.9 7.4-3 1.6-3.9-7.5L4 19z" fill="#fff" stroke="#10201f" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div class="halo" id="halo"></div>
+  <div class="barre" id="barre"></div>
+</div>
+
+<script>
+const DUREE = 116;
+/* ------------------------------------------------------------------ outils */
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (p) => 1 - Math.pow(1 - p, 3);
+const eio = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const back = (p) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const lerp = (a, b, p) => a + (b - a) * p;
+function show(el, p, dy = 40) { el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; }
+function vis(el, on) { el.style.display = on ? "" : "none"; }
+function scene(el, t, a, b) {
+  const on = t >= a - 0.01 && t <= b + 0.01;
+  el.style.display = on ? "block" : "none";
+  if (!on) return false;
+  const out = seg(t, b - 0.5, b);
+  el.style.opacity = 1 - eio(out);
+  el.style.transform = `translateY(${-eio(out) * 30}px)`;
+  return true;
+}
+const taper = (texte, p) => texte.slice(0, Math.round(texte.length * clamp(p)));
+const COCHE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function cocher(ligne, on) { const c = ligne.querySelector(".case"); c.style.background = on ? "#0c6b66" : "#fff"; c.style.borderColor = on ? "#0c6b66" : "#9cc7c3"; c.innerHTML = on ? COCHE : ""; ligne.style.borderColor = on ? "#5eead4" : "#e3eeed"; ligne.style.background = on ? "#f0fdfa" : "#fff"; }
+function puces(ids, actif, t, debuts) {
+  ids.forEach((id, k) => {
+    const el = $(id), vu = t >= debuts[k], on = id === actif;
+    el.style.opacity = vu ? (on ? 1 : 0.6) : 0.22;
+    el.querySelector(".puce").style.background = on ? "#fb923c" : vu ? "#5eead4" : "transparent";
+    el.querySelector(".puce").style.borderColor = on ? "#fb923c" : "#5eead4";
+  });
+}
+function logo(svg) {
+  const id = "g" + Math.random().toString(36).slice(2);
+  const spokes = [0, 90, 135, 180, 225, 270, 315].map((d) => `<line x1="32" y1="32" x2="32" y2="14" stroke-width="2.1" transform="rotate(${d} 32 32)"/>`).join("");
+  svg.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C6B66"/><stop offset="1" stop-color="#073F3C"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#${id})" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+  <g stroke="#EAF3F1" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="20" stroke-width="3.4"/><circle cx="32" cy="32" r="13.5" stroke-width="1.6" opacity="0.45"/>${spokes}</g>
+  <g transform="rotate(45 32 32)"><line x1="32" y1="32" x2="32" y2="13" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="11.5" r="3.4" fill="#F59E0B"/></g>
+  <circle cx="32" cy="32" r="3.2" fill="#EAF3F1"/>`;
+}
+logo($("logoMini")); logo($("logoS1")); logo($("logoBig"));
+
+/* ------------------------------------------------------------------ construction */
+const CHIFFRES = [["16", "catégories de VPH"], ["3", "modes : achat, LLD, LCD"], ["3", "paliers de prescripteurs"], ["465", "codes LPP"]];
+const tuiles2 = CHIFFRES.map(([n, l]) => { const e = document.createElement("div"); e.className = "tuile"; e.style.cssText += ";flex-direction:column;gap:10px;text-align:center"; e.innerHTML = `<div class="mono" style="font-size:96px;font-weight:800;color:#fb923c;line-height:1">${n}</div><div style="font-size:30px;font-weight:700;line-height:1.2">${l}</div>`; $("s2grid").appendChild(e); return e; });
+
+const ETAPES = [["ÂGE", "Adulte"], ["MISE À DISPO", "Première"], ["CUMUL", "Aucun VPH"], ["DURÉE", "Durable"], ["PRISE EN CHARGE", "Achat"], ["MOBILITÉ", "Manuel / podal"], ["DISPOSITIF", "FRMA"], ["CONFIGURATION", "Finalisée"]];
+const etapes = ETAPES.map(([l, v], k) => { const e = document.createElement("div"); e.className = "etape"; e.style.left = 120 + (k % 4) * 430 + "px"; e.style.top = 290 + Math.floor(k / 4) * 86 + "px"; e.innerHTML = `<div class="l">${l}</div><div class="v">…</div>`; $("s3etapes").appendChild(e); e.__v = v; return e; });
+const QUESTIONS = [
+  { a: 17.4, clic: 19.6, titre: "Âge du patient", sous: "Seuil réglementaire : poussettes avant 16 ans, durées de prise en charge", opts: [["16 ans et plus", ""], ["Moins de 16 ans", ""]], choix: 0, remplit: [0] },
+  { a: 20.2, clic: 22.0, titre: "Durée prévisible du besoin", sous: "Oriente vers l’achat, la location longue ou courte durée", opts: [["Temporaire — 3 mois ou moins", "location courte durée"], ["Durable — 6 mois ou plus", "achat ou location longue durée"]], choix: 1, remplit: [1, 2, 3] },
+  { a: 22.9, clic: 24.8, titre: "Capacité de propulsion", sous: "Propulsion par l’utilisateur ou par moteur électrique", opts: [["Propulsion manuelle / podale", ""], ["Propulsion électrique", ""]], choix: 0, remplit: [4, 5] },
+  { a: 25.6, clic: 27.4, titre: "Configuration manuelle", sous: "Le dispositif correspondant au besoin dominant", opts: [["FRM", "fauteuil roulant manuel"], ["FRMA", "fauteuil roulant manuel actif"], ["FRMC", "manuel multi-configurable"], ["FRMP", "manuel de positionnement"]], choix: 1, remplit: [6] },
+];
+function poserQuestion(q) {
+  $("s3qt").textContent = q.titre; $("s3qs").textContent = q.sous;
+  $("s3qo").innerHTML = q.opts.map(([o, s], k) => `<div class="opt" data-k="${k}">${o.length <= 5 ? `<span class="code" style="font-size:26px;margin-right:16px">${o}</span>` : o}<small>${s}</small></div>`).join("");
+}
+const LPPR = [
+  ["4937991", "VPH, adjonction, repose-jambe électrique droit et gauche pour FRE", "Adjonctions communes", ""],
+  ["9967169", "VPH, adjonction, repose-jambe électrique droit et gauche pour FRE", "Adjonctions VPH modulaire", "LOGO SILVER"],
+  ["9934282", "VPH, adjonction, repose-jambe électrique droit et gauche — FRE, FREP, FREV", "Adjonctions communes", "INVACARE"],
+].map(([c, l, cat, marque]) => { const d = document.createElement("div"); d.style.cssText = "display:flex;gap:18px;align-items:center;padding:16px 20px;border-radius:16px;border:2px solid #e3eeed;margin-top:12px"; d.innerHTML = `<span class="code" style="font-size:24px">${c}</span><div style="flex:1"><div style="font-size:24px;font-weight:700">${l}</div><div style="font-size:19px;color:#5b6b69;margin-top:2px">${cat}</div></div>${marque ? `<span style="font-size:18px;font-weight:700;padding:5px 12px;border-radius:999px;background:#f1f5f9;color:#475569">${marque}</span>` : ""}`; $("m0r").appendChild(d); return d; });
+const MODELES = [["ROGUE 2", "AMI AUTONOMIE", "9519873"], ["ROGUE XP", "AMI AUTONOMIE", "9519873"], ["EOS", "AMYMAT", "9589075"], ["Quasar", "AMYMAT", "9589075"], ["Apex Aluminium", "DPZ SERVICES", "9580430"], ["Apex Carbon", "DPZ SERVICES", "9580430"]]
+  .map(([m, f, c]) => { const d = document.createElement("div"); d.style.cssText = "padding:16px 18px;border-radius:16px;border:2px solid #e3eeed"; d.innerHTML = `<div class="fl" style="gap:10px"><span class="code" style="font-size:19px">FRMA</span><b style="font-size:24px">${m}</b></div><div style="font-size:19px;color:#5b6b69;margin-top:6px">${f} · <span class="mono">${c}</span></div><div style="font-size:18px;color:#0c6b66;font-weight:700;margin-top:6px">Bon de commande / fiche tarif</div>`; $("m2g").appendChild(d); return d; });
+const ATOUTS = [["0 €", "gratuit, sans inscription", "sur ordinateur comme sur mobile"], ["0", "donnée patient enregistrée", "rien n’est conservé, rien n’est transmis"], ["✓", "base vérifiée", "contrôlée contre la base officielle de l’Assurance maladie"], ["MPR", "conçu par un médecin", "pour les médecins, ergothérapeutes et équipes"]];
+const tuiles7 = ATOUTS.map(([n, t, d]) => { const e = document.createElement("div"); e.className = "tuile"; e.innerHTML = `<div class="mono" style="font-size:80px;font-weight:800;color:#fb923c;min-width:190px;text-align:center">${n === "✓" ? '<svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : n}</div><div><div style="font-size:40px;font-weight:800;line-height:1.1">${t}</div><div style="font-size:27px;color:#ccfbf1;margin-top:10px;line-height:1.3">${d}</div></div>`; $("s7grid").appendChild(e); return e; });
+
+/* fiche de préconisation p. 2 : rangées des champs (coordonnées PDF → image 780 px de large) */
+const K2 = 680 / 404; // recadrage 36→440 pt × 170→650 pt, affiché sur 680 px
+const RANGEES = [[192, 305], [309, 343], [347, 394], [398, 445], [449, 496], [500, 535], [539, 577], [581, 642]];
+const voiles = RANGEES.map(([y0, y1]) => { const d = document.createElement("div"); d.style.cssText = `position:absolute;left:${(164 - 36) * K2}px;top:${(y0 - 170) * K2}px;height:${(y1 - y0) * K2}px;width:0;background:url(img/preco-p2-rempli.png) ${-(164 - 36) * K2}px ${-(y0 - 170) * K2}px/680px 808px no-repeat`; $("p2box").appendChild(d); return d; });
+const DEBUT_P2 = 59.6, PAS_P2 = 0.82;
+
+/* ------------------------------------------------------------------ curseur */
+const CHEMIN = [ // positions mesurées (media/outils/mesurer.mjs)
+  [18.6, 1960, 1000], [19.3, 900, 672], [19.9, 900, 672], [21.4, 900, 754], [22.2, 900, 754], [24.2, 900, 672], [25.0, 900, 672], [26.9, 900, 754], [27.7, 900, 754],
+  [29.3, 373, 700], [30.3, 373, 700], [31.5, 1010, 700], [32.3, 1010, 700], [34.4, 1494, 930], [35.4, 1494, 930], [36.6, 1960, 1060],
+  [46.4, 1960, 1060], [47.1, 1150, 776], [48.2, 1150, 776], [49.0, 1960, 1060],
+  [56.6, 1960, 900], [57.2, 912, 561], [58.2, 912, 561], [59.0, 1960, 900],
+  [67.6, 1960, 1060], [68.3, 1686, 891], [69.2, 1686, 891], [70.0, 1960, 1060],
+  [84.8, 1960, 700], [85.5, 1298, 551], [86.4, 1298, 551], [87.0, 1960, 700],
+  [89.4, 1960, 700], [90.0, 1296, 500], [90.8, 1296, 500], [91.4, 1960, 700],
+];
+const CLICS = [19.6, 22.0, 24.8, 27.4, 30.0, 32.0, 35.0, 47.5, 57.6, 68.6, 85.6, 90.2];
+function curseur(t) {
+  const c = $("curseur"), h = $("halo");
+  let i = CHEMIN.findIndex((p, k) => k < CHEMIN.length - 1 && t >= p[0] && t <= CHEMIN[k + 1][0]);
+  const dansClic = CLICS.find((k) => t >= k && t < k + 0.45);
+  if (i < 0) { c.style.opacity = 0; h.style.opacity = 0; return; }
+  const [ta, xa, ya] = CHEMIN[i], [tb, xb, yb] = CHEMIN[i + 1];
+  if (xa >= 1950 && xb >= 1950) { c.style.opacity = 0; h.style.opacity = 0; return; }
+  const p = eio(seg(t, ta, tb)), x = lerp(xa, xb, p), y = lerp(ya, yb, p);
+  const s = dansClic ? 1 - 0.18 * Math.sin(Math.PI * seg(t, dansClic, dansClic + 0.2)) : 1;
+  c.style.opacity = 1; c.style.left = x - 6 + "px"; c.style.top = y - 3 + "px"; c.style.transform = `scale(${s})`;
+  if (dansClic) { const q = seg(t, dansClic, dansClic + 0.45); h.style.opacity = 1 - q; h.style.left = x - 45 + "px"; h.style.top = y - 45 + "px"; h.style.transform = `scale(${0.4 + q * 0.9})`; }
+  else h.style.opacity = 0;
+}
+
+/* ------------------------------------------------------------------ rendu */
+function render(t) {
+  t = clamp(t, 0, DUREE);
+  $("b1").style.transform = `translate(${180 + 160 * Math.sin(t * 0.21)}px, ${70 + 90 * Math.cos(t * 0.17)}px)`;
+  $("b2").style.transform = `translate(${1260 + 170 * Math.cos(t * 0.19)}px, ${540 + 110 * Math.sin(t * 0.23)}px)`;
+  $("b3").style.transform = `translate(${760 + 220 * Math.sin(t * 0.13 + 1)}px, ${-140 + 90 * Math.sin(t * 0.29)}px)`;
+  $("b2").style.opacity = 0.28;
+  $("grille").style.transform = `translate(${(t * 6) % 80}px, ${(t * 4) % 80}px)`;
+  $("barre").style.width = (t / DUREE) * 100 + "%";
+  const m = seg(t, 8.2, 8.9) * (1 - seg(t, 107.6, 108.2));
+  $("marque").style.opacity = m * 0.9;
+
+  // 1 · intro
+  if (scene($("s1"), t, 0, 8)) {
+    show($("s1pill"), eo(seg(t, 0.3, 1.0)), 30);
+    show($("s1t1"), eo(seg(t, 0.8, 1.7)), 50);
+    show($("s1t2"), eo(seg(t, 1.8, 2.6)), 40);
+    const l = back(seg(t, 3.3, 4.1)); $("s1logo").style.opacity = clamp(l * 1.3); $("s1logo").style.transform = `scale(${0.5 + 0.5 * l}) rotate(${(1 - clamp(l)) * -60}deg)`;
+    document.querySelectorAll(".s1m").forEach((e, k) => { const p = back(seg(t, 4.6 + k * 0.3, 5.2 + k * 0.3)); e.style.opacity = clamp(p * 1.4); e.style.transform = `scale(${0.7 + 0.3 * p})`; });
+  }
+
+  // 2 · réforme
+  if (scene($("s2"), t, 8, 16)) {
+    show($("s2t"), eo(seg(t, 8.2, 8.9)));
+    tuiles2.forEach((e, k) => { const p = back(seg(t, 9.0 + k * 0.35, 9.7 + k * 0.35)); e.style.opacity = clamp(p * 1.4); e.style.transform = `translateY(${(1 - clamp(p)) * 50}px)`; });
+    show($("s2c"), eo(seg(t, 11.6, 12.4)), 30);
+  }
+
+  // 3 · parcours guidé
+  if (scene($("s3"), t, 16, 37.5)) {
+    show($("s3h"), eo(seg(t, 16.1, 16.8)));
+    etapes.forEach((e, k) => {
+      const p = eo(seg(t, 16.4 + k * 0.08, 16.9 + k * 0.08)); e.style.opacity = p;
+      const q = QUESTIONS.find((q) => q.remplit.includes(k));
+      const quand = k === 7 ? 35.2 : q ? q.clic + 0.2 + q.remplit.indexOf(k) * 0.18 : 99;
+      const plein = t >= quand;
+      e.style.background = plein ? "linear-gradient(120deg,#0c6b66,#0a5550)" : "transparent";
+      e.style.borderStyle = plein ? "solid" : "dashed"; e.style.borderColor = plein ? "#14b8a6" : "rgba(153,246,228,.35)";
+      e.querySelector(".v").textContent = plein ? (k === 7 ? "✓ " : "") + e.__v : "…";
+      e.style.transform = `scale(${t >= quand && t < quand + 0.25 ? 1.05 : 1})`;
+    });
+    const adj = t >= 28.0;
+    vis($("s3q"), !adj); vis($("s3adj"), adj);
+    if (!adj) {
+      const q = [...QUESTIONS].reverse().find((q) => t >= q.a) || QUESTIONS[0];
+      if ($("s3q").__q !== q) { poserQuestion(q); $("s3q").__q = q; }
+      const p = eo(seg(t, q.a, q.a + 0.45)); $("s3q").style.opacity = p; $("s3q").style.transform = `translateY(${(1 - p) * 30}px)`;
+      $("s3qo").querySelectorAll(".opt").forEach((o, k) => {
+        const sel = k === q.choix && t >= q.clic;
+        o.style.borderColor = sel ? "#0c6b66" : "#d7e7e5"; o.style.background = sel ? "#0c6b66" : "#fff"; o.style.color = sel ? "#fff" : "#10201f";
+        const sm = o.querySelector("small"); if (sm) sm.style.color = sel ? "#ccfbf1" : "#5b6b69";
+      });
+    } else {
+      const p = eo(seg(t, 28.0, 28.6)); $("s3adj").style.opacity = p; $("s3adj").style.transform = `translateY(${(1 - p) * 40}px)`;
+      cocher($("aLevier"), t >= 30.0); cocher($("aCoussin"), t >= 32.0);
+      const f = back(seg(t, 32.2, 32.8)); $("aForfait").style.opacity = clamp(f * 1.4); $("aForfait").style.transform = `scale(${0.85 + 0.15 * f})`;
+      $("aTerminer").style.background = t >= 35.0 && t < 35.5 ? "#0a4f4b" : "#0c6b66";
+    }
+    const note = t >= 32.4 ? "Le forfait de positionnement est déduit des PAP cochés." : t >= 28.4 ? "Seules les adjonctions compatibles avec le dispositif sont proposées." : t >= 17.4 ? "Chaque réponse filtre les catégories et les règles applicables." : "";
+    $("s3note").textContent = note; $("s3note").style.opacity = note ? 1 : 0;
+  }
+
+  // 4 · résultat
+  if (scene($("s4"), t, 37.5, 52)) {
+    show($("s4txt"), eo(seg(t, 37.6, 38.3)));
+    $("s4card").style.opacity = eo(seg(t, 37.8, 38.5)); $("s4card").style.transform = `translateX(${(1 - eo(seg(t, 37.8, 38.5))) * 80}px)`;
+    ["r1", "r2", "r3", "r4", "r5"].forEach((id, k) => show($(id), eo(seg(t, 38.8 + k * 0.9, 39.4 + k * 0.9)), 20));
+    puces(["s4b1", "s4b2", "s4b3", "s4b4"], t >= 48.6 ? "s4b4" : t >= 41.5 ? "s4b3" : t >= 39.7 ? "s4b2" : "s4b1", t, [38.8, 39.7, 41.5, 48.6]);
+    const copie = t >= 47.55;
+    $("copier").innerHTML = copie ? COCHE.replace('width="20" height="20"', 'width="28" height="28"') + " Codes copiés" : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg> Copier tous les codes LPP (3)';
+    $("copier").style.background = copie ? "#16a34a" : "#0c6b66";
+  }
+
+  // 5 · fiches
+  if (scene($("s5"), t, 52, 72)) {
+    show($("s5txt"), eo(seg(t, 52.1, 52.8)));
+    puces(["s5b1", "s5b2", "s5b3"], t >= 66.6 ? "s5b3" : t >= 56.4 ? "s5b2" : "s5b1", t, [52.8, 56.4, 66.6]);
+    const docs = t < 56.4;
+    vis($("s5docs"), docs);
+    if (docs) {
+      [["docE", 52.8], ["docP", 53.3]].forEach(([id, a]) => { const p = back(seg(t, a, a + 0.6)); $(id).style.opacity = clamp(p * 1.4); $(id).style.transform = `translateY(${(1 - clamp(p)) * 60}px) rotate(${(1 - clamp(p)) * (id === "docE" ? -4 : 4)}deg)`; });
+      const z = eio(seg(t, 55.8, 56.4)); $("docE").style.opacity = 1 - z; $("docP").style.transform = `scale(${1 + z * 0.3}) translateX(${-z * 120}px)`;
+    }
+    const v1 = t >= 56.4 && t < 59.2; vis($("p1"), v1);
+    if (v1) { const p = eo(seg(t, 56.4, 56.9)); $("p1").style.opacity = p * (1 - seg(t, 58.9, 59.2)); $("p1r").style.opacity = seg(t, 57.65, 57.85); }
+    const v2 = t >= 59.0; vis($("p2"), v2);
+    if (v2) {
+      const p = eo(seg(t, 59.0, 59.5)); $("p2").style.opacity = p; $("p2").style.transform = `translateY(${(1 - p) * 40}px)`;
+      voiles.forEach((v, k) => { const a = DEBUT_P2 + k * PAS_P2; v.style.width = (440 - 164) * K2 * eio(seg(t, a, a + PAS_P2 * 0.85)) + "px"; });
+    }
+    const w = back(seg(t, 66.6, 67.2)); $("s5warn").style.opacity = clamp(w * 1.4); $("s5warn").style.transform = `scale(${0.9 + 0.1 * w})`; vis($("s5warn"), t >= 66.5);
+    const pr = eo(seg(t, 67.6, 68.1)); $("s5print").style.opacity = pr; vis($("s5print"), t >= 67.5);
+    $("s5printT").textContent = t >= 68.65 ? "Impression…" : "Imprimer";
+  }
+
+  // 6 · moteurs
+  if (scene($("s6"), t, 72, 100)) {
+    show($("s6k"), eo(seg(t, 72.1, 72.7))); show($("s6t"), eo(seg(t, 72.3, 73.0)));
+    show($("s6tabs"), eo(seg(t, 72.6, 73.3)), 20);
+    const fen = [[73.3, 81], [81, 89], [89, 95], [95, 100]];
+    const actif = fen.findIndex(([a, b]) => t >= a && t < b);
+    [0, 1, 2, 3].forEach((k) => {
+      const tab = $("tab" + k), on = k === actif;
+      tab.style.background = on ? "#f97316" : "transparent"; tab.style.color = on ? "#fff" : "#99f6e4"; tab.style.borderColor = on ? "#f97316" : "rgba(153,246,228,.3)";
+      const m = $("m" + k), [a, b] = fen[k];
+      const dedans = t >= a && t < b + 0.01; vis(m, dedans);
+      if (dedans) { const p = eo(seg(t, a, a + 0.5)) * (1 - (k < 3 ? seg(t, b - 0.35, b) : 0)); m.style.opacity = p; m.style.transform = `translateY(${(1 - eo(seg(t, a, a + 0.5))) * 30}px)`; }
+    });
+    // LPPR
+    $("m0s").textContent = taper("repose jambe électrique", seg(t, 74.3, 76.1));
+    $("m0c").style.opacity = Math.floor(t * 2.2) % 2 ? 0.15 : 1;
+    $("m0n").style.opacity = t >= 76.4 ? 1 : 0;
+    LPPR.forEach((d, k) => show(d, eo(seg(t, 76.4 + k * 0.2, 76.9 + k * 0.2)), 24));
+    // cumul
+    const fre = t >= 85.7;
+    $("m1s").innerHTML = `<span class="code" style="margin-right:14px">${fre ? "FRE" : "FRMA"}</span>${fre ? "Fauteuil roulant électrique" : "Fauteuil roulant manuel actif"}`;
+    $("m1s").style.borderColor = t >= 85.6 && t < 86.2 ? "#f97316" : "#99f6e4";
+    const v = $("m1v"), vp = eo(seg(t, fre ? 85.9 : 82.6, fre ? 86.4 : 83.2));
+    v.style.opacity = t >= 82.6 ? vp : 0; v.style.transform = `scale(${0.94 + 0.06 * vp})`;
+    v.style.background = fre ? "#ecfdf5" : "#fef2f2"; v.style.border = `2.5px solid ${fre ? "#6ee7b7" : "#fca5a5"}`; v.style.color = fre ? "#065f46" : "#991b1b";
+    v.innerHTML = fre ? "Cumul autorisé <span style=\"font-weight:600;font-size:25px\">· FRM (achat) + FRE (achat) — catégories cumulables</span>" : "Cumul interdit <span style=\"font-weight:600;font-size:25px\">· FRM (achat) + FRMA (achat) — catégories non cumulables</span>";
+    // catalogue
+    const filtre = t >= 90.25;
+    $("m2f").innerHTML = filtre ? '<span class="code" style="margin-right:12px">FRMA</span>Fauteuil roulant manuel actif' : "Toutes les catégories";
+    $("m2f").style.borderColor = t >= 90.2 && t < 90.8 ? "#f97316" : "#99f6e4";
+    $("m2n").textContent = filtre ? "48 modèles · Fauteuil roulant manuel actif" : "401 modèles";
+    MODELES.forEach((d, k) => show(d, filtre ? eo(seg(t, 90.5 + k * 0.12, 91.0 + k * 0.12)) : 0, 20));
+    // spécificités
+    ["sp1", "sp2", "sp3"].forEach((id, k) => show($(id), eo(seg(t, 95.6 + k * 0.6, 96.2 + k * 0.6)), 20));
+  }
+  curseur(t);
+
+  // 7 · atouts
+  if (scene($("s7"), t, 100, 108)) {
+    show($("s7t"), eo(seg(t, 100.1, 100.7)));
+    tuiles7.forEach((e, k) => { const p = back(seg(t, 100.6 + k * 0.4, 101.3 + k * 0.4)); e.style.opacity = clamp(p * 1.4); e.style.transform = `translateY(${(1 - clamp(p)) * 50}px) scale(${0.92 + 0.08 * p})`; });
+  }
+
+  // 8 · outro
+  if (scene($("s8"), t, 108, DUREE + 1)) {
+    const l = back(seg(t, 108.1, 109.0)); $("s8logo").style.opacity = clamp(l); $("s8logo").style.transform = `scale(${0.6 + 0.4 * l}) rotate(${(1 - clamp(l)) * -40}deg)`;
+    show($("s8marque"), eo(seg(t, 108.6, 109.3))); show($("s8slogan"), eo(seg(t, 109.2, 109.9)));
+    const u = back(seg(t, 109.9, 110.7)); $("s8url").style.opacity = clamp(u); $("s8url").style.transform = `scale(${0.8 + 0.2 * u})`;
+    show($("s8sign"), eo(seg(t, 110.8, 111.5)), 20); show($("s8src"), eo(seg(t, 111.1, 111.8)), 20);
+  }
+}
+
+function ajuster() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+window.render = render;
+window.DUREE = DUREE;
+const params = new URLSearchParams(location.search);
+if (!params.has("capture")) {
+  addEventListener("resize", ajuster); ajuster();
+  if (params.has("t")) render(parseFloat(params.get("t")));
+  else { const t0 = performance.now(); const boucle = () => { render(((performance.now() - t0) / 1000) % (DUREE + 1)); requestAnimationFrame(boucle); }; boucle(); }
+}
+</script>
+</body>
+</html>

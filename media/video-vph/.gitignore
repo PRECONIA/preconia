@@ -1,0 +1,3 @@
+# Rendus vidéo : fichiers lourds, régénérables avec « node media/outils/rendre.mjs media/video-vph »
+*.mp4
+*.wav

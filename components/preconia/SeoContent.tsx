@@ -71,6 +71,18 @@ export function SeoContent() {
         },
       },
       {
+        // démonstration vidéo (motion design) : éligible aux résultats vidéo de Google
+        "@type": "VideoObject",
+        name: "PRECONIA Prescription VPH : la démonstration en 2 minutes",
+        description:
+          "Le parcours guidé de prescription d'un fauteuil roulant (catégorie, prescripteur, accord préalable, codes LPP et tarifs), les fiches officielles d'évaluation et de préconisation à remplir dans le navigateur, et les moteurs de recherche de la nomenclature VPH 2025.",
+        thumbnailUrl: "https://preconia.fr/videos/preconia-vph-demo.jpg",
+        contentUrl: "https://preconia.fr/videos/preconia-vph-demo.mp4",
+        uploadDate: "2026-11-29",
+        duration: "PT1M56S",
+        inLanguage: "fr",
+      },
+      {
         "@type": "FAQPage",
         mainEntity: FAQ.map((f) => ({
           "@type": "Question",
