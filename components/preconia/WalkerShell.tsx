@@ -1918,6 +1918,19 @@ export function WalkerShell() {
                     Code et libellé, un par ligne — prêts à coller.
                   </p>
 
+                  {/* Rappel des fiches officielles en fin de parcours : elles s'ouvrent dans un nouvel
+                      onglet, le résultat du parcours reste affiché ici. */}
+                  <FichesARemplir
+                    className="mt-4"
+                    intro={
+                      <>
+                        <b>Fiches pas encore remplies ?</b>{" "}Ouvrez-les ici sans perdre votre parcours : elles
+                        s&apos;ouvrent dans un nouvel onglet, se remplissent directement dans le navigateur et
+                        s&apos;impriment, pendant que ce résultat reste affiché.
+                      </>
+                    }
+                  />
+
                   {/* Prestations associées : MAD (code auto : niveau + MAD1/MAD2) et forfait de
                       livraison — options cochables, encart bleu, copie dédiée. */}
                   <div className="mt-3 rounded-xl border-2 border-blue-400 bg-blue-50 p-4">

@@ -18,13 +18,18 @@ const FICHES = [
   },
 ];
 
-export function FichesARemplir({ className = "" }: { className?: string }) {
+/** `intro` remplace le paragraphe d'accueil (ex. rappel en fin de parcours). */
+export function FichesARemplir({ className = "", intro }: { className?: string; intro?: React.ReactNode }) {
   return (
     <div className={`rounded-xl border border-petrol/25 bg-petrol-tint/35 p-3.5 ${className}`}>
       <p className="text-[12.5px] leading-relaxed text-ink">
-        <b>Fiches officielles à remplir.</b>{" "}Elles s&apos;ouvrent dans un nouvel onglet et se remplissent
-        directement dans votre navigateur, en parallèle du parcours guidé : cochez les cases, complétez les
-        champs cliniques, puis imprimez le document.
+        {intro ?? (
+          <>
+            <b>Fiches officielles à remplir.</b>{" "}Elles s&apos;ouvrent dans un nouvel onglet et se remplissent
+            directement dans votre navigateur, en parallèle du parcours guidé : cochez les cases, complétez les
+            champs cliniques, puis imprimez le document.
+          </>
+        )}
       </p>
       <p className="mt-2 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-snug text-amber-900">
         <span aria-hidden className="font-bold">⚠</span>
