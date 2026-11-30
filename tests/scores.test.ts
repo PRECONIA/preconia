@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getCatalogue, getScore, SCORES, slugsListe } from "@/lib/scores/catalogue";
+import { DOMAINES, getCatalogue, getScore, SCORES, slugsListe } from "@/lib/scores/catalogue";
+import { COULEURS_THEMES } from "@/lib/scores/themes";
 import { evaluer, texteACopier } from "@/lib/scores/moteur";
 import { SPECIAUX } from "@/lib/scores/speciaux";
 import type { Agregat, Reponses, Score } from "@/lib/scores/types";
@@ -34,8 +35,11 @@ describe("catalogue PRECONIA Scores", () => {
     expect(new Set(SCORES.map((s) => s.slug)).size).toBe(SCORES.length);
   });
 
-  it("plus de 100 instruments disponibles", () => {
-    expect(getCatalogue().filter((e) => e.statut !== "preparation").length).toBeGreaterThan(100);
+  it("65 instruments, tous détaillés (aucun instrument sous licence), chaque thème coloré", () => {
+    expect(getCatalogue()).toHaveLength(65);
+    expect(SCORES.every((s) => s.mode === "complet")).toBe(true);
+    for (const d of DOMAINES) expect(COULEURS_THEMES[d.id], d.id).toBeDefined();
+    for (const s of SCORES) expect(DOMAINES.map((d) => d.id), s.slug).toContain(s.domaine);
   });
 
   it("définitions cohérentes (ids, conditions, agrégats, bandes, références)", () => {
@@ -91,28 +95,26 @@ describe("calculs", () => {
     expect(marche.principal?.valeur).toBe(90);
   });
 
-  it("KOOS : aucun problème = 100 dans chaque sous-échelle ; deux items manquants tolérés", () => {
-    const d = S("koos-score-genou");
-    const r = evaluer(d, tous(d, 0));
-    expect(r.details.map((x) => x.texte)).toEqual(["100 / 100", "100 / 100", "100 / 100", "100 / 100", "100 / 100"]);
-    const r2 = evaluer(d, tous(d, 4, (id) => id.startsWith("p") && id !== "p8" && id !== "p9"));
-    expect(r2.details.find((x) => x.label === "Douleur")?.texte).toBe("0 / 100");
+  it("Tinetti : sous-scores équilibre et marche", () => {
+    const d = S("tinetti-poma");
+    const r = evaluer(d, tous(d, 1));
+    expect(r.details.find((x) => x.label === "Marche")?.texte).toBe("10 / 12");
+    expect(r.principal?.valeur).toBe(20);
+    expect(r.bande?.niveau).toBe("modere");
   });
 
-  it("DASH : (moyenne − 1) × 25, 27 réponses minimum", () => {
-    const d = S("dash-membre-superieur");
-    const max = evaluer(d, tous(d, 5, (id) => id.startsWith("q")));
-    expect(max.principal?.valeur).toBe(100);
-    const partiel = (n: number) => evaluer(d, rep(d, Object.fromEntries(Array.from({ length: n }, (_, i) => [`q${i + 1}`, 3]))));
-    expect(partiel(27).principal?.valeur).toBe(50);
-    expect(partiel(26).principal).toBeUndefined();
+  it("Lysholm : bornes d'interprétation", () => {
+    const d = S("score-de-lysholm");
+    const max = { boit: 5, appui: 5, blocage: 15, instab: 25, douleur: 25, gonfl: 10, esc: 10, accr: 5 };
+    expect(evaluer(d, rep(d, max)).bande?.label).toBe("Excellent (95–100)");
+    expect(evaluer(d, rep(d, { ...max, instab: 10, douleur: 15 })).principal?.valeur).toBe(75);
+    expect(evaluer(d, rep(d, { ...max, instab: 10, douleur: 15 })).bande?.niveau).toBe("modere");
   });
 
-  it("TSK : items 4, 8, 12 et 16 inversés", () => {
-    const d = S("tsk-echelle-kinesiophobie-tampa");
-    const r: Reponses = {};
-    for (let n = 1; n <= 17; n++) r[`t${n}`] = 0; // première case cochée partout (« pas du tout d'accord »)
-    expect(evaluer(d, r).principal?.valeur).toBe(13 * 1 + 4 * 4);
+  it("Duruöz : somme des 18 activités", () => {
+    const d = S("duruoz-cochin-echelle-main");
+    expect(evaluer(d, tous(d, 5)).principal?.valeur).toBe(90);
+    expect(evaluer(d, tous(d, 0)).principal?.valeur).toBe(0);
   });
 
   it("Lequesne genou : le choix de l'articulation n'ajoute pas de point", () => {
@@ -165,11 +167,12 @@ describe("calculs", () => {
     expect(faible.bande?.label).toBe("Niveau d'activité faible");
   });
 
-  it("MoCA : +1 point de scolarité, plafonné à 30", () => {
-    const d = S("moca-montreal-cognitive-assessment");
-    expect(evaluer(d, rep(d, { total: 25, scolarite: 1 })).principal?.valeur).toBe(26);
-    expect(evaluer(d, rep(d, { total: 30, scolarite: 1 })).principal?.valeur).toBe(30);
-    expect(evaluer(d, rep(d, { total: 25, scolarite: 0 })).bande?.niveau).toBe("modere");
+  it("TMT : rapport B/A et différence", () => {
+    const d = S("tmt-trail-making-test");
+    const r = evaluer(d, rep(d, { a: 30, b: 95 }));
+    expect(r.principal?.valeur).toBe(3.17);
+    expect(r.bande?.niveau).toBe("modere");
+    expect(r.details.find((x) => x.label.startsWith("Différence"))?.texte).toBe("65 s");
   });
 
   it("Test des cloches : négligence si 6 omissions ou plus sur une moitié", () => {

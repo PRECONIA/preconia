@@ -32,7 +32,7 @@ export default function Image() {
           </div>
         </div>
         <div style={{ display: "flex", gap: 16, fontSize: 28 }}>
-          {["Barthel", "NIHSS", "KOOS", "Berg", "6MWT", "MoCA"].map((t) => (
+          {["Barthel", "NIHSS", "Berg", "TUG", "6MWT", "SPPB"].map((t) => (
             <div
               key={t}
               style={{

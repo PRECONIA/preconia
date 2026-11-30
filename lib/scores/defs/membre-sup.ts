@@ -1,13 +1,9 @@
 /* PRECONIA Scores — épaule, coude et membre supérieur ; poignet, main et dextérité. */
 
-import { batterie, ch, ids, nb, numerotes, oui, plage } from "@/lib/scores/dsl";
+import { batterie, ch, ids, nb, oui } from "@/lib/scores/dsl";
 import type { Item, Score } from "@/lib/scores/types";
 
-const DASH_OPTS = "1=1|2=2|3=3|4=4|5=5";
-const DASH_LICENCE =
-  "Questionnaire © Institute for Work & Health (Toronto), utilisation clinique gratuite : texte non reproduit. Faire remplir la version française officielle, puis reporter la réponse de chaque item (1 = aucune difficulté ou aucun symptôme, 5 = impossible ou extrême).";
 const AMPLITUDE_CONSTANT = "0=0 à 30°|2=31 à 60°|4=61 à 90°|6=91 à 120°|8=121 à 150°|10=Plus de 150°";
-const D10 = (a: string, b: string) => plage(0, 10, { 0: a, 10: b });
 
 const JEBSEN = [
   "Écriture (phrase de 24 lettres)",
@@ -23,63 +19,6 @@ const jebsenItems: Item[] = (["d", "g"] as const).flatMap((c) =>
 );
 
 export const MEMBRE_SUP: Score[] = [
-  {
-    slug: "dash-membre-superieur",
-    nom: "Disabilities of the Arm, Shoulder and Hand",
-    sigle: "DASH",
-    domaine: "epaule-coude",
-    resume: "Incapacité du membre supérieur : 30 items cotés de 1 à 5, score de 0 (aucune incapacité) à 100 ; modules optionnels travail et sport / musique.",
-    population: "Adulte : toute pathologie du membre supérieur.",
-    passation: "Auto-questionnaire portant sur la semaine écoulée.",
-    duree: "5 à 10 min",
-    mode: "saisie",
-    licence: DASH_LICENCE,
-    lienOfficiel: { label: "dash.iwh.on.ca", url: "https://dash.iwh.on.ca" },
-    references: [
-      { texte: "Hudak PL, Amadio PC, Bombardier C. Development of an upper extremity outcome measure: the DASH (disabilities of the arm, shoulder and hand). Am J Ind Med. 1996;29(6):602-8.", pmid: "8773720", role: "Publication princeps" },
-    ],
-    consignes: ["Score = (moyenne des réponses − 1) × 25. Il n'est calculé que si au moins 27 des 30 items sont renseignés ; chaque module optionnel exige ses 4 items."],
-    items: [
-      ...numerotes("q", 30, DASH_OPTS).map((it) => ({ ...it, section: "Questionnaire principal" })),
-      ...numerotes("t", 4, DASH_OPTS).map((it) => ({ ...it, facultatif: true, section: "Module travail (facultatif)" })),
-      ...numerotes("s", 4, DASH_OPTS).map((it) => ({ ...it, facultatif: true, section: "Module sport / musique (facultatif)" })),
-    ],
-    resultat: { agregat: { mode: "dash", items: ids("q", 30) }, sur: 100, decimales: 1, minReponses: 27, sens: "0 = aucune incapacité ; 100 = incapacité maximale." },
-    sousScores: [
-      { id: "t", label: "Module travail", agregat: { mode: "dash", items: ids("t", 4) }, sur: 100, decimales: 1, minReponses: 4 },
-      { id: "s", label: "Module sport / musique", agregat: { mode: "dash", items: ids("s", 4) }, sur: 100, decimales: 1, minReponses: 4 },
-    ],
-    interpretation: ["Différence minimale cliniquement importante : de l'ordre de 10 à 11 points."],
-    motsCles: ["DASH", "score DASH", "incapacité membre supérieur"],
-  },
-  {
-    slug: "quickdash",
-    nom: "QuickDASH",
-    sigle: "QuickDASH",
-    domaine: "epaule-coude",
-    resume: "Version courte du DASH : 11 items cotés de 1 à 5, score de 0 à 100 ; modules optionnels travail et sport / musique.",
-    population: "Adulte : toute pathologie du membre supérieur.",
-    passation: "Auto-questionnaire.",
-    duree: "2 à 3 min",
-    mode: "saisie",
-    licence: DASH_LICENCE,
-    lienOfficiel: { label: "dash.iwh.on.ca", url: "https://dash.iwh.on.ca" },
-    references: [
-      { texte: "Beaton DE, Wright JG, Katz JN; Upper Extremity Collaborative Group. Development of the QuickDASH: comparison of three item-reduction approaches. J Bone Joint Surg Am. 2005;87(5):1038-46.", pmid: "15866967", doi: "10.2106/JBJS.D.02060", role: "Publication princeps" },
-    ],
-    consignes: ["Score = (moyenne des réponses − 1) × 25, calculé si au moins 10 des 11 items sont renseignés."],
-    items: [
-      ...numerotes("q", 11, DASH_OPTS).map((it) => ({ ...it, section: "Questionnaire principal" })),
-      ...numerotes("t", 4, DASH_OPTS).map((it) => ({ ...it, facultatif: true, section: "Module travail (facultatif)" })),
-      ...numerotes("s", 4, DASH_OPTS).map((it) => ({ ...it, facultatif: true, section: "Module sport / musique (facultatif)" })),
-    ],
-    resultat: { agregat: { mode: "dash", items: ids("q", 11) }, sur: 100, decimales: 1, minReponses: 10, sens: "0 = aucune incapacité ; 100 = incapacité maximale." },
-    sousScores: [
-      { id: "t", label: "Module travail", agregat: { mode: "dash", items: ids("t", 4) }, sur: 100, decimales: 1, minReponses: 4 },
-      { id: "s", label: "Module sport / musique", agregat: { mode: "dash", items: ids("s", 4) }, sur: 100, decimales: 1, minReponses: 4 },
-    ],
-    motsCles: ["QuickDASH", "DASH court", "score membre supérieur"],
-  },
   {
     slug: "score-de-constant-murley",
     nom: "Score de Constant-Murley",
@@ -115,86 +54,6 @@ export const MEMBRE_SUP: Score[] = [
     motsCles: ["Constant", "score de Constant", "Constant-Murley", "épaule"],
   },
   {
-    slug: "spadi-shoulder-pain-disability-index",
-    nom: "Shoulder Pain and Disability Index",
-    sigle: "SPADI",
-    domaine: "epaule-coude",
-    resume: "13 items cotés de 0 à 10 : douleur (5 items) et incapacité (8 items) ; chaque sous-échelle et le total sont exprimés en pourcentage (100 % = atteinte maximale).",
-    population: "Adulte : épaule douloureuse.",
-    passation: "Auto-questionnaire portant sur la semaine écoulée.",
-    duree: "5 min",
-    mode: "saisie",
-    licence: "Questionnaire publié (Roach 1991), libre d'utilisation clinique. Libellés résumés : la version française validée fait foi.",
-    references: [
-      { texte: "Roach KE, Budiman-Mak E, Songsiridej N, Lertratanakul Y. Development of a shoulder pain and disability index. Arthritis Care Res. 1991;4(4):143-9.", pmid: "11188601", role: "Publication princeps" },
-    ],
-    consignes: ["Laisser vide un item non applicable : chaque sous-échelle est calculée sur les items renseignés (au plus 2 manquants)."],
-    items: [
-      ...batterie("d", ["Au pire", "Couché sur le côté atteint", "Pour atteindre un objet sur une étagère haute", "Pour toucher l'arrière de la nuque", "Pour pousser avec le bras atteint"], D10("aucune douleur", "pire douleur imaginable"), { section: "Douleur", facultatif: true }),
-      ...batterie("i", ["Se laver les cheveux", "Se laver le dos", "Enfiler un tee-shirt ou un pull", "Enfiler une chemise boutonnée devant", "Enfiler un pantalon", "Poser un objet sur une étagère haute", "Porter un objet lourd de 5 kg", "Sortir quelque chose de sa poche arrière"], D10("aucune difficulté", "impossible sans aide"), { section: "Incapacité", facultatif: true }),
-    ],
-    resultat: { agregat: { mode: "pourcent" }, label: "SPADI total", unite: "%", decimales: 1, minReponses: 9, sens: "0 % = aucune douleur ni incapacité ; 100 % = atteinte maximale." },
-    sousScores: [
-      { id: "d", label: "Douleur", agregat: { mode: "pourcent", items: ids("d", 5) }, unite: "%", decimales: 1, minReponses: 3 },
-      { id: "i", label: "Incapacité", agregat: { mode: "pourcent", items: ids("i", 8) }, unite: "%", decimales: 1, minReponses: 6 },
-    ],
-    motsCles: ["SPADI", "épaule douloureuse questionnaire"],
-  },
-  {
-    slug: "score-ases-epaule",
-    nom: "Score ASES",
-    sigle: "ASES",
-    domaine: "epaule-coude",
-    resume: "Score de l'American Shoulder and Elbow Surgeons, partie auto-évaluée : douleur (EVA de 0 à 10) et 10 activités quotidiennes ; total sur 100.",
-    population: "Adulte : toute pathologie de l'épaule.",
-    passation: "Auto-questionnaire.",
-    duree: "3 à 5 min",
-    mode: "saisie",
-    licence: "Formulaire de l'ASES, libre d'utilisation clinique. Libellés résumés : la version française validée fait foi.",
-    references: [
-      { texte: "Richards RR, An KN, Bigliani LU, et al. A standardized method for the assessment of shoulder function. J Shoulder Elbow Surg. 1994;3(6):347-52.", role: "Publication princeps" },
-    ],
-    consignes: ["Score = (10 − EVA) × 5 + (somme des activités) × 5/3."],
-    items: [
-      ch("eva", "Douleur aujourd'hui (EVA)", D10("aucune douleur", "douleur maximale"), { compact: true, section: "Douleur" }),
-      ...batterie(
-        "a",
-        ["Enfiler un manteau", "Dormir sur le côté atteint", "Se laver le dos ou attacher son soutien-gorge", "Assurer son hygiène intime", "Se coiffer", "Atteindre une étagère haute", "Soulever 4,5 kg au-dessus de l'épaule", "Lancer une balle par-dessus l'épaule", "Effectuer son travail habituel", "Pratiquer son sport habituel"],
-        "3=Pas difficile|2=Un peu difficile|1=Très difficile|0=Incapable",
-        { section: "Activités quotidiennes (côté atteint)" },
-      ),
-    ],
-    resultat: { agregat: { mode: "special", fn: "ases" }, sur: 100, decimales: 1, sens: "100 = aucune douleur ni limitation." },
-    motsCles: ["ASES", "score ASES", "American Shoulder and Elbow Surgeons"],
-  },
-  {
-    slug: "worc-coiffe-des-rotateurs",
-    nom: "Western Ontario Rotator Cuff Index",
-    sigle: "WORC",
-    domaine: "epaule-coude",
-    resume: "Qualité de vie liée à une pathologie de la coiffe des rotateurs : 21 échelles visuelles analogiques de 100 mm en cinq domaines ; résultat exprimé de 0 à 100 % (100 % = aucune atteinte).",
-    population: "Adulte : tendinopathie ou rupture de la coiffe des rotateurs.",
-    passation: "Auto-questionnaire.",
-    duree: "10 min",
-    mode: "saisie",
-    licence: "Questionnaire protégé (© A. Kirkley) : texte non reproduit. Reporter la mesure en millimètres de chaque item (0 = aucun symptôme, 100 = atteinte extrême).",
-    references: [
-      { texte: "Kirkley A, Alvarez C, Griffin S. The development and evaluation of a disease-specific quality-of-life questionnaire for disorders of the rotator cuff: the Western Ontario Rotator Cuff Index. Clin J Sport Med. 2003;13(2):84-92.", pmid: "12629425", doi: "10.1097/00042752-200303000-00004", role: "Publication princeps" },
-    ],
-    items: Array.from({ length: 21 }, (_, i) =>
-      nb(`w${i + 1}`, `Item ${i + 1}`, 0, 100, { unite: "mm", section: i < 6 ? "Symptômes physiques" : i < 10 ? "Sport et loisirs" : i < 14 ? "Travail" : i < 18 ? "Mode de vie" : "Émotions" }),
-    ),
-    resultat: { agregat: { mode: "pourcent-inverse" }, unite: "%", decimales: 1, sens: "100 % = aucune atteinte ; 0 % = atteinte maximale." },
-    sousScores: [
-      { id: "s", label: "Symptômes physiques", agregat: { mode: "pourcent-inverse", items: ids("w", 6) }, unite: "%", decimales: 1 },
-      { id: "l", label: "Sport et loisirs", agregat: { mode: "pourcent-inverse", items: ids("w", 4, 7) }, unite: "%", decimales: 1 },
-      { id: "t", label: "Travail", agregat: { mode: "pourcent-inverse", items: ids("w", 4, 11) }, unite: "%", decimales: 1 },
-      { id: "m", label: "Mode de vie", agregat: { mode: "pourcent-inverse", items: ids("w", 4, 15) }, unite: "%", decimales: 1 },
-      { id: "e", label: "Émotions", agregat: { mode: "pourcent-inverse", items: ids("w", 3, 19) }, unite: "%", decimales: 1 },
-    ],
-    motsCles: ["WORC", "coiffe des rotateurs", "Western Ontario Rotator Cuff"],
-  },
-  {
     slug: "score-de-rowe",
     nom: "Score de Rowe",
     sigle: "Rowe",
@@ -224,29 +83,6 @@ export const MEMBRE_SUP: Score[] = [
       ],
     },
     motsCles: ["score de Rowe", "instabilité épaule", "Bankart"],
-  },
-  {
-    slug: "prtee-epicondylite",
-    nom: "Patient-Rated Tennis Elbow Evaluation",
-    sigle: "PRTEE",
-    domaine: "epaule-coude",
-    resume: "Épicondylalgie latérale : douleur (5 items) et fonction (10 items) cotées de 0 à 10 ; total sur 100 (100 = atteinte maximale).",
-    population: "Adulte : épicondylalgie latérale (« tennis elbow »).",
-    passation: "Auto-questionnaire portant sur la semaine écoulée.",
-    duree: "5 min",
-    mode: "saisie",
-    licence: "Questionnaire © J. MacDermid, libre d'utilisation clinique. Libellés résumés : la version française validée fait foi.",
-    references: [
-      { texte: "MacDermid J. Update: The Patient-rated Forearm Evaluation Questionnaire is now the Patient-rated Tennis Elbow Evaluation. J Hand Ther. 2005;18(4):407-10.", pmid: "16271687", doi: "10.1197/j.jht.2005.07.002", role: "Publication de référence" },
-    ],
-    consignes: ["Total = somme des items de douleur + (somme des items de fonction) / 2."],
-    items: [
-      ...batterie("d", ["Au repos", "Lors d'une tâche avec mouvements répétés du bras", "En portant un sac de courses", "Au plus faible", "Au plus fort"], D10("aucune douleur", "pire douleur imaginable"), { section: "Douleur" }),
-      ...batterie("f", ["Tourner une poignée de porte ou une clé", "Porter un sac par la poignée", "Porter une tasse pleine à la bouche", "Ouvrir un bocal", "Remonter un pantalon", "Essorer un linge mouillé"], D10("aucune difficulté", "impossible"), { section: "Fonction : activités spécifiques" }),
-      ...batterie("f", ["Soins personnels (habillage, toilette)", "Tâches ménagères", "Travail", "Loisirs ou sport"], D10("aucune difficulté", "impossible"), { debut: 7, section: "Fonction : activités habituelles" }),
-    ],
-    resultat: { agregat: { mode: "special", fn: "prwe" }, sur: 100, decimales: 1, sens: "0 = aucune douleur ni incapacité ; 100 = atteinte maximale." },
-    motsCles: ["PRTEE", "épicondylite", "tennis elbow"],
   },
   {
     slug: "meps-mayo-elbow-performance-score",
@@ -283,65 +119,6 @@ export const MEMBRE_SUP: Score[] = [
       ],
     },
     motsCles: ["MEPS", "Mayo Elbow", "score du coude"],
-  },
-  {
-    slug: "prwe-poignet",
-    nom: "Patient-Rated Wrist Evaluation",
-    sigle: "PRWE",
-    domaine: "main",
-    resume: "Douleur (5 items) et fonction (10 items) du poignet cotées de 0 à 10 ; total sur 100 (100 = atteinte maximale).",
-    population: "Adulte : fracture du radius distal, pathologie du poignet.",
-    passation: "Auto-questionnaire portant sur la semaine écoulée.",
-    duree: "5 min",
-    mode: "saisie",
-    licence: "Questionnaire © J. MacDermid, libre d'utilisation clinique. Libellés résumés : la version française validée fait foi.",
-    references: [
-      { texte: "MacDermid JC, Turgeon T, Richards RS, Beadle M, Roth JH. Patient rating of wrist pain and disability: a reliable and valid measurement tool. J Orthop Trauma. 1998;12(8):577-86.", pmid: "9840793", doi: "10.1097/00005131-199811000-00009", role: "Publication princeps" },
-    ],
-    consignes: ["Total = somme des items de douleur + (somme des items de fonction) / 2."],
-    items: [
-      ...batterie("d", ["Au repos", "Lors d'une tâche avec mouvements répétés du poignet", "En soulevant un objet lourd", "Au plus fort", "Fréquence de la douleur (0 = jamais, 10 = toujours)"], D10("aucune", "maximale"), { section: "Douleur" }),
-      ...batterie("f", ["Tourner une poignée de porte", "Couper de la viande", "Boutonner une chemise", "Prendre appui sur la main pour se lever", "Porter un objet de 5 kg", "Utiliser le papier toilette"], D10("aucune difficulté", "impossible"), { section: "Fonction : activités spécifiques (main atteinte)" }),
-      ...batterie("f", ["Soins personnels (habillage, toilette)", "Tâches ménagères", "Travail", "Loisirs"], D10("aucune difficulté", "impossible"), { debut: 7, section: "Fonction : activités habituelles" }),
-    ],
-    resultat: { agregat: { mode: "special", fn: "prwe" }, sur: 100, decimales: 1, sens: "0 = aucune douleur ni incapacité ; 100 = atteinte maximale." },
-    motsCles: ["PRWE", "score du poignet", "fracture radius distal"],
-  },
-  {
-    slug: "bctq-boston-canal-carpien",
-    nom: "Questionnaire de Boston (syndrome du canal carpien)",
-    sigle: "BCTQ",
-    domaine: "main",
-    resume: "Sévérité des symptômes (SSS, 11 items) et retentissement fonctionnel (FSS, 8 items) du syndrome du canal carpien, chacun de 1 (aucun) à 5 (très sévère).",
-    population: "Adulte : syndrome du canal carpien, avant et après traitement.",
-    passation: "Auto-questionnaire portant sur les deux dernières semaines.",
-    duree: "5 à 10 min",
-    mode: "saisie",
-    licence: "Questionnaire publié (Levine 1993), libre d'utilisation clinique. Libellés résumés : la version française validée fait foi.",
-    references: [
-      { texte: "Levine DW, Simmons BP, Koris MJ, et al. A self-administered questionnaire for the assessment of severity of symptoms and functional status in carpal tunnel syndrome. J Bone Joint Surg Am. 1993;75(11):1585-92.", pmid: "8245050", doi: "10.2106/00004623-199311000-00002", role: "Publication princeps" },
-    ],
-    items: [
-      ...batterie(
-        "s",
-        ["Intensité de la douleur nocturne", "Réveils nocturnes par la douleur", "Douleur diurne", "Fréquence de la douleur diurne", "Durée des épisodes douloureux diurnes", "Engourdissement", "Faiblesse de la main", "Fourmillements", "Engourdissement ou fourmillements nocturnes", "Réveils nocturnes par engourdissement ou fourmillements", "Difficulté à saisir de petits objets"],
-        "1=1|2=2|3=3|4=4|5=5",
-        { section: "Sévérité des symptômes (1 = aucun, 5 = très sévère)" },
-      ),
-      ...batterie(
-        "f",
-        ["Écrire", "Boutonner des vêtements", "Tenir un livre en lisant", "Tenir le téléphone", "Ouvrir un bocal", "Tâches ménagères", "Porter des sacs de courses", "Se laver et s'habiller"],
-        "1=1|2=2|3=3|4=4|5=5",
-        { section: "Retentissement fonctionnel (1 = aucune difficulté, 5 = impossible)" },
-      ),
-    ],
-    resultat: { agregat: { mode: "aucun" } },
-    sousScores: [
-      { id: "sss", label: "Échelle de sévérité des symptômes (SSS)", agregat: { mode: "moyenne", items: ids("s", 11) }, sur: 5, decimales: 2 },
-      { id: "fss", label: "Échelle de retentissement fonctionnel (FSS)", agregat: { mode: "moyenne", items: ids("f", 8) }, sur: 5, decimales: 2 },
-    ],
-    interpretation: ["Chaque échelle est la moyenne de ses items, de 1 (aucun symptôme ni difficulté) à 5 (sévérité maximale)."],
-    motsCles: ["Boston", "BCTQ", "canal carpien questionnaire"],
   },
   {
     slug: "duruoz-cochin-echelle-main",

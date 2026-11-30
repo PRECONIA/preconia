@@ -216,25 +216,6 @@ const gpaq: Special = (def, r) => {
   };
 };
 
-/* --- MoCA : +1 point si scolarité ≤ 12 ans (Nasreddine 2005), contrôle des sous-totaux --- */
-const moca: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const brut = v("total");
-  const scol = v("scolarite");
-  if (!def_(brut) || !def_(scol)) return { repondus: [brut, scol].filter(def_).length, attendus: 2 };
-  const total = Math.min(30, brut + (scol === 1 && brut < 30 ? 1 : 0));
-  const sous = ["visuo", "denom", "attention", "langage", "abstraction", "rappel", "orientation"].map(v);
-  const alertes: string[] = [];
-  if (sous.every(def_) && somme(sous) !== brut) alertes.push(`La somme des sous-scores (${somme(sous)}) diffère du score brut saisi (${brut}).`);
-  return {
-    valeur: total,
-    repondus: 2,
-    attendus: 2,
-    details: scol === 1 && brut < 30 ? [{ label: "Score brut", texte: `${fmt(brut)} / 30 (+ 1 point de scolarité)` }] : [],
-    alertes,
-  };
-};
-
 /* --- TMT : rapport B/A et différence B − A --- */
 const tmt: Special = (def, r) => {
   const v = lecteur(def, r);
@@ -247,36 +228,6 @@ const tmt: Special = (def, r) => {
     { label: "Différence B − A", texte: `${n1(b - a)} s` },
   ];
   return { valeur: arrondi(b / a, 2), repondus: 2, attendus: 2, details };
-};
-
-/* --- MCRO / COPM : moyennes de rendement et de satisfaction, évolution entre deux temps --- */
-const copm: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const t1: [number, number][] = [];
-  const t2: [number, number][] = [];
-  for (let k = 1; k <= 5; k++) {
-    const p = v(`p${k}`);
-    const s = v(`s${k}`);
-    if (def_(p) && def_(s)) {
-      t1.push([p, s]);
-      const p2 = v(`p${k}b`);
-      const s2 = v(`s${k}b`);
-      if (def_(p2) && def_(s2)) t2.push([p2, s2]);
-    }
-  }
-  if (!t1.length) return { repondus: 0, attendus: 1 };
-  const moy = (xs: [number, number][], i: 0 | 1) => xs.reduce((s, x) => s + x[i], 0) / xs.length;
-  const details: LigneResultat[] = [
-    { label: "Satisfaction moyenne (T1)", texte: `${fmt(arrondi(moy(t1, 1), 1), 1)} / 10` },
-    { label: "Problèmes cotés", texte: String(t1.length) },
-  ];
-  if (t2.length === t1.length) {
-    const dp = moy(t2, 0) - moy(t1, 0);
-    const ds = moy(t2, 1) - moy(t1, 1);
-    details.push({ label: "Rendement moyen (T2)", texte: `${fmt(arrondi(moy(t2, 0), 1), 1)} / 10 (${dp >= 0 ? "+" : ""}${fmt(arrondi(dp, 1), 1)})`, niveau: dp >= 2 ? "normal" : "info" });
-    details.push({ label: "Satisfaction moyenne (T2)", texte: `${fmt(arrondi(moy(t2, 1), 1), 1)} / 10 (${ds >= 0 ? "+" : ""}${fmt(arrondi(ds, 1), 1)})`, niveau: ds >= 2 ? "normal" : "info" });
-  }
-  return { valeur: arrondi(moy(t1, 0), 1), repondus: 1, attendus: 1, details };
 };
 
 /* --- Test des cloches : omissions par zone, asymétrie --- */
@@ -340,69 +291,6 @@ const tardieu: Special = (def, r) => {
   return { repondus: details.length, attendus: 1, complet: details.length > 0, details };
 };
 
-/* --- EQ-5D-5L : profil de santé, somme des niveaux, EQ-VAS --- */
-const eq5d: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const dims = ["mob", "auto", "act", "dou", "anx"].map(v);
-  const repondus = dims.filter(def_).length;
-  if (repondus < 5) return { repondus, attendus: 5 };
-  const profil = dims.join("");
-  const details: LigneResultat[] = [{ label: "Somme des niveaux (5 à 25)", texte: String(somme(dims)) }];
-  const vas = v("vas");
-  if (def_(vas)) details.push({ label: "EQ-VAS (santé perçue)", texte: `${fmt(vas)} / 100` });
-  return { valeur: somme(dims), texte: `Profil ${profil}`, repondus, attendus: 5, details };
-};
-
-/* --- ASES : (10 − EVA) × 5 + somme des activités × 5/3 --- */
-const ases: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const eva = v("eva");
-  const adl = Array.from({ length: 10 }, (_, i) => v(`a${i + 1}`));
-  const repondus = [eva, ...adl].filter(def_).length;
-  if (repondus < 11) return { repondus, attendus: 11 };
-  const pd = (10 - (eva as number)) * 5;
-  const pf = (somme(adl) * 5) / 3;
-  return {
-    valeur: arrondi(pd + pf, 1),
-    repondus,
-    attendus: 11,
-    details: [
-      { label: "Douleur", texte: `${n1(pd)} / 50` },
-      { label: "Fonction", texte: `${n1(pf)} / 50` },
-    ],
-  };
-};
-
-/* --- PRWE / PRTEE : douleur (somme /50) + fonction (somme / 2, /50) --- */
-const prwe: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const dou = Array.from({ length: 5 }, (_, i) => v(`d${i + 1}`));
-  const fon = Array.from({ length: 10 }, (_, i) => v(`f${i + 1}`));
-  const repondus = [...dou, ...fon].filter(def_).length;
-  if (repondus < 15) return { repondus, attendus: 15 };
-  const sd = somme(dou);
-  const sf = somme(fon) / 2;
-  return {
-    valeur: arrondi(sd + sf, 1),
-    repondus,
-    attendus: 15,
-    details: [
-      { label: "Douleur", texte: `${fmt(sd)} / 50` },
-      { label: "Fonction", texte: `${n1(sf)} / 50` },
-    ],
-  };
-};
-
-/* --- Hammersmith : total rapporté au maximum de la version utilisée --- */
-const hammersmith: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const ver = v("version");
-  const t = v("total");
-  if (!def_(ver) || !def_(t)) return { repondus: [ver, t].filter(def_).length, attendus: 2 };
-  const sur = ver === 0 ? 40 : 66;
-  return { valeur: Math.min(t, sur), sur, repondus: 2, attendus: 2, details: [{ label: "Pourcentage du maximum", texte: `${fmt(Math.round((Math.min(t, sur) / sur) * 100))} %` }] };
-};
-
 /* --- Appui unipodal : côté le moins performant --- */
 const unipodal: Special = (def, r) => {
   const v = lecteur(def, r);
@@ -416,21 +304,7 @@ const unipodal: Special = (def, r) => {
   return { valeur: Math.min(...cotes), repondus: 1, attendus: 1, details };
 };
 
-/* --- Foot Function Index : moyenne des trois sous-échelles (pourcentages) --- */
-const ffi: Special = (def, r) => {
-  const v = lecteur(def, r);
-  const groupes: [string, number, number][] = [["d", 9, 5], ["i", 9, 5], ["l", 5, 3]];
-  const pcts: number[] = [];
-  for (const [p, n, min] of groupes) {
-    const vals = Array.from({ length: n }, (_, k) => v(`${p}${k + 1}`)).filter(def_);
-    if (vals.length >= min) pcts.push((somme(vals) / (10 * vals.length)) * 100);
-  }
-  if (pcts.length < 3) return { repondus: pcts.length, attendus: 3 };
-  return { valeur: arrondi(pcts.reduce((a, b) => a + b, 0) / 3, 1), repondus: 3, attendus: 3 };
-};
-
 export const SPECIAUX: Record<string, Special> = {
-  ffi,
   harris,
   constant,
   sppb,
@@ -438,9 +312,7 @@ export const SPECIAUX: Record<string, Special> = {
   vitesse,
   ipaq,
   gpaq,
-  moca,
   tmt,
-  copm,
   cloches,
   "9hpt": mains(true, { d: ["droite"], g: ["gauche"] }, "s"),
   bbt: mains(false, { d: ["droite"], g: ["gauche"] }, "cubes"),
@@ -450,9 +322,5 @@ export const SPECIAUX: Record<string, Special> = {
     "s",
   ),
   tardieu,
-  eq5d,
-  ases,
-  prwe,
-  hammersmith,
   unipodal,
 };
