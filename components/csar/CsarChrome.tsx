@@ -69,18 +69,6 @@ export function CsarHeader() {
                   <span className="mt-0.5 block text-[11px] text-ink-soft">Aide à la préconisation VPH — ouvrir ↗</span>
                 </span>
               </Link>
-              <Link
-                href="/scores"
-                className="flex items-center gap-3 rounded-2xl border border-[#d97706]/40 bg-white/90 px-4 py-3 shadow-[0_18px_44px_-18px_rgba(120,53,15,0.45)] backdrop-blur-xl transition-transform hover:-translate-y-0.5"
-              >
-                <Logo variant="ambre" className="h-10 w-10 shrink-0" />
-                <span className="leading-tight">
-                  <span className="block text-[14.5px] font-bold tracking-tight text-[#3b1a05]">
-                    PRECONIA{" "}<span className="text-[#b45309]">Scores</span>
-                  </span>
-                  <span className="mt-0.5 block text-[11px] text-ink-soft">Échelles et tests cliniques à calculer — ouvrir ↗</span>
-                </span>
-              </Link>
             </div>
           </div>
         </div>

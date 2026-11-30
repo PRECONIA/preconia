@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     keywords: d.motsCles,
     alternates: { canonical: `/scores/${d.slug}` },
+    robots: { index: false, follow: false }, // module en construction
     openGraph: { title: titre, description, url: `${SCORES_URL}/${d.slug}`, siteName: "PRECONIA", type: "article", locale: "fr_FR" },
     twitter: { card: "summary_large_image", title: titre, description },
   };
