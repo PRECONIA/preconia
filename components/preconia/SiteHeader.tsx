@@ -9,12 +9,14 @@ import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
 import { BoutonDemo, DemoVideo } from "@/components/preconia/DemoVideo";
 
-export const SECTIONS: { id: string; label: string }[] = [
+/* `court` : libellé de la barre desktop, pour qu'elle tienne sur une ligne (même hauteur que
+   les autres modules) ; le libellé complet reste en info-bulle et dans la rangée mobile. */
+export const SECTIONS: { id: string; label: string; court?: string }[] = [
   { id: "preconisation", label: "Parcours guidé" },
   { id: "recherche-lppr", label: "Recherche LPPR" },
-  { id: "cumul", label: "Évaluation de cumul" },
+  { id: "cumul", label: "Évaluation de cumul", court: "Cumul" },
   { id: "recherche-vph", label: "Recherche VPH" },
-  { id: "specificites-prescription", label: "Spécificités de prescription" },
+  { id: "specificites-prescription", label: "Spécificités de prescription", court: "Spécificités" },
 ];
 
 /* Sur l'accueil, défilement doux vers la section ; ailleurs (pages guides qui
@@ -37,7 +39,7 @@ export function SiteHeader({ className = "" }: { className?: string }) {
     >
       {/* liseré signature */}
       <div className="h-[3px] bg-gradient-to-r from-petrol-deep via-petrol to-orange-500" />
-      <div className="mx-auto flex max-w-[1240px] items-center gap-5 px-5 py-4">
+      <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-5 py-4 xl:gap-5">
         {/* marque + volet roulant « Aide au codage » au survol du logo */}
         <div className="group relative shrink-0">
           <Link href="/preconia" className="flex items-center gap-2.5">
@@ -48,7 +50,7 @@ export function SiteHeader({ className = "" }: { className?: string }) {
                 <span className="text-orange-500">VPH</span>
               </span>
               <span className="mt-0.5 hidden text-[8.5px] font-semibold uppercase tracking-[0.18em] text-petrol sm:block">
-                Aide à la préconisation des fauteuils roulants
+                Préconisation des fauteuils roulants
               </span>
             </span>
           </Link>
@@ -109,16 +111,17 @@ export function SiteHeader({ className = "" }: { className?: string }) {
               key={s.id}
               href={`/preconia#${s.id}`}
               onClick={(e) => scrollToSection(e, s.id)}
-              className="rounded-lg px-3.5 py-3 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-petrol hover:text-white"
+              title={s.court ? s.label : undefined}
+              className="whitespace-nowrap rounded-lg px-2 py-2.5 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-petrol hover:text-white xl:px-3.5"
             >
-              {s.label}
+              {s.court ?? s.label}
             </a>
           ))}
           {/* volet roulant « Guides » : pages de destination (guides VPH + aide au codage) */}
           <div className="group relative">
             <button
               type="button"
-              className="whitespace-nowrap rounded-lg px-3.5 py-3 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-petrol hover:text-white group-focus-within:bg-petrol group-focus-within:text-white group-hover:bg-petrol group-hover:text-white"
+              className="whitespace-nowrap rounded-lg px-2 py-2.5 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-petrol hover:text-white xl:px-3.5 group-focus-within:bg-petrol group-focus-within:text-white group-hover:bg-petrol group-hover:text-white"
             >
               Guides <span aria-hidden>▾</span>
             </button>
@@ -168,7 +171,7 @@ export function SiteHeader({ className = "" }: { className?: string }) {
         <div className="ml-auto flex shrink-0 items-center gap-2.5 lg:ml-0">
           <BoutonDemo
             module="vph"
-            className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-petrol-deep ring-1 ring-petrol/30 transition-colors hover:bg-petrol-tint/50 sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-petrol-deep ring-1 ring-petrol/30 transition-colors hover:bg-petrol-tint/50 xl:inline-flex"
           />
           <Link
             href="/contact"

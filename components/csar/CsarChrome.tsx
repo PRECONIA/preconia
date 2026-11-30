@@ -100,7 +100,7 @@ export function CsarHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <BoutonDemo className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-[#5b21b6] ring-1 ring-[#a855f7]/40 transition-colors hover:bg-[#f3e8ff] sm:inline-flex" />
+          <BoutonDemo className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-[#5b21b6] ring-1 ring-[#a855f7]/40 transition-colors hover:bg-[#f3e8ff] xl:inline-flex" />
           <Link
             href="/contact"
             className="cs-btn inline-flex shrink-0 items-center rounded-xl px-5 py-3 text-[13.5px] font-semibold text-white"
