@@ -65,10 +65,7 @@ export function ScoresThemes({ themes }: { themes: ThemeGrille[] }) {
               </span>
               <span className="relative text-[16.5px] font-bold leading-tight tracking-tight">{t.nom}</span>
               <span className="relative mt-1.5 text-[12px] leading-snug text-white/80">{t.court}</span>
-              <span className="relative mt-auto flex items-center justify-between pt-3">
-                <span className="rounded-full bg-white/18 px-2.5 py-0.5 font-mono text-[11.5px] font-semibold ring-1 ring-white/25">
-                  {t.items.length}{" "}instrument{t.items.length > 1 ? "s" : ""}
-                </span>
+              <span className="relative mt-auto flex items-center justify-end pt-3">
                 <span aria-hidden className={`text-[16px] transition-transform ${sel ? "rotate-90" : "group-hover:translate-x-0.5"}`}>
                   →
                 </span>
