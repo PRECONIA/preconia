@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ngapSlug } from "@/lib/ngapSlug";
+import { useChargementDiffere } from "@/components/preconia/useChargementDiffere";
 
 const MAX_RESULTS = 40;
 
@@ -82,13 +83,15 @@ function runSearch(index: Article[], q: string): { list: Article[]; total: numbe
   return { list: matches.slice(0, MAX_RESULTS).map((m) => m.a), total: matches.length, first };
 }
 
-export function CodageNgap() {
+export function CodageNgap({ differe = false }: { differe?: boolean } = {}) {
+  const { pret, demarrer } = useChargementDiffere(differe);
   const [index, setIndex] = useState<Article[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [q, setQ] = useState("");
   const deferredQ = useDeferredValue(q);
 
   useEffect(() => {
+    if (!pret) return;
     let alive = true;
     fetch("/ngap.json")
       .then((r) => {
@@ -111,7 +114,7 @@ export function CodageNgap() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [pret]);
 
   const { list, total, first } = useMemo(
     () => (index ? runSearch(index, deferredQ) : { list: [], total: 0, first: "" }),
@@ -138,9 +141,9 @@ export function CodageNgap() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={loading ? "Chargement de la NGAP…" : "Rechercher un acte, une majoration, une règle (ex. « consultation 80 ans »)…"}
+          placeholder={loading && pret ? "Chargement de la NGAP…" : "Rechercher un acte, une majoration, une règle (ex. « consultation 80 ans »)…"}
           aria-label="Recherche dans la NGAP"
-          disabled={loading}
+          onFocus={demarrer}
           className="cc-search py-4 pl-12 pr-4 text-[15px] text-ink disabled:opacity-70"
         />
       </div>

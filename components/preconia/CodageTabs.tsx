@@ -4,7 +4,8 @@
    NGAP, LPP). Contrôle segmenté bleu marine ; chaque moteur de recherche n'est
    monté que lorsque son onglet est actif (la base correspondante n'est chargée
    qu'à ce moment-là). `initial` permet aux pages guides d'ouvrir directement
-   leur nomenclature. */
+   leur nomenclature ; la base de l'onglet d'arrivée attend la fin de l'animation d'entrée
+   (voir useChargementDiffere). */
 
 import { useState } from "react";
 import { CodageCim10 } from "@/components/preconia/CodageCim10";
@@ -24,6 +25,8 @@ const TABS: { id: Tab; label: string; sub: string }[] = [
 
 export function CodageTabs({ initial = "cim10" }: { initial?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial);
+  // onglet d'arrivée : base chargée après l'animation d'entrée ; onglet choisi ensuite : tout de suite
+  const [bascule, setBascule] = useState(false);
 
   return (
     <div className="w-full">
@@ -39,7 +42,10 @@ export function CodageTabs({ initial = "cim10" }: { initial?: Tab }) {
               key={t.id}
               role="tab"
               aria-selected={on}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id);
+                setBascule(true);
+              }}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-[13px] font-semibold leading-tight transition-all ${
                 on
                   ? "bg-gradient-to-b from-[#1d4e7c] to-[#0c2740] text-white shadow-[0_6px_16px_-8px_rgba(12,42,68,0.7)]"
@@ -55,10 +61,10 @@ export function CodageTabs({ initial = "cim10" }: { initial?: Tab }) {
         })}
       </div>
 
-      {tab === "cim10" && <CodageCim10 />}
-      {tab === "ccam" && <CodageCcam />}
-      {tab === "ngap" && <CodageNgap />}
-      {tab === "lpp" && <CodageLpp />}
+      {tab === "cim10" && <CodageCim10 differe={!bascule} />}
+      {tab === "ccam" && <CodageCcam differe={!bascule} />}
+      {tab === "ngap" && <CodageNgap differe={!bascule} />}
+      {tab === "lpp" && <CodageLpp differe={!bascule} />}
     </div>
   );
 }
