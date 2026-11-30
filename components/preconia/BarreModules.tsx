@@ -19,6 +19,7 @@ const MODULES: {
   { id: "vph", href: "/preconia", nom: "Prescription VPH", court: "VPH", logo: "petrol", accent: "#f97316" },
   { id: "codage", href: "/aide-codage", nom: "Aide au codage", court: "Codage", logo: "navy", accent: "#38bdf8" },
   { id: "csar", href: "/aide-codage-csar", nom: "Aide au codage CSAR", court: "CSAR", logo: "violet", accent: "#c084fc" },
+  // module en construction (accès réservé, voir proxy.ts) : affiché seulement à l'intérieur du module
   { id: "scores", href: "/scores", nom: "Scores et échelles", court: "Scores", logo: "ambre", accent: "#fbbf24" },
 ];
 
@@ -29,7 +30,7 @@ export function BarreModules({ courant }: { courant?: ModuleId }) {
         <span className="mr-3 hidden shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/50 md:inline">
           Modules PRECONIA
         </span>
-        {MODULES.map((m) => {
+        {MODULES.filter((m) => m.id !== "scores" || courant === "scores").map((m) => {
           const actif = m.id === courant;
           return (
             <Link

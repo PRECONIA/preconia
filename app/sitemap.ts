@@ -4,7 +4,6 @@ import { getCsar } from "@/lib/csarData";
 import { meta } from "@/lib/data";
 import { getNgap } from "@/lib/ngapArticles";
 import { DOCUMENTS_VPH, MAJ_GUIDES_VPH } from "@/lib/guidesVph";
-import { MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
 
 /* Sitemap : pages de l'outil, guides, aide au codage (hubs, articles NGAP, fiches CCAM et CIM-10
    avec leurs pages de chapitre) et aide au codage CSAR. lastmod = date réelle de mise à jour du
@@ -57,10 +56,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     e("/aide-codage-csar", MAJ_CSAR, "weekly", 0.9),
     e("/aide-codage-csar/correspondance-csarr-csar", MAJ_CSAR, "monthly", 0.8),
     ...getCsar().acts.map((a) => e(`/aide-codage-csar/${a.slug}`, MAJ_CSAR, "yearly", 0.6)),
-
-    /* PRECONIA Scores */
-    e("/scores", MAJ_SCORES, "weekly", 0.9),
-    ...SCORES.map((s) => e(`/scores/${s.slug}`, MAJ_SCORES, "monthly", 0.6)),
 
     /* pages institutionnelles */
     e("/conformite", MAJ_LPP, "monthly", 0.6),

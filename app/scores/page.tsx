@@ -35,6 +35,7 @@ export const metadata: Metadata = {
   title: { absolute: `${TITLE} | PRECONIA Scores` },
   description: DESCRIPTION,
   alternates: { canonical: "/scores" },
+  robots: { index: false, follow: false }, // module en construction
   keywords: ["score Barthel", "NIHSS calcul", "échelle de Berg", "KOOS calcul", "échelles MPR", "scores rééducation", "calculateur score médical"],
   openGraph: { title: "PRECONIA Scores — échelles, scores et tests cliniques", description: DESCRIPTION, url: SCORES_URL, siteName: "PRECONIA", type: "website", locale: "fr_FR" },
   twitter: { card: "summary_large_image", title: "PRECONIA Scores", description: DESCRIPTION },
