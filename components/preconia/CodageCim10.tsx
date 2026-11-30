@@ -11,6 +11,7 @@ import { termesCourants } from "@/lib/thesaurusMedical";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { normIndex, loadAliasMap, expandQuery, type AliasMap } from "@/components/preconia/codageAliases";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
+import { parTranches, useChargementDiffere } from "@/components/preconia/useChargementDiffere";
 
 const MAX_RESULTS = 60;
 const LEVEL_LABEL: Record<number, string> = { 3: "Catégorie", 4: "Sous-catégorie", 5: "Extension" };
@@ -78,7 +79,8 @@ function runSearch(index: Dx[], q: string, aliasMap: AliasMap): { list: Dx[]; to
   return { list: arr.slice(0, MAX_RESULTS).map((m) => m.a), total: arr.length };
 }
 
-export function CodageCim10() {
+export function CodageCim10({ differe = false }: { differe?: boolean } = {}) {
+  const { pret, demarrer } = useChargementDiffere(differe);
   const [index, setIndex] = useState<Dx[] | null>(null);
   const [aliasMap, setAliasMap] = useState<AliasMap>(() => new Map());
   const [loadError, setLoadError] = useState(false);
@@ -92,37 +94,43 @@ export function CodageCim10() {
   }, []);
 
   useEffect(() => {
+    if (!pret) return;
     let alive = true;
     fetch("/cim10.json")
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.json() as Promise<Cim10File>;
       })
-      .then((data) => {
+      .then(async (data) => {
         if (!alive) return;
         const labelOf = new Map<string, string>();
         for (const a of data.acts) labelOf.set(a[0], a[1]);
-        const items: Dx[] = data.acts.map((a) => {
-          const code = a[0];
-          const level = a[2];
-          return {
-            code,
-            label: a[1],
-            level,
-            chap: data.chapters[a[3]] ?? "",
-            parent: level >= 4 ? labelOf.get(code.slice(0, 3)) ?? null : null,
-            marque: a[4] ?? "",
-            // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
-            norm: normIndex(code + " " + a[1] + " " + termesCourants(a[1]).join(" ")),
-          };
-        });
-        setIndex(items);
+        // indexation par tranches : le fil principal reste libre (animations, saisie)
+        const items = await parTranches(
+          data.acts,
+          (a): Dx => {
+            const code = a[0];
+            const level = a[2];
+            return {
+              code,
+              label: a[1],
+              level,
+              chap: data.chapters[a[3]] ?? "",
+              parent: level >= 4 ? labelOf.get(code.slice(0, 3)) ?? null : null,
+              marque: a[4] ?? "",
+              // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
+              norm: normIndex(code + " " + a[1] + " " + termesCourants(a[1]).join(" ")),
+            };
+          },
+          () => alive,
+        );
+        if (items) setIndex(items);
       })
       .catch(() => alive && setLoadError(true));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [pret]);
 
   const { list, total } = useMemo(
     () => (index ? runSearch(index, deferredQ, aliasMap) : { list: [], total: 0 }),
@@ -159,9 +167,9 @@ export function CodageCim10() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={loading ? "Chargement de la base CIM-10…" : "Rechercher un diagnostic, un code ou un mot du libellé…"}
+          placeholder={loading && pret ? "Chargement de la base CIM-10…" : "Rechercher un diagnostic, un code ou un mot du libellé…"}
           aria-label="Recherche d'un diagnostic CIM-10"
-          disabled={loading}
+          onFocus={demarrer}
           className="cc-search py-4 pl-12 pr-4 text-[15px] text-ink disabled:opacity-70"
         />
       </div>

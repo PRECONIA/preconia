@@ -8,6 +8,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
+import { useChargementDiffere } from "@/components/preconia/useChargementDiffere";
 
 const MAX_RESULTS = 60;
 
@@ -68,7 +69,8 @@ function runSearch(index: Prod[], q: string): { list: Prod[]; total: number } {
   return { list: matches.slice(0, MAX_RESULTS).map((m) => m.a), total: matches.length };
 }
 
-export function CodageLpp() {
+export function CodageLpp({ differe = false }: { differe?: boolean } = {}) {
+  const { pret, demarrer } = useChargementDiffere(differe);
   const [index, setIndex] = useState<Prod[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [q, setQ] = useState("");
@@ -77,6 +79,7 @@ export function CodageLpp() {
   const favs = useFavs();
 
   useEffect(() => {
+    if (!pret) return;
     let alive = true;
     fetch("/lpp.json")
       .then((r) => {
@@ -97,7 +100,7 @@ export function CodageLpp() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [pret]);
 
   const { list, total } = useMemo(
     () => (index ? runSearch(index, deferredQ) : { list: [], total: 0 }),
@@ -134,9 +137,9 @@ export function CodageLpp() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={loading ? "Chargement de la base LPP…" : "Rechercher un dispositif, un code, une marque…"}
+          placeholder={loading && pret ? "Chargement de la base LPP…" : "Rechercher un dispositif, un code, une marque…"}
           aria-label="Recherche d'un produit ou prestation LPP"
-          disabled={loading}
+          onFocus={demarrer}
           className="cc-search py-4 pl-12 pr-4 text-[15px] text-ink disabled:opacity-70"
         />
       </div>

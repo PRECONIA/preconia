@@ -12,6 +12,7 @@ import { termesCourants } from "@/lib/thesaurusMedical";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { normIndex, loadAliasMap, expandQuery, type AliasMap } from "@/components/preconia/codageAliases";
 import { FavStar, isFaved, toggleFav, useFavs } from "@/components/preconia/codageFavorites";
+import { parTranches, useChargementDiffere } from "@/components/preconia/useChargementDiffere";
 
 const MAX_RESULTS = 60;
 
@@ -84,7 +85,8 @@ function runSearch(index: Acte[], q: string, aliasMap: AliasMap): { list: Acte[]
   return { list: arr.slice(0, MAX_RESULTS).map((m) => m.a), total: arr.length };
 }
 
-export function CodageCcam() {
+export function CodageCcam({ differe = false }: { differe?: boolean } = {}) {
+  const { pret, demarrer } = useChargementDiffere(differe);
   const [index, setIndex] = useState<Acte[] | null>(null);
   const [aliasMap, setAliasMap] = useState<AliasMap>(() => new Map());
   const [loadError, setLoadError] = useState(false);
@@ -100,37 +102,43 @@ export function CodageCcam() {
 
   // chargement + indexation de la base (une seule fois)
   useEffect(() => {
+    if (!pret) return;
     let alive = true;
     fetch("/ccam.json")
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.json() as Promise<CcamFile>;
       })
-      .then((data) => {
+      .then(async (data) => {
         if (!alive) return;
-        const acts: Acte[] = data.acts.map((a) => {
-          const code = a[0];
-          const label = a[1];
-          return {
-            code,
-            label,
-            t1: a[2],
-            t2: a[3],
-            ap: a[4],
-            regr: a[5],
-            chap: data.chapters[a[6]] ?? "",
-            npc: a[7],
-            // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
-            norm: normIndex(code + " " + label + " " + termesCourants(label).join(" ")),
-          };
-        });
-        setIndex(acts);
+        // indexation par tranches : le fil principal reste libre (animations, saisie)
+        const acts = await parTranches(
+          data.acts,
+          (a): Acte => {
+            const code = a[0];
+            const label = a[1];
+            return {
+              code,
+              label,
+              t1: a[2],
+              t2: a[3],
+              ap: a[4],
+              regr: a[5],
+              chap: data.chapters[a[6]] ?? "",
+              npc: a[7],
+              // index : code + libellé + termes courants (thésaurus) pour chercher avec ses mots
+              norm: normIndex(code + " " + label + " " + termesCourants(label).join(" ")),
+            };
+          },
+          () => alive,
+        );
+        if (acts) setIndex(acts);
       })
       .catch(() => alive && setLoadError(true));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [pret]);
 
   const { list, total } = useMemo(
     () => (index ? runSearch(index, deferredQ, aliasMap) : { list: [], total: 0 }),
@@ -169,9 +177,9 @@ export function CodageCcam() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={loading ? "Chargement de la base CCAM…" : "Rechercher un acte, un code ou un libellé CCAM…"}
+          placeholder={loading && pret ? "Chargement de la base CCAM…" : "Rechercher un acte, un code ou un libellé CCAM…"}
           aria-label="Recherche d'un acte CCAM"
-          disabled={loading}
+          onFocus={demarrer}
           className="cc-search py-4 pl-12 pr-4 text-[15px] text-ink disabled:opacity-70"
         />
       </div>
