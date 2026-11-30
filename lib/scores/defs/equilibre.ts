@@ -1,6 +1,6 @@
 /* PRECONIA Scores — équilibre, marche et chutes ; fragilité, sarcopénie et activité physique. */
 
-import { batterie, ch, ids, nb, oui } from "@/lib/scores/dsl";
+import { batterie, ch, nb, oui } from "@/lib/scores/dsl";
 import type { Item, Score } from "@/lib/scores/types";
 
 const berg = (n: number, label: string, niveaux: [string, string, string, string, string]): Item =>
@@ -104,65 +104,6 @@ export const EQUILIBRE: Score[] = [
       { id: "m", label: "Marche", agregat: { mode: "somme", items: ["m10", "m11a", "m11b", "m11c", "m11d", "m12", "m13", "m14", "m15", "m16"] }, sur: 12 },
     ],
     motsCles: ["Tinetti", "POMA", "test de Tinetti", "risque de chute"],
-  },
-  {
-    slug: "mini-bestest",
-    nom: "Mini-BESTest",
-    sigle: "Mini-BESTest",
-    domaine: "equilibre",
-    resume: "Équilibre dynamique en 14 items cotés de 0 à 2 : ajustements posturaux anticipés, réactions posturales, orientation sensorielle, marche dynamique ; total sur 28.",
-    population: "Adulte : maladies neurologiques (Parkinson, AVC, SEP), personne âgée.",
-    passation: "Test de performance standardisé (mousse, plan incliné, obstacles).",
-    duree: "15 min",
-    mode: "saisie",
-    licence: "Échelle © F. Horak (Oregon Health & Science University), libre d'utilisation clinique : consignes détaillées non reproduites. Coter selon le formulaire officiel.",
-    lienOfficiel: { label: "bestest.us", url: "https://www.bestest.us" },
-    references: [
-      { texte: "Franchignoni F, Horak F, Godi M, Nardone A, Giordano A. Using psychometric techniques to improve the Balance Evaluation Systems Test: the mini-BESTest. J Rehabil Med. 2010;42(4):323-31.", pmid: "20461334", doi: "10.2340/16501977-0537", role: "Publication princeps" },
-    ],
-    consignes: ["Items 3 et 6 : coter chaque côté sur le formulaire et reporter ici la moins bonne cotation. 0 = sévère, 1 = modéré, 2 = normal."],
-    items: [
-      ...batterie("t", ["Assis → debout", "Se mettre sur la pointe des pieds", "Appui unipodal (côté le moins bon)"], "0=0|1=1|2=2", { section: "Ajustements posturaux anticipés" }),
-      ...batterie("t", ["Correction compensatoire vers l'avant", "Correction compensatoire vers l'arrière", "Correction compensatoire latérale (côté le moins bon)"], "0=0|1=1|2=2", { debut: 4, section: "Réactions posturales" }),
-      ...batterie("t", ["Pieds joints, yeux ouverts, surface ferme", "Pieds joints, yeux fermés, sur mousse", "Plan incliné, yeux fermés"], "0=0|1=1|2=2", { debut: 7, section: "Orientation sensorielle" }),
-      ...batterie("t", ["Changement de vitesse de marche", "Marche avec rotations de la tête", "Marche avec demi-tour", "Enjamber des obstacles", "Timed Up and Go en double tâche"], "0=0|1=1|2=2", { debut: 10, section: "Marche dynamique" }),
-    ],
-    resultat: { agregat: { mode: "somme" }, sur: 28, sens: "28 = équilibre dynamique normal." },
-    sousScores: [
-      { id: "a", label: "Ajustements posturaux anticipés", agregat: { mode: "somme", items: ids("t", 3) }, sur: 6 },
-      { id: "r", label: "Réactions posturales", agregat: { mode: "somme", items: ids("t", 3, 4) }, sur: 6 },
-      { id: "o", label: "Orientation sensorielle", agregat: { mode: "somme", items: ids("t", 3, 7) }, sur: 6 },
-      { id: "m", label: "Marche dynamique", agregat: { mode: "somme", items: ids("t", 5, 10) }, sur: 10 },
-    ],
-    interpretation: ["Les seuils de risque de chute dépendent de la population étudiée (Parkinson, AVC, personne âgée) ; suivre l'évolution du score."],
-    motsCles: ["Mini-BESTest", "équilibre dynamique", "Horak"],
-  },
-  {
-    slug: "bestest",
-    nom: "Balance Evaluation Systems Test",
-    sigle: "BESTest",
-    domaine: "equilibre",
-    resume: "Analyse des systèmes de l'équilibre en 36 items répartis en six sections (contraintes biomécaniques, limites de stabilité et verticalité, ajustements anticipés, réactions posturales, orientation sensorielle, stabilité à la marche) ; résultats en pourcentage.",
-    population: "Adulte présentant des troubles de l'équilibre.",
-    passation: "Test de performance standardisé.",
-    duree: "30 min",
-    mode: "saisie",
-    licence: "Échelle © F. Horak, libre d'utilisation clinique : reporter les totaux bruts de chaque section obtenus avec le formulaire officiel.",
-    lienOfficiel: { label: "bestest.us", url: "https://www.bestest.us" },
-    references: [
-      { texte: "Horak FB, Wrisley DM, Frank J. The Balance Evaluation Systems Test (BESTest) to differentiate balance deficits. Phys Ther. 2009;89(5):484-98.", pmid: "19329772", doi: "10.2522/ptj.20080071", role: "Publication princeps" },
-    ],
-    items: [
-      nb("s1", "I. Contraintes biomécaniques", 0, 15),
-      nb("s2", "II. Limites de stabilité et verticalité", 0, 21),
-      nb("s3", "III. Ajustements posturaux anticipés", 0, 18),
-      nb("s4", "IV. Réactions posturales", 0, 18),
-      nb("s5", "V. Orientation sensorielle", 0, 15),
-      nb("s6", "VI. Stabilité à la marche", 0, 21),
-    ],
-    resultat: { agregat: { mode: "pourcent" }, label: "Score total", unite: "%", decimales: 1, sens: "100 % = aucun déficit identifié." },
-    sousScores: ["I", "II", "III", "IV", "V", "VI"].map((r, i) => ({ id: `p${i + 1}`, label: `Section ${r}`, agregat: { mode: "pourcent" as const, items: [`s${i + 1}`] }, unite: "%", decimales: 0 })),
-    motsCles: ["BESTest", "systèmes de l'équilibre"],
   },
   {
     slug: "test-appui-unipodal",

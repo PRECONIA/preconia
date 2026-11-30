@@ -2,23 +2,18 @@
 
 /* Moteur de recherche de PRECONIA Scores (îlot client du hub /scores), sur le modèle du moteur
    CSAR. Une barre unique : nom, sigle, pathologie, population ou mot-clé (sans accents ni
-   majuscules, synonymes du terrain : AVC, SEP, LCA, BPCO…) ; filtres par thème et par mode de
-   saisie. Chaque résultat se déplie et ouvre l'instrument sur place : on le remplit, le
+   majuscules, synonymes du terrain : AVC, SEP, LCA, BPCO…) ; filtre par thème. Chaque résultat se déplie et ouvre l'instrument sur place : on le remplit, le
    résultat s'affiche, on le copie ou on l'exporte (définition chargée à la demande).
    Clavier : « / » pour chercher, ↑ ↓ pour parcourir, Entrée pour déplier, Échap pour effacer. */
 
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ScoreForm } from "@/components/scores/ScoreForm";
+import { COULEURS_THEMES } from "@/lib/scores/themes";
 import type { DomaineId, EntreeCatalogue, Score } from "@/lib/scores/types";
 
 const EXEMPLES = ["Barthel", "douleur neuropathique", "équilibre personne âgée", "NIHSS", "ligament croisé", "MoCA", "spasticité", "test de marche", "épaule", "lombalgie"];
 
-const STATUTS: { v: EntreeCatalogue["statut"] | null; label: string }[] = [
-  { v: null, label: "Tous" },
-  { v: "complet", label: "Items détaillés" },
-  { v: "saisie", label: "Saisie des cotations" },
-];
 
 /** Vocabulaire du terrain : un terme de recherche couvre aussi ses équivalents. */
 const SYNONYMES: Record<string, string[]> = {
@@ -84,7 +79,7 @@ function chercher(index: Indexe[], q: string) {
       }
       total += s;
     }
-    if (ok) scores.push([x, total + (x.e.statut === "preparation" ? -50 : 0)]);
+    if (ok) scores.push([x, total]);
   }
   scores.sort((a, b) => b[1] - a[1] || a[0].e.nom.localeCompare(b[0].e.nom, "fr"));
   return { termes, hits: scores.map((s) => s[0]) };
@@ -141,12 +136,6 @@ function Deplie({ e }: { e: EntreeCatalogue }) {
   if (!def) return <p className="py-6 text-center text-[13px] text-ink-soft">Chargement de l&apos;instrument…</p>;
   return (
     <>
-      {def.mode === "saisie" && (
-        <p className="mb-4 rounded-xl bg-[#fffbeb] px-4 py-3 text-[12.5px] leading-relaxed text-[#78350f] ring-1 ring-[#f59e0b]/30">
-          <b>Saisie des cotations.</b>{" "}
-          {def.licence}
-        </p>
-      )}
       <ScoreForm def={def} integre />
     </>
   );
@@ -155,7 +144,6 @@ function Deplie({ e }: { e: EntreeCatalogue }) {
 export function ScoresSearch({ entrees, domaines }: { entrees: EntreeCatalogue[]; domaines: { id: DomaineId; nom: string }[] }) {
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
-  const [statut, setStatut] = useState<EntreeCatalogue["statut"] | null>(null);
   const [domaine, setDomaine] = useState<DomaineId | null>(null);
   const [tout, setTout] = useState(false);
   const [ouvert, setOuvert] = useState<string | null>(null);
@@ -205,17 +193,17 @@ export function ScoresSearch({ entrees, domaines }: { entrees: EntreeCatalogue[]
   }, []);
 
   const { termes, resultats } = useMemo(() => {
-    const filtre = (x: Indexe) => (!statut || x.e.statut === statut) && (!domaine || x.e.domaine === domaine);
+    const filtre = (x: Indexe) => !domaine || x.e.domaine === domaine;
     if (dq.trim()) {
       const r = chercher(index, dq);
       return { termes: r.termes, resultats: r.hits.filter(filtre).map((x) => x.e) };
     }
     return { termes: [] as string[], resultats: index.filter(filtre).map((x) => x.e) };
-  }, [index, dq, statut, domaine]);
+  }, [index, dq, domaine]);
 
-  const montrer = !!dq.trim() || !!statut || !!domaine || tout;
+  const montrer = !!dq.trim() || !!domaine || tout;
   const visibles = resultats.slice(0, limite);
-  const disponibles = entrees.filter((e) => e.statut !== "preparation").length;
+  const disponibles = entrees.length;
 
   const onKey = (ev: React.KeyboardEvent<HTMLInputElement>) => {
     if (ev.key === "Escape") {
@@ -231,13 +219,12 @@ export function ScoresSearch({ entrees, domaines }: { entrees: EntreeCatalogue[]
       liste.current?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: "nearest" });
     } else if (ev.key === "Enter" && actif >= 0 && visibles[actif]) {
       const e = visibles[actif];
-      if (e.statut !== "preparation") setOuvert(ouvert === e.slug ? null : e.slug);
+      setOuvert(ouvert === e.slug ? null : e.slug);
     }
   };
 
   const reinit = () => {
     setQ("");
-    setStatut(null);
     setDomaine(null);
     setTout(false);
     setOuvert(null);
@@ -275,19 +262,6 @@ export function ScoresSearch({ entrees, domaines }: { entrees: EntreeCatalogue[]
 
       {/* filtres */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1 rounded-xl bg-white/70 p-1 ring-1 ring-[#92400e]/10" role="group" aria-label="Mode de saisie">
-          {STATUTS.map((o) => (
-            <button
-              key={o.label}
-              type="button"
-              aria-pressed={statut === o.v}
-              onClick={() => setStatut(o.v)}
-              className={`rounded-lg px-2.5 py-1 text-[12px] font-semibold transition-colors ${statut === o.v ? "bg-[#3b1a05] text-white" : "text-ink-soft hover:bg-[#fef3c7]"}`}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
         <select
           value={domaine ?? ""}
           onChange={(e) => setDomaine((e.target.value || null) as DomaineId | null)}
@@ -297,7 +271,7 @@ export function ScoresSearch({ entrees, domaines }: { entrees: EntreeCatalogue[]
           <option value="">Tous les thèmes</option>
           {domaines.map((d) => (
             <option key={d.id} value={d.id}>
-              {d.nom} ({entrees.filter((e) => e.domaine === d.id && e.statut !== "preparation").length})
+              {d.nom} ({entrees.filter((e) => e.domaine === d.id).length})
             </option>
           ))}
         </select>
@@ -341,40 +315,36 @@ export function ScoresSearch({ entrees, domaines }: { entrees: EntreeCatalogue[]
             <ul id="scores-resultats" ref={liste} className="sc-panel divide-y divide-[#92400e]/10 overflow-clip">
               {visibles.map((e, i) => {
                 const open = ouvert === e.slug;
-                const prep = e.statut === "preparation";
+                const c = COULEURS_THEMES[e.domaine];
                 return (
                   <li key={e.slug} data-i={i} className={i === actif ? "bg-[#fffbeb]/70" : ""}>
                     <div className="flex items-start gap-3 px-3.5 py-3">
                       <span
-                        className={`mt-0.5 min-w-[3.25rem] shrink-0 rounded px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold ${
-                          prep ? "bg-black/[0.04] text-ink-soft" : "bg-[#fef3c7] text-[#78350f]"
-                        }`}
+                        className="mt-0.5 min-w-[3.25rem] shrink-0 rounded px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold"
+                        style={{ background: c.clair, color: c.texte }}
                       >
                         {e.sigle ?? "—"}
                       </span>
                       <button
                         type="button"
-                        disabled={prep}
                         onClick={() => setOuvert(open ? null : e.slug)}
-                        aria-expanded={prep ? undefined : open}
-                        className="min-w-0 flex-1 text-left disabled:cursor-default"
+                        aria-expanded={open}
+                        className="min-w-0 flex-1 text-left"
                       >
-                        <span className={`block text-[14px] leading-snug ${prep ? "text-ink-soft" : "text-ink"}`}>
+                        <span className="block text-[14px] leading-snug text-ink">
                           <Surligne texte={e.nom} termes={termes} />
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-soft">
-                          <span>{nomDomaine.get(e.domaine)}</span>
-                          {e.statut === "complet" && <span className="rounded bg-[#78350f] px-1.5 py-0.5 font-semibold text-white">Items détaillés</span>}
-                          {e.statut === "saisie" && <span className="rounded bg-[#fef3c7] px-1.5 py-0.5 font-semibold text-[#78350f]">Saisie des cotations</span>}
-                          {prep && <span className="rounded bg-black/[0.05] px-1.5 py-0.5 font-semibold">En préparation</span>}
+                          <span className="inline-flex items-center gap-1.5">
+                            <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: c.de }} />
+                            {nomDomaine.get(e.domaine)}
+                          </span>
                           {e.duree && <span>· {e.duree}</span>}
                         </span>
                       </button>
-                      {!prep && (
-                        <span className="mt-0.5 shrink-0 text-[#92400e]/60" aria-hidden>
-                          {open ? "▴" : "▾"}
-                        </span>
-                      )}
+                      <span className="mt-0.5 shrink-0 text-[#92400e]/60" aria-hidden>
+                        {open ? "▴" : "▾"}
+                      </span>
                     </div>
                     {open && (
                       <div className="border-t border-[#92400e]/10 bg-white/60 px-4 py-5 sm:px-5">

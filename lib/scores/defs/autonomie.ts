@@ -1,6 +1,6 @@
-/* PRECONIA Scores — autonomie et participation, qualité de vie et aidants, risque d'escarre. */
+/* PRECONIA Scores — autonomie ; risque d'escarre. */
 
-import { batterie, ch, ids, nb, numerotes, tx } from "@/lib/scores/dsl";
+import { ch } from "@/lib/scores/dsl";
 import type { Item, Score } from "@/lib/scores/types";
 
 const BANDES_BARTHEL = [
@@ -11,55 +11,12 @@ const BANDES_BARTHEL = [
   { max: 100, label: "Indépendance", niveau: "normal" as const },
 ];
 
-const NIVEAUX_MIF =
-  "7=7 — Autonomie complète|6=6 — Autonomie modifiée (aide technique, délai, sécurité)|5=5 — Supervision ou préparation|4=4 — Aide minimale (le patient fait au moins 75 %)|3=3 — Aide moyenne (50 à 74 %)|2=2 — Aide maximale (25 à 49 %)|1=1 — Aide totale (moins de 25 %)";
-
 /** Barthel modifié (Shah 1989) : cinq niveaux, valeurs propres à chaque item. */
 const NIV_SHAH = ["Incapable d'effectuer l'activité", "Aide importante", "Aide modérée", "Aide minimale ou surveillance", "Indépendant"];
 const shah = (id: string, label: string, valeurs: number[], extra: Partial<Item> = {}): Item =>
   ch(id, label, valeurs.map((v, i) => ({ v, l: `${NIV_SHAH[i]} (${v})` })), extra);
 
-const copmLignes: Item[] = [1, 2, 3, 4, 5].flatMap((k) => [
-  tx(`a${k}`, `Activité ${k} : intitulé du problème occupationnel`, { section: `Problème ${k}` }),
-  nb(`p${k}`, `Rendement (T1)`, 1, 10, { section: `Problème ${k}`, facultatif: k > 1 }),
-  nb(`s${k}`, `Satisfaction (T1)`, 1, 10, { section: `Problème ${k}`, facultatif: k > 1 }),
-  nb(`p${k}b`, `Rendement (réévaluation)`, 1, 10, { section: `Problème ${k}`, facultatif: true }),
-  nb(`s${k}b`, `Satisfaction (réévaluation)`, 1, 10, { section: `Problème ${k}`, facultatif: true }),
-]);
-
 export const AUTONOMIE: Score[] = [
-  {
-    slug: "mif-mesure-independance-fonctionnelle",
-    nom: "Mesure de l'indépendance fonctionnelle",
-    sigle: "MIF",
-    domaine: "autonomie",
-    resume:
-      "18 activités cotées de 1 (aide totale) à 7 (autonomie complète) : 13 items moteurs (soins personnels, sphincters, transferts, locomotion) et 5 items cognitifs (communication, conscience du monde extérieur). Total de 18 à 126.",
-    population: "Adulte en réadaptation, toutes pathologies.",
-    passation: "Hétéro-évaluation par observation de ce que le patient fait réellement.",
-    duree: "20 à 30 min",
-    mode: "saisie",
-    licence:
-      "Instrument sous licence (© Uniform Data System for Medical Rehabilitation) ; cotation par un évaluateur formé. Seuls les intitulés d'activités et les niveaux génériques sont repris.",
-    references: [
-      { texte: "Keith RA, Granger CV, Hamilton BB, Sherwin FS. The functional independence measure: a new tool for rehabilitation. Adv Clin Rehabil. 1987;1:6-18.", pmid: "3503663", role: "Publication princeps" },
-      { texte: "Minaire P. La mesure d'indépendance fonctionnelle (MIF) : historique, présentation, perspectives. J Readapt Med. 1991;11:168-74.", role: "Version française" },
-    ],
-    items: [
-      ...["Alimentation", "Soins de l'apparence", "Toilette", "Habillage du haut du corps", "Habillage du bas du corps", "Utilisation des toilettes"].map((l, i) => ch(`m${i + 1}`, l, NIVEAUX_MIF, { section: "Soins personnels" })),
-      ...["Contrôle de la vessie", "Contrôle des intestins"].map((l, i) => ch(`m${i + 7}`, l, NIVEAUX_MIF, { section: "Contrôle des sphincters" })),
-      ...["Lit, chaise, fauteuil roulant", "Toilettes", "Baignoire, douche"].map((l, i) => ch(`m${i + 9}`, l, NIVEAUX_MIF, { section: "Transferts" })),
-      ...["Marche ou fauteuil roulant", "Escaliers"].map((l, i) => ch(`m${i + 12}`, l, NIVEAUX_MIF, { section: "Locomotion" })),
-      ...["Compréhension", "Expression"].map((l, i) => ch(`c${i + 1}`, l, NIVEAUX_MIF, { section: "Communication" })),
-      ...["Interaction sociale", "Résolution de problèmes", "Mémoire"].map((l, i) => ch(`c${i + 3}`, l, NIVEAUX_MIF, { section: "Conscience du monde extérieur" })),
-    ],
-    resultat: { agregat: { mode: "somme" }, sur: 126, sens: "De 18 (dépendance complète) à 126 (autonomie complète)." },
-    sousScores: [
-      { id: "mot", label: "MIF motrice", agregat: { mode: "somme", items: ids("m", 13) }, sur: 91 },
-      { id: "cog", label: "MIF cognitive", agregat: { mode: "somme", items: ids("c", 5) }, sur: 35 },
-    ],
-    motsCles: ["MIF", "FIM", "mesure d'indépendance fonctionnelle", "autonomie réadaptation"],
-  },
   {
     slug: "index-de-barthel",
     nom: "Index de Barthel",
@@ -126,28 +83,6 @@ export const AUTONOMIE: Score[] = [
     motsCles: ["Barthel modifié", "MBI", "Shah"],
   },
   {
-    slug: "mcro-copm-mesure-canadienne-rendement-occupationnel",
-    nom: "Mesure canadienne du rendement occupationnel",
-    sigle: "MCRO",
-    domaine: "autonomie",
-    resume:
-      "COPM : le patient identifie jusqu'à cinq problèmes occupationnels prioritaires et cote, de 1 à 10, son rendement et sa satisfaction. Une variation d'au moins 2 points est cliniquement significative.",
-    population: "Toute personne en ergothérapie capable de participer à l'entretien (ou son proche).",
-    passation: "Entretien semi-structuré centré sur la personne.",
-    duree: "20 à 40 min",
-    mode: "saisie",
-    licence: "Instrument © COPM Inc. / ACE, sous licence : le manuel et le formulaire officiels ne sont pas reproduits. Saisir les cotations recueillies lors de l'entretien.",
-    lienOfficiel: { label: "Site officiel du COPM", url: "https://www.thecopm.ca" },
-    references: [
-      { texte: "Law M, Baptiste S, McColl M, Opzoomer A, Polatajko H, Pollock N. The Canadian occupational performance measure: an outcome measure for occupational therapy. Can J Occup Ther. 1990;57(2):82-7.", pmid: "10104738", doi: "10.1177/000841749005700207", role: "Publication princeps" },
-    ],
-    consignes: ["N'inscrire que l'intitulé de l'activité (ex. « préparer le repas »), jamais d'information identifiante."],
-    items: copmLignes,
-    resultat: { agregat: { mode: "special", fn: "copm" }, label: "Rendement moyen (T1)", sur: 10, decimales: 1 },
-    interpretation: ["Scores moyens = somme des cotations / nombre de problèmes. Une amélioration d'au moins 2 points entre deux évaluations est considérée comme cliniquement significative."],
-    motsCles: ["MCRO", "COPM", "rendement occupationnel", "ergothérapie"],
-  },
-  {
     slug: "iadl-lawton-activites-instrumentales",
     nom: "Échelle des activités instrumentales de la vie quotidienne de Lawton",
     sigle: "IADL",
@@ -188,224 +123,6 @@ export const AUTONOMIE: Score[] = [
     ],
     interpretation: ["Toute perte d'autonomie récente pour une activité instrumentale doit faire rechercher une cause (troubles cognitifs, dépression, affection somatique)."],
     motsCles: ["IADL", "Lawton", "AIVQ", "activités instrumentales"],
-  },
-  {
-    slug: "smaf-systeme-mesure-autonomie-fonctionnelle",
-    nom: "Système de mesure de l'autonomie fonctionnelle",
-    sigle: "SMAF",
-    domaine: "autonomie",
-    resume:
-      "29 fonctions cotées de 0 à −3 dans cinq secteurs : activités de la vie quotidienne, mobilité, communication, fonctions mentales, tâches domestiques. Score total de 0 (autonomie) à −87.",
-    population: "Personne âgée ou en situation de handicap.",
-    passation: "Hétéro-évaluation par entretien et observation.",
-    duree: "40 à 60 min",
-    mode: "saisie",
-    licence: "Instrument © Hébert et collaborateurs (Centre d'expertise en santé de Sherbrooke), sous licence. Reporter les sous-totaux de la grille officielle.",
-    references: [
-      { texte: "Hébert R, Carrier R, Bilodeau A. The Functional Autonomy Measurement System (SMAF): description and validation of an instrument for the measurement of handicaps. Age Ageing. 1988;17(5):293-302.", pmid: "2976575", doi: "10.1093/ageing/17.5.293", role: "Publication princeps" },
-    ],
-    items: [
-      nb("avq", "Activités de la vie quotidienne (7 fonctions)", -21, 0),
-      nb("mob", "Mobilité (6 fonctions)", -18, 0),
-      nb("com", "Communication (3 fonctions)", -9, 0),
-      nb("men", "Fonctions mentales (5 fonctions)", -15, 0),
-      nb("dom", "Tâches domestiques (8 fonctions)", -24, 0),
-      nb("iso", "Profil Iso-SMAF (1 à 14), si établi", 1, 14, { facultatif: true }),
-    ],
-    resultat: { agregat: { mode: "somme", items: ["avq", "mob", "com", "men", "dom"] }, label: "Score total", unite: "/ −87", sens: "0 = autonomie complète ; plus le score est négatif, plus l'incapacité est importante." },
-    motsCles: ["SMAF", "Iso-SMAF", "autonomie fonctionnelle", "Hébert"],
-  },
-  {
-    slug: "whodas-2-0-12-items",
-    nom: "WHODAS 2.0, version à 12 items",
-    sigle: "WHODAS",
-    domaine: "autonomie",
-    resume:
-      "Questionnaire de l'OMS d'évaluation du handicap, aligné sur la CIF : 12 activités sur les 30 derniers jours, cotées de « aucune difficulté » à « difficulté extrême ». Cotation simple de 0 à 48, exprimée aussi en pourcentage.",
-    population: "Adulte, toutes pathologies, somatiques et psychiatriques.",
-    passation: "Auto-questionnaire ou entretien.",
-    duree: "5 min",
-    mode: "saisie",
-    licence: "© Organisation mondiale de la santé, utilisation libre à des fins non commerciales. Libellés résumés : faire remplir la version française officielle.",
-    lienOfficiel: { label: "WHODAS 2.0 (OMS)", url: "https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health/who-disability-assessment-schedule" },
-    references: [
-      { texte: "Üstün TB, Chatterji S, Kostanjsek N, et al. Developing the World Health Organization Disability Assessment Schedule 2.0. Bull World Health Organ. 2010;88(11):815-23.", pmid: "21076562", doi: "10.2471/BLT.09.067231", role: "Publication de référence" },
-    ],
-    items: batterie(
-      "s",
-      [
-        "Rester debout longtemps (30 minutes)",
-        "Assumer ses responsabilités domestiques",
-        "Apprendre une nouvelle tâche (ex. un nouveau trajet)",
-        "Participer aux activités de la collectivité comme tout le monde",
-        "Être affecté émotionnellement par ses problèmes de santé",
-        "Se concentrer pendant 10 minutes",
-        "Marcher longtemps (1 km)",
-        "Se laver entièrement",
-        "S'habiller",
-        "Interagir avec des personnes inconnues",
-        "Entretenir une amitié",
-        "Accomplir son travail ou ses activités quotidiennes",
-      ],
-      "0=Aucune difficulté|1=Difficulté légère|2=Difficulté modérée|3=Difficulté sévère|4=Difficulté extrême ou impossible",
-    ),
-    resultat: { agregat: { mode: "pourcent" }, unite: "%", label: "Score de handicap", sens: "0 % = aucune difficulté ; 100 % = difficulté extrême dans toutes les activités." },
-    sousScores: [{ id: "brut", label: "Score simple", agregat: { mode: "somme" }, sur: 48 }],
-    motsCles: ["WHODAS", "WHODAS 2.0", "OMS handicap", "CIF"],
-  },
-  {
-    slug: "sf-36-qualite-de-vie",
-    nom: "Questionnaire de qualité de vie SF-36",
-    sigle: "SF-36",
-    domaine: "qualite-vie",
-    resume:
-      "36 questions générant huit dimensions de santé, de 0 à 100, et deux scores résumés physique (PCS) et mental (MCS).",
-    population: "Adulte, population générale ou malade.",
-    passation: "Auto-questionnaire.",
-    duree: "10 min",
-    mode: "saisie",
-    licence:
-      "Instrument sous licence (© QualityMetric) : questionnaire et algorithme de cotation non reproduits. Reporter les scores de dimension calculés avec la version et le logiciel officiels.",
-    references: [
-      { texte: "Ware JE Jr, Sherbourne CD. The MOS 36-item short-form health survey (SF-36). I. Conceptual framework and item selection. Med Care. 1992;30(6):473-83.", pmid: "1593914", role: "Publication princeps" },
-    ],
-    items: [
-      ...[
-        ["pf", "Activité physique (PF)"],
-        ["rp", "Limitations dues à l'état physique (RP)"],
-        ["bp", "Douleurs physiques (BP)"],
-        ["gh", "Santé perçue (GH)"],
-        ["vt", "Vitalité (VT)"],
-        ["sf", "Vie et relations avec les autres (SF)"],
-        ["re", "Limitations dues à l'état psychique (RE)"],
-        ["mh", "Santé psychique (MH)"],
-      ].map(([id, l]) => nb(id, l, 0, 100, { section: "Dimensions (0 à 100)" })),
-      nb("pcs", "Score résumé physique (PCS)", 0, 100, { facultatif: true, section: "Scores résumés" }),
-      nb("mcs", "Score résumé mental (MCS)", 0, 100, { facultatif: true, section: "Scores résumés" }),
-    ],
-    resultat: { agregat: { mode: "aucun" } },
-    interpretation: ["Pour chaque dimension, 100 correspond au meilleur état de santé. Les scores résumés sont normés (moyenne 50, écart type 10 en population générale)."],
-    motsCles: ["SF-36", "qualité de vie", "MOS SF-36"],
-  },
-  {
-    slug: "sf-12-qualite-de-vie",
-    nom: "Questionnaire de qualité de vie SF-12",
-    sigle: "SF-12",
-    domaine: "qualite-vie",
-    resume: "Version courte du SF-36 (12 questions), résumée en deux scores normés : composante physique (PCS-12) et mentale (MCS-12).",
-    population: "Adulte.",
-    passation: "Auto-questionnaire.",
-    duree: "2 à 3 min",
-    mode: "saisie",
-    licence: "Instrument sous licence (© QualityMetric) : reporter les scores calculés avec l'algorithme officiel.",
-    references: [
-      { texte: "Ware J Jr, Kosinski M, Keller SD. A 12-Item Short-Form Health Survey: construction of scales and preliminary tests of reliability and validity. Med Care. 1996;34(3):220-33.", pmid: "8628042", doi: "10.1097/00005650-199603000-00003", role: "Publication princeps" },
-    ],
-    items: [nb("pcs", "Score résumé physique (PCS-12)", 0, 100), nb("mcs", "Score résumé mental (MCS-12)", 0, 100)],
-    resultat: { agregat: { mode: "aucun" } },
-    sousScores: [
-      { id: "p", label: "PCS-12", agregat: { mode: "valeur", item: "pcs" }, decimales: 1, bandes: [{ max: 39.99, label: "Inférieur de plus d'un écart type à la moyenne", niveau: "modere" }, { max: 100, label: "Dans ou au-dessus de la zone moyenne", niveau: "normal" }] },
-      { id: "m", label: "MCS-12", agregat: { mode: "valeur", item: "mcs" }, decimales: 1, bandes: [{ max: 39.99, label: "Inférieur de plus d'un écart type à la moyenne", niveau: "modere" }, { max: 100, label: "Dans ou au-dessus de la zone moyenne", niveau: "normal" }] },
-    ],
-    interpretation: ["Scores normés : moyenne 50, écart type 10 en population générale de référence."],
-    motsCles: ["SF-12", "qualité de vie courte", "PCS MCS"],
-  },
-  {
-    slug: "eq-5d-5l",
-    nom: "EQ-5D-5L",
-    sigle: "EQ-5D",
-    domaine: "qualite-vie",
-    resume:
-      "Profil de santé en cinq dimensions (mobilité, autonomie, activités courantes, douleur / gêne, anxiété / dépression) à cinq niveaux, et échelle visuelle de santé perçue (EQ-VAS) de 0 à 100.",
-    population: "Adulte (versions spécifiques pour l'enfant).",
-    passation: "Auto-questionnaire.",
-    duree: "2 min",
-    mode: "saisie",
-    licence:
-      "Instrument © EuroQol Research Foundation : utilisation soumise à enregistrement, texte non reproduit. L'index d'utilité nécessite le jeu de valeurs français officiel et n'est pas calculé ici.",
-    lienOfficiel: { label: "EuroQol", url: "https://euroqol.org" },
-    references: [
-      { texte: "Herdman M, Gudex C, Lloyd A, et al. Development and preliminary testing of the new five-level version of EQ-5D (EQ-5D-5L). Qual Life Res. 2011;20(10):1727-36.", pmid: "21479777", doi: "10.1007/s11136-011-9903-x", role: "Publication princeps (5L)" },
-    ],
-    items: [
-      ...[
-        ["mob", "Mobilité"],
-        ["auto", "Autonomie de la personne"],
-        ["act", "Activités courantes"],
-        ["dou", "Douleurs / gêne"],
-        ["anx", "Anxiété / dépression"],
-      ].map(([id, l]) => ch(id, l, "1=Niveau 1 — aucun problème|2=Niveau 2 — problèmes légers|3=Niveau 3 — problèmes modérés|4=Niveau 4 — problèmes sévères|5=Niveau 5 — problèmes extrêmes ou incapacité", { compact: true })),
-      nb("vas", "EQ-VAS : santé perçue aujourd'hui", 0, 100, { curseur: true, ancres: ["Pire santé imaginable", "Meilleure santé imaginable"], facultatif: true }),
-    ],
-    resultat: { agregat: { mode: "special", fn: "eq5d" }, label: "Profil EQ-5D-5L" },
-    interpretation: ["Le profil se lit dimension par dimension (11111 = aucun problème). La somme des niveaux (5 à 25) est un résumé descriptif, non un index d'utilité."],
-    motsCles: ["EQ-5D", "EQ-5D-5L", "EuroQol", "qualité de vie"],
-  },
-  {
-    slug: "zarit-fardeau-aidant",
-    nom: "Inventaire du fardeau de Zarit",
-    sigle: "ZBI",
-    domaine: "qualite-vie",
-    resume: "Fardeau ressenti par l'aidant principal : 22 items cotés de 0 (jamais) à 4 (presque tout le temps), total sur 88.",
-    population: "Aidant d'une personne âgée, malade ou en situation de handicap.",
-    passation: "Auto-questionnaire rempli par l'aidant.",
-    duree: "5 à 10 min",
-    mode: "saisie",
-    licence: "Instrument © S. H. Zarit, sous licence (distribution Mapi Research Trust) : texte non reproduit. Reporter la cotation de chaque item.",
-    references: [
-      { texte: "Zarit SH, Reever KE, Bach-Peterson J. Relatives of the impaired elderly: correlates of feelings of burden. Gerontologist. 1980;20(6):649-55.", pmid: "7203086", doi: "10.1093/geront/20.6.649", role: "Publication princeps" },
-    ],
-    items: numerotes("z", 22, "0=0 — jamais|1=1 — rarement|2=2 — parfois|3=3 — assez souvent|4=4 — presque tout le temps"),
-    resultat: {
-      agregat: { mode: "somme" },
-      sur: 88,
-      bandes: [
-        { max: 20, label: "Fardeau léger ou absent", niveau: "normal" },
-        { max: 40, label: "Fardeau léger à modéré", niveau: "leger" },
-        { max: 60, label: "Fardeau modéré à sévère", niveau: "modere" },
-        { max: 88, label: "Fardeau sévère", niveau: "severe" },
-      ],
-    },
-    interpretation: ["Repères d'usage courant : ≤ 20 léger ou absent, 21–40 léger à modéré, 41–60 modéré à sévère, > 60 sévère."],
-    motsCles: ["Zarit", "fardeau de l'aidant", "épuisement aidant"],
-  },
-  {
-    slug: "braden-risque-escarre",
-    nom: "Échelle de Braden",
-    sigle: "Braden",
-    domaine: "escarre",
-    resume: "Évaluation du risque d'escarre en six dimensions (perception sensorielle, humidité, activité, mobilité, nutrition, friction et cisaillement) ; total de 6 à 23, un score bas signale un risque élevé.",
-    population: "Adulte hospitalisé ou en établissement.",
-    passation: "Hétéro-évaluation infirmière.",
-    duree: "5 min",
-    mode: "saisie",
-    licence: "Échelle © B. Braden et N. Bergstrom : libellés détaillés non reproduits (niveaux résumés). Se référer à la grille officielle pour les critères complets.",
-    lienOfficiel: { label: "Site officiel de l'échelle de Braden", url: "https://www.bradenscale.com" },
-    references: [
-      { texte: "Bergstrom N, Braden BJ, Laguzza A, Holman V. The Braden Scale for predicting pressure sore risk. Nurs Res. 1987;36(4):205-10.", pmid: "3299278", role: "Publication princeps" },
-    ],
-    items: [
-      ch("sens", "Perception sensorielle", "1=1 — Complètement limitée|2=2 — Très limitée|3=3 — Légèrement limitée|4=4 — Aucune atteinte"),
-      ch("hum", "Humidité", "1=1 — Constamment humide|2=2 — Très humide|3=3 — Parfois humide|4=4 — Rarement humide"),
-      ch("act", "Activité", "1=1 — Alité|2=2 — Confiné au fauteuil|3=3 — Marche occasionnellement|4=4 — Marche fréquemment"),
-      ch("mob", "Mobilité", "1=1 — Complètement immobile|2=2 — Très limitée|3=3 — Légèrement limitée|4=4 — Aucune limitation"),
-      ch("nut", "Nutrition", "1=1 — Très pauvre|2=2 — Probablement inadéquate|3=3 — Adéquate|4=4 — Excellente"),
-      ch("fric", "Friction et cisaillement", "1=1 — Problème|2=2 — Problème potentiel|3=3 — Pas de problème apparent"),
-    ],
-    resultat: {
-      agregat: { mode: "somme" },
-      sur: 23,
-      bandes: [
-        { max: 9, label: "Risque très élevé", niveau: "severe" },
-        { max: 12, label: "Risque élevé", niveau: "severe" },
-        { max: 14, label: "Risque modéré", niveau: "modere" },
-        { max: 18, label: "Risque faible", niveau: "leger" },
-        { max: 23, label: "Pas de risque particulier", niveau: "normal" },
-      ],
-      sens: "Plus le score est bas, plus le risque d'escarre est élevé.",
-    },
-    interpretation: ["Repères usuels : ≤ 9 risque très élevé, 10–12 élevé, 13–14 modéré, 15–18 faible, ≥ 19 pas de risque particulier."],
-    motsCles: ["Braden", "risque d'escarre", "prévention escarre"],
   },
   {
     slug: "norton-risque-escarre",

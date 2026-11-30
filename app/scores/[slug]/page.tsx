@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CarteScores, SCORES_URL, ScoresBreadcrumb, ScoresFooter, ScoresHeader, Sigle, scoresJsonLd } from "@/components/scores/ScoresChrome";
 import { ScoreForm } from "@/components/scores/ScoreForm";
 import { domaineDe, getScore, MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
+import { COULEURS_THEMES } from "@/lib/scores/themes";
 import type { Bande, Score } from "@/lib/scores/types";
 
 export const dynamicParams = false;
@@ -128,9 +129,12 @@ export default async function ScorePage({ params }: Props) {
           <div className="h-[3px] bg-gradient-to-r from-[#3b1a05] via-[#92400e] to-[#d97706]" />
           <div className="px-5 py-6 sm:px-7">
             <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-soft">
-              <span className="font-mono font-semibold text-[#b45309]">{d.mode === "complet" ? "Items détaillés" : "Saisie des cotations"}</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: COULEURS_THEMES[d.domaine].texte }}>
+                <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: COULEURS_THEMES[d.domaine].de }} />
+                {dom.nom}
+              </span>
               <span>·</span>
-              <span>{dom.nom}</span>
+              <span className="font-mono text-[#b45309]">Calcul en ligne</span>
               {d.duree && (
                 <>
                   <span>·</span>
@@ -153,20 +157,6 @@ export default async function ScorePage({ params }: Props) {
                 <dd className="mt-0.5 text-ink-soft">{d.passation}</dd>
               </div>
             </dl>
-            {d.mode === "saisie" && (
-              <p className="mt-4 rounded-xl bg-[#fffbeb] px-4 py-3 text-[13px] leading-relaxed text-[#78350f] ring-1 ring-[#f59e0b]/30">
-                <b>Saisie des cotations.</b>{" "}
-                {d.licence}
-                {d.lienOfficiel && (
-                  <>
-                    {" "}
-                    <a href={d.lienOfficiel.url} rel="noopener" target="_blank" className="font-semibold underline underline-offset-2">
-                      {d.lienOfficiel.label} ↗
-                    </a>
-                  </>
-                )}
-              </p>
-            )}
           </div>
         </div>
 

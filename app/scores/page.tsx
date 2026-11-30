@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { CarteScores, SCORES_URL, ScoresFooter, ScoresHeader, scoresJsonLd, Sigle } from "@/components/scores/ScoresChrome";
+import { CarteScores, SCORES_URL, ScoresFooter, ScoresHeader, scoresJsonLd } from "@/components/scores/ScoresChrome";
 import { ScoresSearch } from "@/components/scores/ScoresSearch";
+import { ScoresThemes } from "@/components/scores/ScoresThemes";
 import { AUTEUR_JSONLD } from "@/components/preconia/SignatureEncart";
 import { DOMAINES, getCatalogue, MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
 
-const TITLE = "Scores et échelles en rééducation : calcul en ligne (Barthel, NIHSS, KOOS, Berg…)";
+const TITLE = "Scores et échelles en rééducation : calcul en ligne (Barthel, NIHSS, Berg, TUG…)";
 const DESCRIPTION = `${SCORES.length} échelles, scores et tests cliniques de MPR à remplir en ligne : calcul automatique, interprétation sourcée (publication d'origine), copie pour le dossier patient et export PDF. Gratuit, sans inscription, sans enregistrement de données.`;
 
 const FAQ = [
@@ -14,8 +15,8 @@ const FAQ = [
     a: "Tapez le nom, le sigle ou la pathologie dans le moteur (par exemple « Barthel », « TUG » ou « AVC »), dépliez l'instrument et remplissez-le : le résultat et son interprétation s'affichent au fil des réponses. La fiche complète de chaque instrument détaille la cotation et les références.",
   },
   {
-    q: "Les questionnaires protégés (SF-36, EQ-5D, MoCA, MMSE, HADS, MIF…) sont-ils disponibles ?",
-    a: "Oui, en saisie des cotations : PRECONIA ne reproduit pas le texte des instruments sous licence. Vous utilisez la version officielle avec votre patient, puis vous reportez les cotations ; le calcul, l'interprétation, la copie et le PDF fonctionnent de la même manière.",
+    q: "Pourquoi certains questionnaires (SF-36, EQ-5D, MoCA, MMSE, HADS, MIF…) ne figurent-ils pas ?",
+    a: "PRECONIA Scores ne propose que des instruments dont il peut fournir toute la cotation au clinicien : items, consignes et seuils. Les questionnaires sous licence, dont le texte ne peut pas être reproduit, ne sont donc pas inclus.",
   },
   {
     q: "Comment intégrer le résultat dans le dossier patient ?",
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/scores" },
   robots: { index: false, follow: false }, // module en construction
-  keywords: ["score Barthel", "NIHSS calcul", "échelle de Berg", "KOOS calcul", "échelles MPR", "scores rééducation", "calculateur score médical"],
+  keywords: ["score Barthel", "NIHSS calcul", "échelle de Berg", "Timed Up and Go", "échelles MPR", "scores rééducation", "calculateur score médical"],
   openGraph: { title: "PRECONIA Scores — échelles, scores et tests cliniques", description: DESCRIPTION, url: SCORES_URL, siteName: "PRECONIA", type: "website", locale: "fr_FR" },
   twitter: { card: "summary_large_image", title: "PRECONIA Scores", description: DESCRIPTION },
 };
@@ -45,9 +46,11 @@ export const viewport: Viewport = { themeColor: "#5c2a06" };
 
 export default function ScoresHub() {
   const catalogue = getCatalogue();
-  const dispo = catalogue.filter((e) => e.statut !== "preparation").length;
-  const complets = catalogue.filter((e) => e.statut === "complet").length;
-  const parTheme = DOMAINES.map((d) => ({ d, items: catalogue.filter((e) => e.domaine === d.id) }));
+  const dispo = catalogue.length;
+  const themes = DOMAINES.map((d) => ({
+    ...d,
+    items: catalogue.filter((e) => e.domaine === d.id).map(({ slug, nom, sigle, duree, resume }) => ({ slug, nom, sigle, duree, resume })),
+  })).filter((t) => t.items.length > 0);
   const ld = scoresJsonLd({
     url: SCORES_URL,
     name: TITLE,
@@ -145,54 +148,19 @@ export default function ScoresHub() {
             </ol>
           </div>
           <div className="px-4 py-6 sm:px-6">
-            <ScoresSearch entrees={catalogue} domaines={DOMAINES.map(({ id, nom }) => ({ id, nom }))} />
+            <ScoresSearch entrees={catalogue} domaines={themes.map(({ id, nom }) => ({ id, nom }))} />
           </div>
         </section>
 
         {/* répartition thématique */}
         <CarteScores id="themes">
-          <h2 className="text-xl font-semibold tracking-tight text-[#3b1a05]">Les {dispo}{" "}instruments par thème</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-[#3b1a05]">Parcourir par thème</h2>
           <p className="mt-2 max-w-[75ch] text-[14px] leading-relaxed text-ink-soft">
-            {DOMAINES.length}{" "}thèmes, de la douleur à la fragilité. Chaque fiche détaille la cotation, l&apos;interprétation et les
-            références.
+            {themes.length}{" "}thèmes, de la douleur à la fragilité. Choisissez un thème pour afficher ses instruments ; chaque fiche
+            se remplit en ligne et détaille la cotation, l&apos;interprétation et les références.
           </p>
-          <div className="mt-4 grid gap-2">
-            {parTheme.map(({ d, items }) => {
-              const n = items.filter((e) => e.statut !== "preparation").length;
-              return (
-                <details key={d.id} id={`domaine-${d.id}`} className="group scroll-mt-28 rounded-xl border border-[#92400e]/15 bg-white/70 open:bg-white">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
-                    <span className="min-w-0">
-                      <h3 className="text-[14px] font-semibold text-[#3b1a05]">{d.nom}</h3>
-                      <span className="mt-0.5 block truncate text-[12px] text-ink-soft">{d.court}</span>
-                    </span>
-                    <span className="shrink-0 text-[12px] text-ink-soft">
-                      {n}{" "}instrument{n > 1 ? "s" : ""}
-                      <span className="ml-1.5 inline-block transition-transform group-open:rotate-180">▾</span>
-                    </span>
-                  </summary>
-                  <ul className="grid gap-1 px-4 pb-4 sm:grid-cols-2">
-                    {items.map((e) => (
-                      <li key={e.slug}>
-                        {e.statut === "preparation" ? (
-                          <span className="flex items-start gap-2.5 px-1 py-1 opacity-60">
-                            <Sigle className="!bg-black/[0.05] !text-ink-soft">{e.sigle ?? "—"}</Sigle>
-                            <span className="text-[13.5px] leading-snug text-ink-soft">
-                              {e.nom}{" "}<i className="text-[12px]">(en préparation)</i>
-                            </span>
-                          </span>
-                        ) : (
-                          <Link href={`/scores/${e.slug}`} className="group/a flex items-start gap-2.5 rounded-lg px-1 py-1 hover:bg-[#fffbeb]">
-                            <Sigle>{e.sigle ?? "—"}</Sigle>
-                            <span className="text-[13.5px] leading-snug text-ink group-hover/a:text-[#3b1a05]">{e.nom}</span>
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              );
-            })}
+          <div className="mt-5">
+            <ScoresThemes themes={themes} />
           </div>
         </CarteScores>
 
@@ -212,23 +180,12 @@ export default function ScoresHub() {
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-[#3b1a05]">Deux modes de remplissage</h3>
-              <ul className="mt-2 space-y-2 text-[13.5px]">
-                <li className="flex gap-2.5">
-                  <span className="mt-0.5 shrink-0 rounded bg-[#78350f] px-1.5 py-0.5 text-[11px] font-semibold text-white">Items détaillés</span>
-                  <span>
-                    {complets}{" "}instruments libres ou du domaine public, remplis question par question (Barthel, NIHSS, Berg,
-                    Tinetti, Lysholm…).
-                  </span>
-                </li>
-                <li className="flex gap-2.5">
-                  <span className="mt-0.5 shrink-0 rounded bg-[#fef3c7] px-1.5 py-0.5 text-[11px] font-semibold text-[#78350f]">Saisie des cotations</span>
-                  <span>
-                    {dispo - complets}{" "}instruments protégés (SF-36, EQ-5D, MoCA, MMSE, HADS, MIF…) : le texte n&apos;est pas
-                    reproduit, vous reportez les cotations obtenues avec la version officielle.
-                  </span>
-                </li>
-              </ul>
+              <h3 className="font-semibold text-[#3b1a05]">Des instruments complets</h3>
+              <p className="mt-1 text-[13.5px]">
+                Seuls figurent les instruments libres ou du domaine public dont PRECONIA peut fournir{" "}<b>toute la cotation</b> :
+                items, consignes, seuils et références. Les questionnaires sous licence, dont le texte ne peut pas être reproduit,
+                ne sont pas proposés.
+              </p>
               <p className="mt-3 text-[13px] text-ink-soft">
                 Aucune donnée n&apos;est enregistrée ni transmise. Une erreur, un instrument à ajouter ?{" "}
                 <Link href="/contact" className="font-semibold text-[#92400e] underline underline-offset-2">

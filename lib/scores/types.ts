@@ -9,7 +9,6 @@ export type DomaineId =
   | "effort"
   | "humeur"
   | "autonomie"
-  | "qualite-vie"
   | "escarre"
   | "genou"
   | "hanche"
@@ -112,12 +111,9 @@ export type Score = {
   /** passation : hétéro-évaluation, auto-questionnaire, test chronométré… */
   passation: string;
   duree?: string;
-  /**
-   * complet : items et cotations détaillés (instrument libre ou du domaine public) ;
-   * saisie : instrument protégé ou dont seule la version officielle fait foi — PRECONIA
-   * ne reproduit pas le questionnaire et calcule à partir des cotations saisies.
-   */
-  mode: "complet" | "saisie";
+  /** items et cotations détaillés : seuls les instruments libres ou du domaine public, dont la
+   *  cotation complète peut être fournie au clinicien, sont proposés (pas d'instrument sous licence). */
+  mode: "complet";
   licence: string;
   lienOfficiel?: { label: string; url: string };
   references: Reference[];
@@ -159,16 +155,15 @@ export type Resultat = {
   alertes: string[];
 };
 
-/** Entrée du catalogue (y compris les instruments en préparation). */
+/** Entrée du catalogue (moteur de recherche et grille des thèmes). */
 export type EntreeCatalogue = {
   slug: string;
   nom: string;
   sigle?: string;
   domaine: DomaineId;
-  statut: "complet" | "saisie" | "preparation";
-  /** texte indexé par le moteur (résumé, population, mots-clés) — absent si en préparation */
-  resume?: string;
-  population?: string;
+  /** texte indexé par le moteur (résumé, population, mots-clés) */
+  resume: string;
+  population: string;
   duree?: string;
   motsCles?: string[];
 };
