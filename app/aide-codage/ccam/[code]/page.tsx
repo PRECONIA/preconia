@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { ActionsCode } from "@/components/preconia/ActionsCode";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/components/preconia/CodageSeoChrome";
 import { getCcam, REGROUPEMENTS, slugCcam, type ActeCcam } from "@/lib/codesData";
@@ -100,6 +101,7 @@ export default async function ActeCcamPage({ params }: { params: Promise<{ code:
               <span className="mr-3 font-mono">{a.code}</span>
               <span className="text-[19px] font-semibold sm:text-[22px]">{a.label}</span>
             </h1>
+            <ActionsCode base="ccam" code={a.code} label={a.label} className="mt-4" />
 
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-line bg-white/80 px-4 py-3">

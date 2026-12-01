@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { ActionsCode } from "@/components/preconia/ActionsCode";
 import { LienPrescriptionVph } from "@/components/preconia/LienPrescriptionVph";
 import { notFound } from "next/navigation";
 import { CsarActBody } from "@/components/csar/CsarActBody";
@@ -111,6 +112,7 @@ export default async function CsarActePage({ params }: { params: Promise<{ slug:
               <span className="mr-3 font-mono text-[#4c1d95]">{a.code}</span>
               {a.label}
             </h1>
+            <ActionsCode base="csar" code={a.code} label={a.label} theme="violet" className="mt-4" />
             <div className="mt-6">
               <CsarActBody
                 act={a}

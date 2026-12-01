@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { ActionsCode } from "@/components/preconia/ActionsCode";
 import { LienPrescriptionVph } from "@/components/preconia/LienPrescriptionVph";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/components/preconia/CodageSeoChrome";
@@ -146,6 +147,7 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
               </span>
               <span className="text-[19px] font-semibold sm:text-[22px]">{c.label}</span>
             </h1>
+            <ActionsCode base="cim10" code={c.code} label={c.label} className="mt-4" />
             <dl className="mt-5 grid gap-2 text-[14px]">
               <div className="flex flex-wrap gap-x-2">
                 <dt className="text-ink-soft">Chapitre :</dt>

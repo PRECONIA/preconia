@@ -8,6 +8,7 @@ import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
 import { BoutonDemo, CsarDemo } from "@/components/csar/CsarDemo";
 import { SignatureEncart } from "@/components/preconia/SignatureEncart";
+import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 
 export const CSAR_URL = "https://preconia.fr/aide-codage-csar";
 export const VIOLET = "#7c3aed"; // accent CSAR (le thème complet est dans app/globals.css, préfixe .cs-*)
@@ -100,6 +101,11 @@ export function CsarHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          {/* codes épinglés (CSAR, CIM-10, CCAM, LPP) — même liste que l'aide au codage ; masqué de
+              1024 à 1279 px, où les ancres occupent la ligne */}
+          <div className="hidden md:block lg:hidden xl:block">
+            <CodageFavoris theme="violet" />
+          </div>
           <BoutonDemo className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-[#5b21b6] ring-1 ring-[#a855f7]/40 transition-colors hover:bg-[#f3e8ff] xl:inline-flex" />
           <Link
             href="/contact"

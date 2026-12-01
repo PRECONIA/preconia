@@ -1,7 +1,8 @@
 "use client";
 
 /* Favoris de l'aide au codage : l'utilisateur épingle ses codes les plus usités
-   (étoile sur chaque résultat CIM-10, CCAM, LPP) et les retrouve dans le volet
+   (étoile sur chaque résultat CIM-10, CCAM, LPP, bouton « Ajouter aux favoris » des fiches
+   CIM-10, CCAM et CSAR) et les retrouve dans le volet
    « Favoris » de la barre. Persistance locale (localStorage, aucune donnée
    patient) ; synchronisation entre composants par évènement, et entre onglets
    par l'évènement storage. */
@@ -9,7 +10,7 @@
 import { useEffect, useState } from "react";
 
 export interface FavCode {
-  base: "cim10" | "ccam" | "lpp";
+  base: "cim10" | "ccam" | "lpp" | "csar";
   code: string;
   label: string;
 }
@@ -18,6 +19,7 @@ export const FAV_BASE_LABEL: Record<FavCode["base"], string> = {
   cim10: "CIM-10",
   ccam: "CCAM",
   lpp: "LPP",
+  csar: "CSAR",
 };
 
 const KEY = "preconia-codage-favoris";
