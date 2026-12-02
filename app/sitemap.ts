@@ -3,6 +3,8 @@ import { getCcam, getCim10, MAJ_BASES, slugCcam, slugCim } from "@/lib/codesData
 import { getCsar } from "@/lib/csarData";
 import { meta } from "@/lib/data";
 import { getNgap } from "@/lib/ngapArticles";
+import { aSaPage, hrefFamille, hrefTitre } from "@/lib/lppArbre";
+import { getLpp } from "@/lib/lppData";
 import { DOCUMENTS_VPH, MAJ_GUIDES_VPH } from "@/lib/guidesVph";
 import { MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
 
@@ -12,7 +14,7 @@ import { MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
 const BASE = "https://preconia.fr";
 const MAJ_SITE = "2026-11-29"; // dernière évolution des pages éditoriales (barre des modules)
 const MAJ_NGAP = "2026-11-28"; // NGAP en vigueur du 16/11/2026, intégrée le 28/11/2026
-const MAJ_LPP = "2026-11-28"; // LPPTOT912
+const MAJ_LPP = "2026-12-02"; // base LPP 913 (tables officielles), pages par titre, famille et code du Titre IV
 const MAJ_CSAR = "2026-11-28"; // guide ATIH version n°1 2026, mis en ligne le 28/11/2026
 
 type Entree = MetadataRoute.Sitemap[number];
@@ -28,6 +30,7 @@ const e = (path: string, lastModified: string, changeFrequency: Entree["changeFr
 export default function sitemap(): MetadataRoute.Sitemap {
   const ccam = getCcam();
   const cim = getCim10();
+  const lpp = getLpp();
   return [
     /* Prescription VPH */
     e("/preconia", plusRecente(meta.lastUpdated, MAJ_GUIDES_VPH), "weekly", 1),
@@ -49,6 +52,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     /* CIM-10 : chapitres et fiches de codes */
     ...cim.chapitres.map((_, i) => e(`/aide-codage/cim-10/chapitre/${i + 1}`, MAJ_BASES.cim10, "yearly", 0.6)),
     ...cim.codes.map((c) => e(`/aide-codage/cim-10/${slugCim(c.code)}`, MAJ_BASES.cim10, "yearly", c.niveau === 3 ? 0.5 : 0.4)),
+
+    /* LPP : titres, familles et fiches des codes de référence du Titre IV */
+    ...[1, 2, 3, 4, 5].map((t) => e(hrefTitre(t), MAJ_LPP, "monthly", 0.7)),
+    ...[...lpp.parSlug.values()].map((f) => e(hrefFamille(f), MAJ_LPP, "monthly", f.depth === 2 ? 0.6 : 0.5)),
+    ...lpp.codes.filter(aSaPage).map((c) => e(`/aide-codage/lpp/${c.code}`, MAJ_LPP, "monthly", 0.6)),
 
     /* NGAP : un article par page */
     ...getNgap().articles.map((a) => e(`/aide-codage/ngap/${a.slug}`, MAJ_NGAP, "yearly", 0.5)),

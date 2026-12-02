@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 
 /* Dernière exécution de référence du vérificateur (mise à jour à chaque campagne). */
 const VERIF = {
-  date: "28 novembre 2026",
-  base: "LPPTOT912",
-  sha256: "caa7140e13855233903b2b2a2ff12124fd4c9dc493c99401a379714b176d4c4b",
+  date: "2 décembre 2026",
+  base: "LPPTOT913",
+  sha256: "17a4c78b3f495b38071b4dbbe6044d145f0e99c88cd69d2e42dd89e2e4e40524",
   codes: 1165,
   distincts: 465,
   tarifs: 104,

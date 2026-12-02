@@ -25,7 +25,7 @@ const GUIDES = [
   {
     href: "/aide-codage/lpp",
     title: "Code LPP — dispositifs médicaux",
-    desc: "16 718 codes en vigueur de la Liste des produits et prestations, du pansement au fauteuil roulant (Titre IV).",
+    desc: "32 294 codes en vigueur de la Liste des produits et prestations, avec tarif et accord préalable, classés par famille — du pansement au fauteuil roulant (Titre IV).",
   },
   {
     href: "/aide-codage-csar",
@@ -37,7 +37,7 @@ const GUIDES = [
 const FAQ = [
   {
     q: "Que couvre l'aide au codage PRECONIA ?",
-    a: "Quatre nomenclatures officielles réunies dans un seul moteur : les diagnostics CIM-10 (CIM-10-FR 2026 à usage PMSI), les actes techniques CCAM avec leurs tarifs, le texte intégral de la NGAP pour les actes cliniques, et les désignations de la LPP pour les dispositifs médicaux remboursables.",
+    a: "Quatre nomenclatures officielles réunies dans un seul moteur : les diagnostics CIM-10 (CIM-10-FR 2026 à usage PMSI), les actes techniques CCAM avec leurs tarifs, le texte intégral de la NGAP pour les actes cliniques, et les codes de la LPP pour les dispositifs médicaux remboursables, avec leurs tarifs.",
   },
   {
     q: "Quelle nomenclature utiliser pour quel usage ?",

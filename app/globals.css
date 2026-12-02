@@ -1381,3 +1381,141 @@ input[type="search"] {
     animation-duration: 0.01s;
   }
 }
+
+/* Pages LPP : pastille de code copiée au clic (CopieCodes pose data-copie pendant 1,4 s). */
+.lpp-copie .lpp-copie-ok {
+  display: none;
+}
+.lpp-copie[data-copie] .lpp-copie-code {
+  display: none;
+}
+.lpp-copie[data-copie] .lpp-copie-ok {
+  display: inline;
+}
+
+/* Pages LPP : une ligne par code (classes courtes, les familles comptent des centaines de lignes). */
+.lpp-ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  scroll-margin-top: 8rem;
+}
+.lpp-ligne:target,
+.lpp-fabs > li:target {
+  background: rgb(224 242 254 / 0.75);
+  box-shadow: 0 0 0 2px #0ea5e9;
+  border-radius: 0.375rem;
+}
+.lpp-libelle {
+  flex: 1 1 0%;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.375;
+  color: var(--color-ink);
+}
+.lpp-libelle > a {
+  font-weight: 500;
+  color: #0c2740;
+  text-underline-offset: 2px;
+}
+.lpp-libelle a:hover {
+  text-decoration: underline;
+}
+.lpp-libelle > small {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 11.5px;
+  color: var(--color-ink-soft);
+}
+.lpp-libelle > small a {
+  color: #1d4e7c;
+}
+.lpp-tarif {
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  color: #0c2740;
+}
+.lpp-tarif.lpp-devis {
+  color: var(--color-ink-soft);
+}
+.lpp-pastille {
+  flex-shrink: 0;
+  border-radius: 0.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+  color: #0c4a6e;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  margin-top: 1px;
+  padding: 0.125rem 0.375rem;
+  font-size: 12px;
+  background: #e0f2fe;
+}
+.lpp-pastille:hover {
+  background: #bae6fd;
+}
+.lpp-copie[data-copie] {
+  background: #0c2740;
+  color: #fff;
+}
+.lpp-ap {
+  display: inline-block;
+  margin-left: 0.375rem;
+  border-radius: 9999px;
+  background: var(--color-amber-tint);
+  padding: 1px 0.375rem;
+  vertical-align: 1px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+.lpp-fabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+.lpp-fabs > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  border-radius: 0.375rem;
+  background: #f0f9ff;
+  padding: 0.125rem 0.125rem 0.125rem 0.375rem;
+  font-size: 11px;
+  color: var(--color-ink);
+  scroll-margin-top: 8rem;
+}
+.lpp-fabs b {
+  border-radius: 0.25rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(29 78 124 / 0.15);
+  padding: 1px 0.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+  color: #0c4a6e;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.lpp-fabs b:hover {
+  background: #e0f2fe;
+}
+.lpp-fabs b[data-copie] {
+  background: #0c2740;
+  color: #fff;
+}
+.lpp-fabs b[data-copie]::after {
+  content: " ✓";
+}
+.lpp-fabs i {
+  font-style: normal;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--color-ink-soft);
+}
