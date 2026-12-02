@@ -13,11 +13,13 @@ import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 export const CSAR_URL = "https://preconia.fr/aide-codage-csar";
 export const VIOLET = "#7c3aed"; // accent CSAR (le thème complet est dans app/globals.css, préfixe .cs-*)
 
-const NAV = [
+/* `court` : libellé de la barre desktop sous 1280 px (la barre tient sur une ligne avec le volet
+   Favoris) ; le libellé complet s'affiche au-delà et dans la rangée mobile. */
+const NAV: { href: string; label: string; court?: string }[] = [
   { href: "/aide-codage-csar#moteur", label: "Rechercher" },
   { href: "/aide-codage-csar#transcodage", label: "CSARR → CSAR" },
   { href: "/aide-codage-csar#chapitres", label: "Les 146 actes" },
-  { href: "/aide-codage-csar/correspondance-csarr-csar", label: "Table de correspondance" },
+  { href: "/aide-codage-csar/correspondance-csarr-csar", label: "Table de correspondance", court: "Correspondance" },
   { href: "/aide-codage-csar#modulateurs", label: "Modulateurs" },
 ];
 
@@ -28,13 +30,13 @@ export function CsarHeader() {
     {/* invitation à la démonstration ; la mascotte de contact suit, une fois l'invitation fermée */}
     <CsarDemo />
     <header className="cs-header">
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-5 px-5 py-4">
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-5 py-4 xl:gap-5">
         <div className="group relative shrink-0">
           <Link href="/aide-codage-csar" className="flex items-center gap-2.5">
             <Logo variant="violet" className="h-11 w-11 drop-shadow-sm" />
             <span className="leading-none">
               <span className="block text-[17px] font-bold tracking-tight text-[#2e1065]">
-                PRECONIA <span className="text-[#a855f7]">Aide au codage</span>{" "}
+                PRECONIA{" "}<span className="hidden text-[#a855f7] xl:inline">Aide au codage </span>
                 <span style={{ color: VIOLET }}>CSAR</span>
               </span>
               <span className="mt-0.5 hidden text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#5b21b6] sm:block">
@@ -95,15 +97,22 @@ export function CsarHeader() {
                   ? "bg-[#f3e8ff] text-[#5b21b6] ring-1 ring-[#a855f7]/40 hover:bg-[#5b21b6] hover:text-white"
                   : "text-ink-soft hover:bg-[#5b21b6] hover:text-white"
               }`}
+              title={l.court ? l.label : undefined}
             >
-              {l.label}
+              {l.court ? (
+                <>
+                  <span className="xl:hidden">{l.court}</span>
+                  <span className="hidden xl:inline">{l.label}</span>
+                </>
+              ) : (
+                l.label
+              )}
             </Link>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          {/* codes épinglés (CSAR, CIM-10, CCAM, LPP) — même liste que l'aide au codage ; masqué de
-              1024 à 1279 px, où les ancres occupent la ligne */}
-          <div className="hidden md:block lg:hidden xl:block">
+          {/* codes épinglés (CSAR, CIM-10, CCAM, LPP) — même liste que l'aide au codage */}
+          <div className="hidden md:block">
             <CodageFavoris theme="violet" />
           </div>
           <Link
