@@ -82,17 +82,14 @@ export default function CodeCim10Page() {
         {/* codes les plus recherchés (Search Console) : accès direct à leurs fiches */}
         <section className="mt-7">
           <h2 className="text-lg font-semibold tracking-tight text-[#0c2740]">Codes CIM-10 les plus recherchés</h2>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {RECHERCHES.map((code) => getCim10().parCode.get(code))
               .filter((c) => c !== undefined)
               .map((c) => (
                 <li key={c.code}>
-                  <Link
-                    href={`/aide-codage/cim-10/${slugCim(c.code)}`}
-                    className="inline-flex items-baseline gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[12.5px] text-[#0c2740] ring-1 ring-[#1d4e7c]/15 transition-colors hover:bg-[#e0f2fe]"
-                  >
-                    <span className="font-mono text-[11.5px] font-semibold text-[#0c4a6e]">{c.code}</span>
-                    {c.label.length > 48 ? c.label.slice(0, 46).trimEnd() + "…" : c.label}
+                  <Link href={`/aide-codage/cim-10/${slugCim(c.code)}`} className="cc-famille">
+                    <span className="cc-famille-code">{c.code}</span>
+                    <span className="cc-famille-texte">{c.label.length > 52 ? c.label.slice(0, 50).trimEnd() + "…" : c.label}</span>
                   </Link>
                 </li>
               ))}

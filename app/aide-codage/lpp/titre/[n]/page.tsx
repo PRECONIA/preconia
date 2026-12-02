@@ -22,14 +22,16 @@ function enfants(arbre: ArbreLpp, f: FamilleLpp): FamilleLpp[] {
 }
 
 function Noeud({ f }: { f: FamilleLpp }) {
-  const nb = `${f.total.toLocaleString("fr-FR")} code${f.total > 1 ? "s" : ""}`;
+  const nb = f.total.toLocaleString("fr-FR");
   return f.page ? (
-    <Link href={hrefFamille(f)} className="text-[#0c2740] underline-offset-2 hover:underline">
-      {f.titre} <span className="text-ink-soft">· {nb}</span>
+    <Link href={hrefFamille(f)} className="cc-ligne-famille">
+      {f.titre}
+      <small>{nb}</small>
     </Link>
   ) : (
-    <span className="text-ink">
-      {f.titre} <span className="text-ink-soft">· {nb}</span>
+    <span className="cc-ligne-famille">
+      {f.titre}
+      <small>{nb}</small>
     </span>
   );
 }
@@ -119,7 +121,7 @@ export default async function TitreLppPage({ params }: { params: Promise<{ n: st
               <section key={c.path} className="cc-panel overflow-hidden">
                 <div className="h-[3px] bg-gradient-to-r from-[#1d4e7c] to-[#0ea5e9]" />
                 <div className="px-5 py-4">
-                  <h2 className="text-[15.5px] font-semibold leading-snug">
+                  <h2 className="text-[16.5px] font-semibold leading-snug">
                     {c.page ? (
                       <Link href={hrefFamille(c)} className="text-[#0c2740] underline-offset-2 hover:underline">
                         {c.titre} <span className="text-[#0ea5e9]">→</span>
@@ -133,15 +135,22 @@ export default async function TitreLppPage({ params }: { params: Promise<{ n: st
                     {st.min != null && st.max != null && (st.min === st.max ? ` · ${eur(st.min)}` : ` · ${eur(st.min)} à ${eur(st.max)}`)}
                   </p>
                   {enfants(arbre, c).length > 0 && (
-                    <ul className="mt-2.5 space-y-1 text-[13px] leading-snug">
+                    <ul className="mt-3 space-y-1.5">
                       {enfants(arbre, c).map((s3) => (
                         <li key={s3.path}>
                           <Noeud f={s3} />
                           {enfants(arbre, s3).some((s4) => s4.page) && (
-                            <ul className="ml-3 mt-1 space-y-0.5 border-l border-line-soft pl-2.5 text-[12.5px]">
+                            <ul className="ml-3 mt-1 space-y-0.5 border-l-2 border-[#bae6fd] pl-2.5 text-[13px] leading-snug">
                               {enfants(arbre, s3).map((s4) => (
                                 <li key={s4.path}>
-                                  <Noeud f={s4} />
+                                  {s4.page ? (
+                                    <Link href={hrefFamille(s4)} className="font-medium text-[#1d4e7c] underline-offset-2 hover:underline">
+                                      {s4.titre}
+                                    </Link>
+                                  ) : (
+                                    <span className="text-ink">{s4.titre}</span>
+                                  )}
+                                  <span className="text-ink-soft"> · {s4.total.toLocaleString("fr-FR")}</span>
                                 </li>
                               ))}
                             </ul>

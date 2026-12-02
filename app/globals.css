@@ -61,16 +61,17 @@ body {
 .cc-page {
   color: var(--color-ink);
   min-height: 100vh;
-  /* fond « atelier » décliné en bleu : trame + halos marine (haut-gauche, bas)
-     et bleu ciel (haut-droit), fixés au viewport. */
-  background-color: #e8edf3;
+  /* fond « atelier » décliné en bleu : trame + halos bleu roi (haut-gauche), bleu ciel
+     (haut-droit) et marine (bas), fixés au viewport. Teintes saturées comme le violet du
+     CSAR (le gris-bleu d'origine paraissait terne à côté). */
+  background-color: #dce9fa;
   background-image:
-    radial-gradient(1100px 520px at 12% -8%, rgba(22, 50, 79, 0.16), transparent 60%),
-    radial-gradient(900px 480px at 88% -12%, rgba(56, 189, 248, 0.12), transparent 55%),
-    radial-gradient(1300px 820px at 50% 118%, rgba(22, 50, 79, 0.12), transparent 62%),
-    linear-gradient(rgba(22, 50, 79, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(22, 50, 79, 0.045) 1px, transparent 1px),
-    linear-gradient(180deg, #eef3f8, #e8edf3);
+    radial-gradient(1100px 520px at 12% -8%, rgba(29, 78, 216, 0.24), transparent 60%),
+    radial-gradient(900px 480px at 88% -12%, rgba(14, 165, 233, 0.32), transparent 55%),
+    radial-gradient(1300px 820px at 50% 118%, rgba(12, 74, 140, 0.2), transparent 62%),
+    linear-gradient(rgba(29, 78, 160, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 78, 160, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, #e7f1fe, #d9e6f8);
   background-size: auto, auto, auto, 44px 44px, 44px 44px, auto;
   background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
   background-attachment: fixed;
@@ -152,7 +153,8 @@ body {
 
 /* bouton principal marine à lueur bleu ciel */
 .cc-btn {
-  background: linear-gradient(135deg, #1d4e7c, #0c2740);
+  /* bleu vif → marine (comme le violet vif du CSAR), plutôt que marine → nuit */
+  background: linear-gradient(135deg, #1f7fd6, #12406e);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 10px 24px -10px rgba(22, 50, 79, 0.6);
@@ -169,6 +171,103 @@ body {
     0 14px 30px -10px rgba(56, 189, 248, 0.55);
 }
 
+/* boutons de famille et raccourcis (LPP, codes les plus recherchés) : bleu franc,
+   texte blanc, assez grands pour se lire d'un coup d'œil. */
+.cc-famille {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  border-radius: 12px;
+  padding: 0.7rem 0.95rem;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+  background: linear-gradient(135deg, #1f78c8 0%, #1d4e7c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 8px 20px -12px rgba(12, 61, 107, 0.7);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+.cc-famille:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 26px -10px rgba(14, 165, 233, 0.6);
+}
+.cc-famille > .cc-famille-texte {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.cc-famille small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: #cfe8fb;
+}
+.cc-famille > .cc-famille-code {
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 2px 6px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cc-famille::after {
+  content: "→";
+  flex-shrink: 0;
+  color: #bae6fd;
+  transition: transform 0.15s ease;
+}
+.cc-famille:hover::after {
+  transform: translateX(2px);
+}
+/* lien de chapitre dans une carte (lignes cliquables bleu clair) */
+.cc-ligne-famille {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #0c4a8a;
+  background: #eef6ff;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.cc-ligne-famille:hover {
+  background: #1d4e7c;
+  color: #fff;
+}
+.cc-ligne-famille > small {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d6fb8;
+}
+.cc-ligne-famille:hover > small {
+  color: #bae6fd;
+}
+span.cc-ligne-famille {
+  background: transparent;
+  color: var(--color-ink);
+}
+span.cc-ligne-famille:hover {
+  background: transparent;
+  color: var(--color-ink);
+}
+
 /* bandeau « métallisé » de l'encart moteur : dégradé bleu marine → bleu ciel,
    reflet supérieur + ombre interne basse (relief) et balayage diagonal clair
    façon métal brossé. */
@@ -177,8 +276,8 @@ body {
   background: linear-gradient(
     115deg,
     #0c2740 0%,
-    #16324f 34%,
-    #1d4e7c 62%,
+    #123f70 34%,
+    #1d6fb8 62%,
     #0ea5e9 88%,
     #38bdf8 100%
   );

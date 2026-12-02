@@ -189,17 +189,14 @@ export default async function FamilleLppPage({ params }: { params: Promise<{ slu
                 const st = statsCodes(codesDeFamille(arbre, f.path));
                 return (
                   <li key={f.path}>
-                    <Link
-                      href={hrefFamille(f)}
-                      className="group flex h-full flex-col rounded-xl border border-[#1d4e7c]/20 bg-white/75 px-4 py-3 transition-colors hover:border-[#0ea5e9]"
-                    >
-                      <span className="text-[14px] font-semibold leading-snug text-ink group-hover:text-[#0c2740]">
-                        {f.titre} <span className="text-[#0ea5e9]">→</span>
-                      </span>
-                      <span className="mt-1 text-[12px] text-ink-soft">
-                        {st.total.toLocaleString("fr-FR")} code{st.total > 1 ? "s" : ""}
-                        {st.min != null && st.max != null && (st.min === st.max ? ` · ${eur(st.min)}` : ` · ${eur(st.min)} à ${eur(st.max)}`)}
-                        {st.ap > 0 ? ` · ${st.ap} avec accord préalable` : ""}
+                    <Link href={hrefFamille(f)} className="cc-famille">
+                      <span className="cc-famille-texte">
+                        {f.titre}
+                        <small>
+                          {st.total.toLocaleString("fr-FR")} code{st.total > 1 ? "s" : ""}
+                          {st.min != null && st.max != null && (st.min === st.max ? ` · ${eur(st.min)}` : ` · ${eur(st.min)} à ${eur(st.max)}`)}
+                          {st.ap > 0 ? ` · ${st.ap} avec accord préalable` : ""}
+                        </small>
                       </span>
                     </Link>
                   </li>
@@ -271,17 +268,14 @@ export default async function FamilleLppPage({ params }: { params: Promise<{ slu
 
         {voisines.length > 0 && (
           <nav aria-label="Familles voisines" className="mt-6">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1d4e7c]">
-              {parent && parent.depth >= 2 ? `Dans « ${parent.titre} »` : `Dans le Titre ${CHIFFRES_ROMAINS[titre]}`}
+            <h2 className="text-[15px] font-semibold text-[#0c2740]">
+              {parent && parent.depth >= 2 ? `Autres familles de « ${parent.titre} »` : `Autres familles du Titre ${CHIFFRES_ROMAINS[titre]}`}
             </h2>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {voisines.map((f) => (
                 <li key={f.path}>
-                  <Link
-                    href={hrefFamille(f)}
-                    className="inline-block rounded-lg bg-white/80 px-2.5 py-1 text-[12.5px] text-[#0c2740] ring-1 ring-[#1d4e7c]/15 hover:bg-[#e0f2fe]"
-                  >
-                    {f.titre}
+                  <Link href={hrefFamille(f)} className="cc-famille">
+                    <span className="cc-famille-texte">{f.titre}</span>
                   </Link>
                 </li>
               ))}

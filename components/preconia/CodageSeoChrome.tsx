@@ -35,7 +35,7 @@ export function CodageNav({
           aria-current={current === n.id ? "page" : undefined}
           className={`shrink-0 rounded-lg px-6 py-2.5 text-[14px] font-semibold transition-colors ${
             current === n.id
-              ? "bg-[#0c2740] text-white"
+              ? "bg-gradient-to-br from-[#1f7fd6] to-[#12406e] text-white shadow-[0_8px_18px_-10px_rgba(18,64,110,0.8)]"
               : "text-ink-soft hover:bg-[#1d4e7c] hover:text-white"
           }`}
         >

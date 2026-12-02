@@ -115,15 +115,12 @@ export default function CodeCcamPage() {
 
         <section className="mt-7">
           <h2 className="text-lg font-semibold tracking-tight text-[#0c2740]">Actes CCAM les plus recherchés</h2>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {RECHERCHES.filter(([code]) => getCcam().parCode.has(code)).map(([code, nom]) => (
               <li key={code}>
-                <Link
-                  href={`/aide-codage/ccam/${code.toLowerCase()}`}
-                  className="inline-flex items-baseline gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[12.5px] text-[#0c2740] ring-1 ring-[#1d4e7c]/15 transition-colors hover:bg-[#e0f2fe]"
-                >
-                  <span className="font-mono text-[11.5px] font-semibold text-[#0c4a6e]">{code}</span>
-                  {nom}
+                <Link href={`/aide-codage/ccam/${code.toLowerCase()}`} className="cc-famille">
+                  <span className="cc-famille-code">{code}</span>
+                  <span className="cc-famille-texte">{nom}</span>
                 </Link>
               </li>
             ))}

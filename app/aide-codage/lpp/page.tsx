@@ -99,16 +99,13 @@ export default function CodeLppPage() {
             Les codes classés selon l&apos;arborescence officielle : titre, chapitre, section. Chaque famille liste ses codes avec leurs
             tarifs et leurs déclinaisons par fabricant.
           </p>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {RACCOURCIS.map((p) => getLpp().familles.get(p))
               .filter((f) => f?.page)
               .map((f) => (
                 <li key={f!.path}>
-                  <Link
-                    href={hrefFamille(f!)}
-                    className="inline-block rounded-full bg-white/85 px-3 py-1 text-[12.5px] font-medium text-[#0c2740] ring-1 ring-[#1d4e7c]/15 transition-colors hover:bg-[#e0f2fe]"
-                  >
-                    {f!.titre}
+                  <Link href={hrefFamille(f!)} className="cc-famille">
+                    <span className="cc-famille-texte">{f!.titre}</span>
                   </Link>
                 </li>
               ))}
@@ -123,23 +120,26 @@ export default function CodeLppPage() {
                 <div key={t} className="cc-panel overflow-hidden">
                   <div className="h-[3px] bg-gradient-to-r from-[#1d4e7c] to-[#0ea5e9]" />
                   <div className="px-5 py-4">
-                    <h3 className="text-[15px] font-semibold leading-snug">
+                    <h3 className="text-[16px] font-semibold leading-snug">
                       <Link href={hrefTitre(t)} className="text-[#0c2740] underline-offset-2 hover:underline">
                         Titre {CHIFFRES_ROMAINS[t]} — {TITRES_LPP[String(t)]} <span className="text-[#0ea5e9]">→</span>
                       </Link>
                     </h3>
                     <p className="mt-0.5 text-[12px] text-ink-soft">{st.total.toLocaleString("fr-FR")} codes en vigueur</p>
-                    <ul className="mt-2 space-y-0.5 text-[13px] leading-snug">
+                    <ul className="mt-3 space-y-1.5">
                       {chapitres.map((c) => (
                         <li key={c.path}>
                           {c.page ? (
-                            <Link href={hrefFamille(c)} className="text-[#1d4e7c] underline-offset-2 hover:underline">
+                            <Link href={hrefFamille(c)} className="cc-ligne-famille">
                               {c.titre}
+                              <small>{c.total.toLocaleString("fr-FR")}</small>
                             </Link>
                           ) : (
-                            <span className="text-ink">{c.titre}</span>
+                            <span className="cc-ligne-famille">
+                              {c.titre}
+                              <small>{c.total.toLocaleString("fr-FR")}</small>
+                            </span>
                           )}
-                          <span className="text-ink-soft"> · {c.total.toLocaleString("fr-FR")}</span>
                         </li>
                       ))}
                     </ul>

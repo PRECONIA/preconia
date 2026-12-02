@@ -48,7 +48,7 @@ export function CodageTabs({ initial = "cim10" }: { initial?: Tab }) {
               }}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-[13px] font-semibold leading-tight transition-all ${
                 on
-                  ? "bg-gradient-to-b from-[#1d4e7c] to-[#0c2740] text-white shadow-[0_6px_16px_-8px_rgba(12,42,68,0.7)]"
+                  ? "bg-gradient-to-b from-[#1f7fd6] to-[#12406e] text-white shadow-[0_6px_16px_-8px_rgba(18,64,110,0.75)]"
                   : "text-[#1d4e7c] hover:bg-[#e0f2fe]/60"
               }`}
             >
