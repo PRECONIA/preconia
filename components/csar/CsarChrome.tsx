@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
-import { BoutonDemo, CsarDemo } from "@/components/csar/CsarDemo";
+import { CsarDemo } from "@/components/csar/CsarDemo";
 import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 
@@ -90,7 +90,7 @@ export function CsarHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className={`shrink-0 rounded-lg px-3.5 py-2.5 text-[13.5px] font-semibold transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-[13.5px] font-semibold transition-colors xl:px-3.5 ${
                 l.href.endsWith("#transcodage")
                   ? "bg-[#f3e8ff] text-[#5b21b6] ring-1 ring-[#a855f7]/40 hover:bg-[#5b21b6] hover:text-white"
                   : "text-ink-soft hover:bg-[#5b21b6] hover:text-white"
@@ -106,7 +106,6 @@ export function CsarHeader() {
           <div className="hidden md:block lg:hidden xl:block">
             <CodageFavoris theme="violet" />
           </div>
-          <BoutonDemo className="hidden items-center gap-1.5 rounded-xl px-3.5 py-3 text-[13.5px] font-semibold text-[#5b21b6] ring-1 ring-[#a855f7]/40 transition-colors hover:bg-[#f3e8ff] xl:inline-flex" />
           <Link
             href="/contact"
             className="cs-btn inline-flex shrink-0 items-center rounded-xl px-5 py-3 text-[13.5px] font-semibold text-white"
