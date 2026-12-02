@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata, Viewport } from "next";
-import { getCim10 } from "@/lib/codesData";
+import { getCim10, slugCim } from "@/lib/codesData";
 import { CodageEngineCard } from "@/components/preconia/CodageEngineCard";
 import {
   CarteNavy,
@@ -15,6 +15,8 @@ import {
 const NB_CODES = getCim10().codes.length.toLocaleString("fr-FR");
 
 const URL = "https://preconia.fr/aide-codage/cim-10";
+/** Diagnostics les plus recherchés « … cim 10 » (Search Console, décembre 2026). */
+const RECHERCHES = ["R07.4", "M81", "J00", "C81", "J45", "J44", "J18", "N23", "E78", "M19", "U07.1", "A41", "L60.0", "G25.0", "M72.2", "R18", "R20.2", "W19", "S32", "F50.0", "G40", "I48", "I63", "I10", "M54.5", "M17", "S93.4", "K21", "F32", "E11"];
 const TITLE = "Code CIM-10 : trouver un diagnostic (CIM-10-FR 2026) — recherche instantanée";
 const DESCRIPTION =
   `Recherchez un code CIM-10 par libellé, code ou terme courant (« crise cardiaque » → infarctus). Base CIM-10-FR 2026 à usage PMSI (ATIH), ${NB_CODES} codes indexés : catégories, sous-catégories et chapitres.`;
@@ -76,6 +78,26 @@ export default function CodeCim10Page() {
           title="Rechercher un diagnostic CIM-10"
           sub={`${NB_CODES} codes CIM-10-FR 2026 (ATIH) — recherche par code, libellé ou terme courant, avec chapitre et catégorie parente.`}
         />
+
+        {/* codes les plus recherchés (Search Console) : accès direct à leurs fiches */}
+        <section className="mt-7">
+          <h2 className="text-lg font-semibold tracking-tight text-[#0c2740]">Codes CIM-10 les plus recherchés</h2>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {RECHERCHES.map((code) => getCim10().parCode.get(code))
+              .filter((c) => c !== undefined)
+              .map((c) => (
+                <li key={c.code}>
+                  <Link
+                    href={`/aide-codage/cim-10/${slugCim(c.code)}`}
+                    className="inline-flex items-baseline gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[12.5px] text-[#0c2740] ring-1 ring-[#1d4e7c]/15 transition-colors hover:bg-[#e0f2fe]"
+                  >
+                    <span className="font-mono text-[11.5px] font-semibold text-[#0c4a6e]">{c.code}</span>
+                    {c.label.length > 48 ? c.label.slice(0, 46).trimEnd() + "…" : c.label}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
 
         <CarteNavy>
           <h2 className="text-lg font-semibold tracking-tight text-[#0c2740]">

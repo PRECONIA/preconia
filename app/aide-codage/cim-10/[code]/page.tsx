@@ -4,12 +4,14 @@ import { ActionsCode } from "@/components/preconia/ActionsCode";
 import { LienPrescriptionVph } from "@/components/preconia/LienPrescriptionVph";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CarteNavy, CodageBreadcrumb, CodageGuideFooter, CodageHeader } from "@/components/preconia/CodageSeoChrome";
-import { codeDepuisSlugCim, getCim10, parentCim, slugCim, type CodeCim } from "@/lib/codesData";
+import { codeDepuisSlugCim, getCim10, MAJ_BASES, parentCim, slugCim, type CodeCim } from "@/lib/codesData";
 import { termesCourants } from "@/lib/thesaurusMedical";
 
 /* Une page par code CIM-10-FR (catégories, sous-catégories, extensions PMSI) : générée à la première visite puis mise en cache.
-   Libellé officiel ATIH et position dans la hiérarchie (chapitre, catégorie, sous-codes,
-   codes voisins), pour l'orientation du codeur et le maillage interne. */
+   Titre qui commence par le libellé (ce que l'on tape : « douleur thoracique cim 10 »), libellé
+   officiel ATIH, bloc « Choisir le bon code » (toute la catégorie, code courant surligné),
+   questions fréquentes calculées (sous-codes, règle des symptômes du chapitre XVIII, causes
+   externes, convention dague-astérisque), signature et date de mise à jour de la base. */
 
 export const dynamicParams = true;
 export function generateStaticParams() {
@@ -42,15 +44,101 @@ function trouve(slug: string): CodeCim | undefined {
   return getCim10().parCode.get(codeDepuisSlugCim(slug));
 }
 
+/** « 2026-11-29 » → « 29/11/2026 ». */
+const dateFr = (iso: string) => iso.split("-").reverse().join("/");
+/** Libellé en minuscule initiale (« Douleur thoracique » → « douleur thoracique »), sigles gardés. */
+const minuscule = (t: string) => (/^[A-Z0-9]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+/** Libellé abrégé pour un titre ou une liste. */
+const court = (t: string, n: number) => {
+  if (t.length <= n) return t;
+  const x = t.slice(0, n - 1);
+  const i = x.lastIndexOf(" ");
+  return (i > n * 0.6 ? x.slice(0, i) : x).replace(/[\s,;:([-]+$/, "") + "…";
+};
+
+const CHAP_SYMPTOMES = 17; // chapitre XVIII (R00-R99)
+const CHAP_CAUSES_EXTERNES = 19; // chapitre XX (V01-Y98)
+
+/** Catégorie à 3 caractères d'un code (lui-même s'il en est une). */
+function categorieDe(c: CodeCim): CodeCim {
+  const base = getCim10();
+  return base.parCode.get(c.code.split(".")[0]) ?? c;
+}
+
+/** Famille du code : la catégorie et tous ses descendants, dans l'ordre (au plus `max`). */
+function famille(c: CodeCim, max = 40): CodeCim[] {
+  const base = getCim10();
+  const cat = categorieDe(c);
+  const out: CodeCim[] = [cat];
+  const ajoute = (code: string) => {
+    for (const e of base.enfants.get(code) ?? []) {
+      out.push(e);
+      ajoute(e.code);
+    }
+  };
+  ajoute(cat.code);
+  if (out.length <= max) return out;
+  // grande catégorie : la catégorie, les sous-catégories, et les extensions du code courant
+  return out.filter((x) => x.niveau <= 4 || parentCim(x.code, base.parCode) === parentCim(c.code, base.parCode) || x.code === c.code).slice(0, max);
+}
+
+function faqCode(c: CodeCim) {
+  const base = getCim10();
+  const chap = base.chapitres[c.chap];
+  const enfants = base.enfants.get(c.code) ?? [];
+  const p = parentCim(c.code, base.parCode);
+  const parent = p ? base.parCode.get(p) : undefined;
+  const faq: { q: string; a: string }[] = [];
+  let a = `Le code CIM-10 est ${c.code}${c.marque ?? ""} (« ${c.label} »), ${NIVEAU[c.niveau].charAt(0).toLowerCase() + NIVEAU[c.niveau].slice(1)} du ${chapCourt(chap).replace(/^Chapitre/, "chapitre")} (${minuscule(chapLib(chap))}).`;
+  if (enfants.length)
+    a += ` Il se précise en ${enfants.length} code${enfants.length > 1 ? "s" : ""} (${enfants
+      .slice(0, 4)
+      .map((e) => e.code)
+      .join(", ")}${enfants.length > 4 ? "…" : ""}) : retenez le plus précis qui correspond à la situation.`;
+  else if (parent) a += ` Il appartient à la ${c.niveau === 5 ? "sous-catégorie" : "catégorie"} ${parent.code} (${parent.label}).`;
+  faq.push({ q: `Quel est le code CIM-10 de « ${minuscule(c.label)} » ?`, a });
+  if (c.niveau === 3 && enfants.length)
+    faq.push({
+      q: `Peut-on utiliser le code ${c.code} seul ?`,
+      a: `La catégorie ${c.code} est subdivisée : on code au niveau le plus précis disponible, c'est-à-dire l'une de ses ${enfants.length} sous-catégories (par exemple ${enfants[0].code}, ${minuscule(enfants[0].label)}), voire une extension à 5 caractères lorsque la version française en prévoit pour le PMSI.`,
+    });
+  if (c.chap === CHAP_SYMPTOMES)
+    faq.push({
+      q: `Quand coder un symptôme comme « ${minuscule(c.label)} » ?`,
+      a: `Ce code relève du chapitre XVIII (symptômes, signes et résultats anormaux). Selon la CIM-10, ces codes s'emploient lorsqu'aucun diagnostic plus précis n'a pu être porté, pour un symptôme transitoire ou dont la cause n'a pu être établie, ou dans l'attente d'un diagnostic. Si une maladie expliquant le symptôme est diagnostiquée, c'est elle que l'on code. Pour le choix du diagnostic principal en PMSI, se reporter au guide méthodologique de l'ATIH.`,
+    });
+  if (c.chap === CHAP_CAUSES_EXTERNES)
+    faq.push({
+      q: `Le code ${c.code} s'utilise-t-il seul ?`,
+      a: `Non : les codes du chapitre XX (causes externes de morbidité et de mortalité) décrivent les circonstances (chute, accident, agression…). Ils complètent le code de la lésion ou de l'affection elle-même, le plus souvent issu du chapitre XIX (lésions traumatiques, empoisonnements).`,
+    });
+  if (c.marque) faq.push({ q: `Comment utiliser un ${MARQUE[c.marque].titre.split(" — ")[0].toLowerCase()} ?`, a: MARQUE[c.marque].texte });
+  return faq;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params;
   const c = trouve(code);
   if (!c) return {};
   const base = getCim10();
-  const lib = c.label.length > 75 ? c.label.slice(0, 73).trimEnd() + "…" : c.label;
-  const title = `${c.code}${c.marque ?? ""} : ${lib} — code CIM-10`;
-  const t = termesCourants(c.label, 4);
-  const description = `Code CIM-10 ${c.code} : ${c.label}.${t.length ? ` Aussi recherché : ${t.join(", ")}.` : ""} ${NIVEAU[c.niveau]}, ${chapCourt(base.chapitres[c.chap])} (${chapLib(base.chapitres[c.chap])}). Codes voisins et sous-codes, ${base.version}.`.slice(0, 300);
+  // le libellé d'abord : c'est ce que l'on tape (« douleur thoracique cim 10 »)
+  const title = `${court(c.label, 62)} : code CIM-10 ${c.code}${c.marque ?? ""}`;
+  const t = termesCourants(c.label, 3);
+  const cat = categorieDe(c);
+  const autres = famille(c, 12)
+    .filter((x) => x.code !== c.code && x.code !== cat.code)
+    .map((x) => `${x.code} ${minuscule(court(x.label, 38))}`);
+  // description assemblée par morceaux entiers, sous 300 caractères (jamais coupée en plein mot)
+  const morceaux = [
+    `Code CIM-10 ${c.code} : ${minuscule(c.label)}.`,
+    t.length ? `Aussi recherché : ${t.join(", ")}.` : "",
+    autres.length
+      ? `Autres codes ${cat.code} : ${autres.slice(0, 3).join(" ; ")}${autres.length > 3 ? (autres[2].endsWith("…") ? "" : "…") : autres[autres.length - 1].endsWith("…") ? "" : "."}`
+      : "",
+    `Copie du code en un clic, ${base.version}.`,
+  ].filter(Boolean);
+  let description = "";
+  for (const m of morceaux) if ((description + " " + m).trim().length <= 300) description = (description + " " + m).trim();
   return {
     title: { absolute: title },
     description,
@@ -89,8 +177,9 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
   const parent = p ? base.parCode.get(p) : undefined;
   const gp = parent ? parentCim(parent.code, base.parCode) : null;
   const grandParent = gp ? base.parCode.get(gp) : undefined;
-  const enfants = base.enfants.get(c.code) ?? [];
-  const freres = p ? (base.enfants.get(p) ?? []).filter((x) => x.code !== c.code) : [];
+  const fam = famille(c);
+  const cat = categorieDe(c);
+  const faq = faqCode(c);
   // catégorie : catégories voisines du même chapitre
   const cats = base.codes.filter((x) => x.niveau === 3 && x.chap === c.chap);
   const iCat = cats.findIndex((x) => x.code === c.code);
@@ -103,8 +192,10 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
       {
         "@type": "MedicalWebPage",
         url,
-        name: `${c.code} — ${c.label}`,
+        name: `${c.label} : code CIM-10 ${c.code}`,
         inLanguage: "fr",
+        dateModified: MAJ_BASES.cim10,
+        author: { "@type": "Person", name: "Dr Thomas Bredel", jobTitle: "Médecin de médecine physique et de réadaptation" },
         isPartOf: { "@type": "WebSite", name: "PRECONIA", url: "https://preconia.fr" },
         audience: { "@type": "MedicalAudience", audienceType: "Professionnels de santé" },
       },
@@ -123,6 +214,10 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
           { "@type": "ListItem", position: 4, name: chapCourt(chapitre), item: `https://preconia.fr/aide-codage/cim-10/chapitre/${c.chap + 1}` },
           { "@type": "ListItem", position: 5, name: c.code, item: url },
         ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
       },
     ],
   };
@@ -196,27 +291,71 @@ export default async function CodeCimPage({ params }: { params: Promise<{ code: 
                 </ul>
               </div>
             )}
-            <p className="mt-4 text-[13px] leading-relaxed text-ink-soft">
-              {base.version}. Les extensions à 5 caractères sont propres à la version française de la
-              CIM-10 utilisée pour le PMSI ; vérifiez les règles de codage du guide méthodologique de l&apos;ATIH.
+            <p className="mt-5 border-t border-line-soft pt-3 text-[12px] leading-relaxed text-ink-soft">
+              Libellé officiel : ATIH, {base.version} · base mise à jour le {dateFr(MAJ_BASES.cim10)} · outil conçu par le{" "}
+              <b className="font-semibold text-ink">Dr Thomas Bredel</b>, médecin MPR. Les extensions à 5 caractères sont propres à
+              la version française utilisée pour le PMSI ; vérifiez les règles du guide méthodologique de l&apos;ATIH.
             </p>
           </div>
         </div>
 
+        {fam.length > 1 && (
+          <CarteNavy>
+            <h2 className="text-[15px] font-semibold text-[#0c2740]">Choisir le bon code</h2>
+            <p className="mt-1 text-[13px] text-ink-soft">
+              Les codes CIM-10 de la catégorie <span className="font-mono font-semibold text-ink">{cat.code}</span> —{" "}
+              {cat.label}
+              {fam.length >= 40 ? " (extrait)" : ""} :
+            </p>
+            <ul className="mt-3 divide-y divide-line-soft">
+              {fam.map((v) => {
+                const ici = v.code === c.code;
+                return (
+                  <li key={v.code} style={{ paddingLeft: `${(v.niveau - 3) * 1.25}rem` }}>
+                    {ici ? (
+                      <div aria-current="page" className="flex items-start gap-3 rounded-lg bg-[#e0f2fe]/70 px-1.5 py-2">
+                        <span className="w-[4.5rem] shrink-0 rounded bg-[#0c2740] px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold text-white">
+                          {v.code}
+                          {v.marque}
+                        </span>
+                        <span className="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-[#0c2740]">{v.label}</span>
+                        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#0ea5e9]">ce code</span>
+                      </div>
+                    ) : (
+                      <Link href={`/aide-codage/cim-10/${slugCim(v.code)}`} className="flex items-start gap-3 px-1.5 py-2 hover:bg-[#e0f2fe]/40">
+                        <span className="w-[4.5rem] shrink-0 rounded bg-[#e0f2fe] px-1.5 py-0.5 text-center font-mono text-[12px] font-semibold text-[#0c4a6e]">
+                          {v.code}
+                          {v.marque}
+                        </span>
+                        <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink">{v.label}</span>
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </CarteNavy>
+        )}
+
         {/fauteuil roulant/i.test(c.label) && c.code.startsWith("Z") && <LienPrescriptionVph theme="navy" />}
 
-        {enfants.length > 0 && (
-          <CarteNavy>
-            <h2 className="text-[15px] font-semibold text-[#0c2740]">Codes plus précis ({enfants.length})</h2>
-            <ListeCodes codes={enfants} />
-          </CarteNavy>
-        )}
-        {freres.length > 0 && (
-          <CarteNavy>
-            <h2 className="text-[15px] font-semibold text-[#0c2740]">Codes voisins de la même {c.niveau === 5 ? "sous-catégorie" : "catégorie"}</h2>
-            <ListeCodes codes={freres} />
-          </CarteNavy>
-        )}
+        <CarteNavy>
+          <h2 className="text-[15px] font-semibold text-[#0c2740]">Questions fréquentes</h2>
+          <div className="mt-2 divide-y divide-line-soft">
+            {faq.map((f, i) => (
+              <details key={f.q} open={i === 0} className="group py-2.5">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-ink transition-colors hover:text-[#0c2740]">
+                  <span className="mr-1.5 inline-block text-[#0ea5e9] transition-transform group-open:rotate-90">›</span>
+                  {f.q}
+                </summary>
+                <p className="mt-1.5 pl-4 text-justify text-[13.5px] leading-relaxed text-ink-soft" lang="fr">
+                  {f.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </CarteNavy>
+
         {voisinsCat.length > 0 && (
           <CarteNavy>
             <h2 className="text-[15px] font-semibold text-[#0c2740]">Catégories voisines</h2>

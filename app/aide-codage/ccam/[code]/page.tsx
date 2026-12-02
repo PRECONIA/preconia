@@ -25,15 +25,16 @@ function trouve(slug: string): ActeCcam | undefined {
 function resume(a: ActeCcam): string {
   const tarif = a.npc ? "non pris en charge" : a.t1 != null ? `tarif secteur 1 ${eur(a.t1)}` : "tarif non communiqué";
   const t = termesCourants(a.label, 4);
-  return `Code CCAM ${a.code} : ${a.label}. ${tarif[0].toUpperCase() + tarif.slice(1)}${a.ap ? ", accord préalable requis" : ""}.${t.length ? ` Aussi recherché : ${t.join(", ")}.` : ""} Chapitre, regroupement et actes voisins.`;
+  return `Code CCAM ${a.code} : ${a.label.charAt(0).toLowerCase() + a.label.slice(1)}. ${tarif[0].toUpperCase() + tarif.slice(1)}${a.ap ? ", accord préalable requis" : ""}.${t.length ? ` Aussi recherché : ${t.join(", ")}.` : ""} Copie du code en un clic, actes de la même famille.`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params;
   const a = trouve(code);
   if (!a) return {};
-  const lib = a.label.length > 70 ? a.label.slice(0, 68).trimEnd() + "…" : a.label;
-  const title = `${a.code} : ${lib} — code CCAM`;
+  // le libellé d'abord : c'est ce que l'on cherche (« infiltration genou ccam »)
+  const lib = a.label.length > 62 ? a.label.slice(0, 61).trimEnd().replace(/[,;:([]$/, "") + "…" : a.label;
+  const title = `${lib} : code CCAM ${a.code}`;
   const description = resume(a).slice(0, 300);
   return {
     title: { absolute: title },
@@ -62,7 +63,7 @@ export default async function ActeCcamPage({ params }: { params: Promise<{ code:
       {
         "@type": "MedicalWebPage",
         url,
-        name: `${a.code} — ${a.label}`,
+        name: `${a.label} : code CCAM ${a.code}`,
         description: resume(a),
         inLanguage: "fr",
         isPartOf: { "@type": "WebSite", name: "PRECONIA", url: "https://preconia.fr" },
