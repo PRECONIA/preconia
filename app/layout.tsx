@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
+import { HorsToxine } from "@/components/preconia/HorsToxine";
+import { PiedDePage } from "@/components/preconia/PiedDePage";
 import "./globals.css";
 
 /* Mesure d'audience Umami, hébergée sur le VPS OVH (tableau de bord : stats.preconia.fr) : sans
-   cookie ni adresse IP conservée. Le script et la collecte passent par preconia.fr/_m/ (relayés par
-   Caddy, deploy/Caddyfile). Identifiant public du site dans Umami ; vide = mesure désactivée. */
+   cookie ni adresse IP conservée, dans les conditions d'exemption de consentement de la CNIL
+   (statistiques anonymes pour le seul compte de l'éditeur, données purgées à 25 mois : voir
+   deploy/umami-purge.*). Décrite dans /donnees-personnelles, qui offre aussi l'opposition
+   (clé « umami.disabled » du stockage local, lue par le script). Le script et la collecte passent
+   par preconia.fr/_m/ (relayés par Caddy, deploy/Caddyfile). Identifiant public du site dans Umami ;
+   vide = mesure désactivée. */
 const UMAMI_SITE = "6df6dc91-bee8-468e-94e9-e22be0699b9b";
 
 const sans = Hanken_Grotesk({
@@ -83,19 +88,20 @@ export default function RootLayout({
     <html lang="fr" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
-        {/* Statistiques de visite agrégées & anonymes (sans cookies, RGPD) — Vercel Web Analytics,
-            qui ne fonctionne que sur Vercel : rendu seulement là-bas (VERCEL=1 au build). Sur le VPS
-            OVH, le script répondrait 404 à chaque page. */}
-        {process.env.VERCEL ? <Analytics /> : null}
-        {/* Seulement sur preconia.fr (pas en local) ; respecte « Do Not Track » ; n'enregistre pas
-            les paramètres d'adresse (?…), par prudence. */}
-        {UMAMI_SITE && !process.env.VERCEL ? (
+        {/* Pied de page commun, identique sur tout le site (hors module Toxine). */}
+        <HorsToxine>
+          <PiedDePage />
+        </HorsToxine>
+        {/* Seulement sur preconia.fr (pas en local) ; respecte « Do Not Track » ; minimisation :
+            ni les paramètres d'adresse (?…) ni les ancres (#…) ne sont enregistrés. */}
+        {UMAMI_SITE ? (
           <Script
             src="/_m/script.js"
             data-website-id={UMAMI_SITE}
             data-domains="preconia.fr"
             data-do-not-track="true"
             data-exclude-search="true"
+            data-exclude-hash="true"
             strategy="afterInteractive"
           />
         ) : null}

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { BarreModules } from "@/components/preconia/BarreModules";
 import { ContactToast } from "@/components/preconia/ContactToast";
 import { Logo } from "@/components/preconia/Logo";
-import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 
 export const SCORES_URL = "https://preconia.fr/scores";
 export const AMBRE = "#b45309"; // accent du module (thème complet : app/globals.css, préfixe .sc-*)
@@ -152,15 +151,12 @@ export function Sigle({ children, className = "" }: { children: React.ReactNode;
   );
 }
 
+/** Avertissement de fin de page ; l'auteur, les liens et les mentions légales sont dans le pied
+    de page commun (components/preconia/PiedDePage.tsx). */
 export function ScoresFooter() {
   return (
     <>
-      <SignatureEncart theme="ambre">
-        PRECONIA Scores rassemble les échelles, scores et tests utilisés en médecine physique et de
-        réadaptation, avec leurs publications d&apos;origine, pour un calcul fiable et une trace
-        propre dans le dossier.
-      </SignatureEncart>
-      <p className="mx-auto mt-6 max-w-[72ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
+      <p className="mx-auto mt-10 max-w-[72ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
         Aide au calcul à destination des professionnels de santé — indicative et non opposable. Les
         cotations, seuils et interprétations proviennent des publications citées pour chaque
         instrument ; seule la version officielle de l&apos;instrument fait foi. Aucune donnée

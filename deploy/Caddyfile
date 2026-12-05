@@ -24,12 +24,16 @@ preconia.fr {
 		reverse_proxy 127.0.0.1:3000
 	}
 
-	# Journal d'accès (contient les adresses IP : conservation limitée à 14 jours, RGPD).
+	# Journal d'accès : contient les adresses IP, conservé 14 jours AU PLUS (annoncé sur
+	# /donnees-personnelles). Un fichier par jour (roll_interval) ; les archives de plus de 12 jours
+	# sont supprimées au passage au fichier suivant : 12 j + 1 j de fichier courant + 1 j au plus avant
+	# le ménage = 14 jours. roll_size reste un garde-fou en cas de pic de trafic.
 	log {
 		output file /var/log/caddy/preconia.log {
+			roll_interval 24h
 			roll_size 50MiB
-			roll_keep 20
-			roll_keep_for 336h
+			roll_keep 30
+			roll_keep_for 288h
 		}
 		format json
 	}

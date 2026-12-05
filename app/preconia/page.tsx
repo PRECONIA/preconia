@@ -3,7 +3,7 @@ import { WalkerProvider } from "@/lib/walker/WalkerProvider";
 import { WalkerShell } from "@/components/preconia/WalkerShell";
 import { WheelchairBackground } from "@/components/preconia/WheelchairBackground";
 import { SeoContent } from "@/components/preconia/SeoContent";
-import { SiteFooter } from "@/components/preconia/SiteFooter";
+import { SourcesVph } from "@/components/preconia/SourcesVph";
 
 /* Titre centré sur « aide à la prescription » (l'outil) ; le guide /prescription-fauteuil-roulant
    vise « prescription fauteuil roulant » (l'information) : deux pages, deux intentions. */
@@ -29,7 +29,7 @@ export default function PreconiaPage() {
           Masqué pendant le parcours (body[data-walker="on"], posé par WalkerShell). */}
       <div className="pc-hide-in-walk">
         <SeoContent />
-        <SiteFooter />
+        <SourcesVph />
       </div>
     </>
   );

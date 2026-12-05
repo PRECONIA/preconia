@@ -5,8 +5,10 @@
    de messagerie du visiteur. Aucune donnée n'est transmise à un serveur tiers. */
 
 import { useState } from "react";
+import Link from "next/link";
+import { CONSERVATION, EDITEUR } from "@/lib/editeur";
 
-const CONTACT_EMAIL = "preconia@outlook.fr";
+const CONTACT_EMAIL = EDITEUR.email;
 const input =
   "w-full rounded-xl border border-orange-300/90 bg-white/75 px-3.5 py-2.5 text-sm shadow-[inset_0_1px_2px_rgba(7,63,60,0.05)] outline-none backdrop-blur transition-all focus:border-orange-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(234,88,12,0.15)]";
 
@@ -97,8 +99,14 @@ export function ContactForm() {
         <a className="font-semibold text-petrol underline-offset-2 hover:underline" href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>{" "}
-        — aucune donnée n&apos;est transmise à un serveur. Merci de ne mentionner aucune donnée
-        de santé identifiante.
+        — aucune donnée n&apos;est transmise aux serveurs de PRECONIA. Merci de ne mentionner aucune
+        donnée de santé identifiante. Vos nom, adresse e-mail et message servent uniquement à vous
+        répondre ; ils sont conservés au plus {CONSERVATION.contact}. En savoir plus et
+        exercer vos droits :{" "}
+        <Link className="font-semibold text-petrol underline-offset-2 hover:underline" href="/donnees-personnelles#contact">
+          données personnelles
+        </Link>
+        .
       </p>
     </form>
   );

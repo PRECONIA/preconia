@@ -7,6 +7,7 @@ import { aSaPage, hrefFamille, hrefTitre } from "@/lib/lppArbre";
 import { getLpp } from "@/lib/lppData";
 import { DOCUMENTS_VPH, MAJ_GUIDES_VPH } from "@/lib/guidesVph";
 import { MAJ_SCORES, SCORES } from "@/lib/scores/catalogue";
+import { MAJ_DONNEES_PERSONNELLES } from "@/lib/editeur";
 
 /* Sitemap : pages de l'outil, guides, aide au codage (hubs, articles NGAP, fiches CCAM et CIM-10
    avec leurs pages de chapitre) et aide au codage CSAR. lastmod = date réelle de mise à jour du
@@ -73,5 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     /* pages institutionnelles */
     e("/conformite", MAJ_LPP, "monthly", 0.6),
     e("/contact", MAJ_SITE, "yearly", 0.3),
+    e("/donnees-personnelles", MAJ_DONNEES_PERSONNELLES, "yearly", 0.3),
+    e("/mentions-legales", MAJ_DONNEES_PERSONNELLES, "yearly", 0.2),
   ];
 }

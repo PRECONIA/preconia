@@ -73,6 +73,20 @@ ufw --force enable >/dev/null
 ufw status verbose | sed -n '1,4p'
 
 # ---------------------------------------------------------------------------------------------
+etape "Conservation des journaux système : 5 semaines au plus (RGPD, voir /donnees-personnelles)"
+# Les journaux système (SSH, pare-feu, erreurs TLS de Caddy) peuvent contenir des adresses IP.
+# Fichiers rsyslog : rotation hebdomadaire, 4 archives (réglage Ubuntu, conservé tel quel pour ne
+# pas bloquer les mises à jour) → 5 semaines au plus. Journal systemd : aligné sur cette durée.
+install -d -m 0755 /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/60-preconia-conservation.conf <<'EOF'
+[Journal]
+MaxFileSec=1week
+MaxRetentionSec=4week
+EOF
+systemctl restart systemd-journald
+grep -hE '^\s*(weekly|rotate)' /etc/logrotate.d/rsyslog /etc/logrotate.d/ufw 2>/dev/null | sort | uniq -c | sed 's/^/  /'
+
+# ---------------------------------------------------------------------------------------------
 etape "Mémoire d'échange (2 Go) si absente"
 if ! swapon --show | grep -q .; then
   fallocate -l 2G /swapfile

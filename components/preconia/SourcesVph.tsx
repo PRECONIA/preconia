@@ -1,27 +1,21 @@
-/* Pied de page institutionnel — rendu serveur, en toute fin de page (après le contenu
-   éditorial) : identité + avertissement, sources officielles, fiabilité, ligne légale. */
+/* Encart « Avertissement · Sources officielles · Fiabilité » de la page /preconia — rendu serveur,
+   après le contenu éditorial : disclaimer non opposable et date de mise à jour (meta.json), toujours
+   affichés (invariant 8). Le pied de page du site, commun à toutes les pages, est PiedDePage. */
 
 import Link from "next/link";
-import { Logo } from "@/components/preconia/Logo";
 import { meta } from "@/lib/data";
 
-export function SiteFooter() {
+export function SourcesVph() {
   return (
-    <div className="relative z-10 mx-auto max-w-[790px] px-5 pb-14">
-      {/* Pied de page institutionnel : identité + avertissement, sources officielles,
-      fiabilité — puis ligne légale (source, dernière mise à jour). */}
-  <footer className="pc-panel mt-8 overflow-hidden">
+    <div className="relative z-10 mx-auto max-w-[790px] px-5 pb-8">
+  <section aria-label="Avertissement, sources officielles et fiabilité" className="pc-panel mt-8 overflow-hidden">
     <div className="h-[3px] bg-gradient-to-r from-petrol-deep via-petrol to-orange-500" />
     <div className="grid gap-7 px-6 py-7 sm:grid-cols-3">
       <div>
-        <div className="flex items-center gap-2.5">
-          <Logo className="h-9 w-9" />
-          <span className="text-[17px] font-bold tracking-tight">
-            PRECON<span className="text-petrol">IA</span>{" "}
-            <span className="text-orange-500">VPH</span>
-          </span>
+        <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-petrol">
+          ▸ Avertissement
         </div>
-        <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">
+        <p className="mt-2.5 text-[12px] leading-relaxed text-ink-soft">
           Aide à la préconisation des véhicules pour personnes handicapées — médecine
           physique &amp; réadaptation.
         </p>
@@ -120,7 +114,7 @@ export function SiteFooter() {
       <span>Source : {meta.source}.</span>
       <span className="font-mono">Dernière mise à jour : {meta.lastUpdated}</span>
     </div>
-  </footer>
+  </section>
     </div>
   );
 }

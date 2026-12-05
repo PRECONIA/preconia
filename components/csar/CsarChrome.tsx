@@ -7,7 +7,6 @@ import Link from "next/link";
 import { Logo } from "@/components/preconia/Logo";
 import { BarreModules } from "@/components/preconia/BarreModules";
 import { CsarDemo } from "@/components/csar/CsarDemo";
-import { SignatureEncart } from "@/components/preconia/SignatureEncart";
 import { CodageFavoris } from "@/components/preconia/CodageFavoris";
 
 export const CSAR_URL = "https://preconia.fr/aide-codage-csar";
@@ -186,14 +185,12 @@ export function CodeCsar({ code, className = "" }: { code: string; className?: s
   );
 }
 
+/** Avertissement de fin de page ; l'auteur, les liens et les mentions légales sont dans le pied
+    de page commun (components/preconia/PiedDePage.tsx). */
 export function CsarFooter({ version }: { version: string }) {
   return (
     <>
-      <SignatureEncart theme="violet">
-        PRECONIA Aide au codage CSAR est conçu et développé pour accompagner les professionnels de
-        la réadaptation dans le passage du CSARR au CSAR.
-      </SignatureEncart>
-      <p className="mx-auto mt-6 max-w-[72ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
+      <p className="mx-auto mt-10 max-w-[72ch] text-center text-[11px] leading-relaxed text-ink-soft/70" lang="fr">
       Aide au codage à destination des professionnels de la réadaptation — indicative et non
       opposable. Seul le guide officiel de l&apos;ATIH fait foi ({version} ;{" "}
       <a

@@ -28,6 +28,7 @@ Internet ──443──▶ Caddy (HTTPS Let's Encrypt, zstd/gzip, HSTS, www →
 | `preconia.service` | service Next.js durci | `/etc/systemd/system/` |
 | `Caddyfile` | site preconia.fr et www | `/etc/caddy/preconia.caddy`, activé à la bascule |
 | `deployer.sh` | déploiement, retour arrière | `/usr/local/bin/preconia-deployer` |
+| `umami-purge.sql`, `.service`, `.timer` | purge des statistiques de plus de 25 mois | `/etc/umami/`, `/etc/systemd/system/` |
 | `../scripts/verifier-urls.mjs` | contrôle des 27 787 adresses du sitemap, des redirections, du 404 | — |
 
 ## Installation initiale (une fois)
@@ -82,7 +83,10 @@ Un échec de build ne touche jamais le site en ligne.
 ## Mesure d'audience (Umami)
 
 Umami 3 est installé par `installer-umami.sh`, avec sa base PostgreSQL locale.
-- **Pas de cookie, pas d'adresse IP conservée** : pas de bandeau de consentement. Le site le mentionne dans sa page de confidentialité.
+- **Pas de cookie, pas d'adresse IP conservée** : pas de bandeau de consentement (conditions d'exemption de la CNIL).
+  Le site le décrit sur `/donnees-personnelles`, qui offre aussi l'opposition ; le registre est dans `docs/rgpd/`.
+- **Conservation : 25 mois au plus.** `umami-purge.timer` lance chaque nuit `umami-purge.sql` (copié en `/etc/umami/purge.sql`).
+  Vérification : `systemctl list-timers umami-purge.timer`.
 - **Service** `umami`, sur `127.0.0.1:3001`.
 - **Configuration** : `/etc/umami/umami.env`. Accès à la base par socket, sans mot de passe. Le secret de l'application est généré sur place et n'est jamais affiché.
 - **Collecte** : preconia.fr ne relaie vers Umami que `/_m/script.js` et `/_m/api/send` (voir `Caddyfile`).
@@ -101,5 +105,7 @@ Mise à jour d'Umami : `sudo UMAMI_VERSION=vX.Y.Z bash deploy/installer-umami.sh
 ## Surveillance
 
 - Service : `systemctl status preconia` ; journaux : `journalctl -u preconia -f`.
-- Accès : `/var/log/caddy/preconia.log` (JSON). Les adresses IP sont conservées 14 jours au plus (RGPD).
+- Accès : `/var/log/caddy/preconia.log` (JSON), un fichier par jour. Les adresses IP sont conservées 14 jours au plus (RGPD).
+- Journaux système (SSH, pare-feu) : 5 semaines au plus (rsyslog hebdomadaire, 4 archives ; journald réglé par `installer-serveur.sh`).
+- Ces durées sont annoncées sur `/donnees-personnelles` et dans `lib/editeur.ts` : les modifier ensemble.
 - Mises à jour automatiques : `/var/log/unattended-upgrades/`.

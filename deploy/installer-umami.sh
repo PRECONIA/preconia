@@ -76,13 +76,19 @@ ln -sfn "$cible" "$RACINE/current.tmp" && mv -Tf "$RACINE/current.tmp" "$RACINE/
 etape "Service umami"
 install -m 0644 "$ICI/umami.service" /etc/systemd/system/umami.service
 install -m 0644 "$ICI/stats.caddy" /etc/caddy/stats.caddy
+install -m 0640 -o root -g umami "$ICI/umami-purge.sql" /etc/umami/purge.sql
+install -m 0644 "$ICI/umami-purge.service" /etc/systemd/system/umami-purge.service
+install -m 0644 "$ICI/umami-purge.timer" /etc/systemd/system/umami-purge.timer
 systemctl daemon-reload
 systemctl enable umami >/dev/null 2>&1
+systemctl enable --now umami-purge.timer >/dev/null 2>&1
 systemctl restart umami
 for _ in $(seq 1 40); do curl -fs -o /dev/null http://127.0.0.1:3001/script.js && break; sleep 1; done
 printf '  script.js : %s · tableau de bord : %s\n' \
   "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/script.js)" \
   "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/login)"
+
+echo "  Purge des données de plus de 25 mois : $(systemctl is-enabled umami-purge.timer) (chaque nuit, umami-purge.timer)"
 
 etape "Terminé"
 echo "  Umami tourne sur 127.0.0.1:3001 (non exposé). Étape suivante : changer le mot de passe admin"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Umami : purge quotidienne des données de plus de 25 mois
+
+[Timer]
+OnCalendar=*-*-* 03:40
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
