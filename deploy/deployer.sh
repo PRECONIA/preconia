@@ -122,7 +122,7 @@ done
 # --- Préchauffage facultatif ------------------------------------------------------------------
 if [ -n "$PRECHAUFFER" ]; then
   etape "Préchauffage de toutes les pages du sitemap (tâche de fond)"
-  en_preconia bash -c 'cd "$1" && nohup node --no-warnings scripts/verifier-urls.mjs "$2" > "$3" 2>&1 &' \
+  en_preconia bash -c 'cd "$1" && nohup node --no-warnings scripts/verifier-urls.mjs "$2" < /dev/null > "$3" 2>&1 &' \
     _ "$cible" "$LOCAL" "$RACINE/prechauffage.log"
   echo "  Suivi : tail -f $RACINE/prechauffage.log"
 fi
