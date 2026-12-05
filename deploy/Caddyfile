@@ -1,0 +1,41 @@
+# Site public preconia.fr — installé dans /etc/caddy/preconia.caddy par installer-serveur.sh, puis
+# ACTIVÉ AU MOMENT DE LA BASCULE DU DNS (voir LISEZMOI.md) : tant que preconia.fr pointe ailleurs,
+# Caddy ne pourrait pas obtenir le certificat et espacerait ses tentatives.
+
+preconia.fr {
+	# Compression (zstd pour les navigateurs récents, gzip sinon) ; Next.js ne compresse pas (next.config.ts).
+	encode zstd gzip
+
+	header {
+		# HTTPS strict, comme le faisait Vercel (2 ans).
+		Strict-Transport-Security "max-age=63072000"
+		-Server
+	}
+
+	# Mesure d'audience Umami servie depuis le domaine lui-même (aucun domaine tiers) : seuls le script
+	# et le point de collecte sont relayés ; le tableau de bord est sur stats.preconia.fr.
+	@umami path /_m/script.js /_m/api/send
+	handle @umami {
+		uri strip_prefix /_m
+		reverse_proxy 127.0.0.1:3001
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	# Journal d'accès (contient les adresses IP : conservation limitée à 14 jours, RGPD).
+	log {
+		output file /var/log/caddy/preconia.log {
+			roll_size 50MiB
+			roll_keep 20
+			roll_keep_for 336h
+		}
+		format json
+	}
+}
+
+# www → domaine canonique, en conservant le chemin (redirection permanente, comme sur Vercel).
+www.preconia.fr {
+	redir https://preconia.fr{uri} 308
+}

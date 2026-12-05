@@ -1,0 +1,36 @@
+# Service PRECONIA (Next.js, `next start`) — installé par installer-serveur.sh.
+# La version servie est celle pointée par /srv/preconia/current (lien posé par preconia-deployer).
+
+[Unit]
+Description=PRECONIA (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=preconia
+Group=preconia
+WorkingDirectory=/srv/preconia/current
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+# Durcissement : le service n'écrit que dans /srv/preconia (cache des pages générées à la demande).
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/preconia
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,36 @@
+# Mesure d'audience Umami — installé par installer-umami.sh. Écoute sur 127.0.0.1:3001 seulement.
+
+[Unit]
+Description=Umami (mesure d'audience PRECONIA)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=umami
+Group=umami
+WorkingDirectory=/srv/umami/current
+EnvironmentFile=/etc/umami/umami.env
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/srv/umami/current/node_modules/.bin/next start --hostname 127.0.0.1 --port 3001
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/umami
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /* Hébergement sur VPS OVH (deploy/) : `next start` derrière Caddy. La compression est faite
+     par Caddy (zstd/gzip), plus efficace que le gzip de Node ; pas d'en-tête « X-Powered-By ». */
+  compress: false,
+  poweredByHeader: false,
+
   /* Redirection permanente (308) de l'ancien domaine Vercel vers le domaine
      canonique preconia.fr — préserve le SEO et évite le contenu dupliqué. */
   async redirects() {

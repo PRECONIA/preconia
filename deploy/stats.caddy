@@ -1,0 +1,13 @@
+# Tableau de bord Umami — installé dans /etc/caddy/stats.caddy, ACTIVÉ SEULEMENT après le changement
+# du mot de passe administrateur par défaut (lien dans /etc/caddy/sites.d/, voir LISEZMOI.md).
+# Nécessite l'entrée DNS : stats  CNAME  preconia.fr.
+
+stats.preconia.fr {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3001
+}
